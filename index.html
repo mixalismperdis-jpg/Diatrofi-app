@@ -212,6 +212,11 @@ nav.tabs button.on{color:var(--ink)}
 .ingl{display:flex;flex-direction:column;border-top:1px solid var(--line);font-size:13.5px}
 .ingl div{display:grid;grid-template-columns:1fr auto;gap:10px;padding:4px 2px;border-bottom:1px solid var(--line)}
 .ingl b{font-weight:700;white-space:nowrap}
+.ingl.ed div{grid-template-columns:1fr 68px 44px 30px;gap:6px;align-items:center;padding:3px 2px}
+.ingl.ed input{padding:5px 6px;text-align:right;font-weight:700}
+.ingl.ed .u{font-size:12px;color:var(--muted)}
+.ingl.ed .ch>span:first-child{font-weight:700}
+.ingl.ed .btn{padding:4px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:99px;font-size:13px;font-weight:700;z-index:30}
 
 /* gym */
@@ -290,7 +295,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v39",at:""};
+const APP_VER={v:"v40",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -385,12 +390,21 @@ const servOf=m=>Math.max(1,+m.n||1);
 function mealNutr(m){
   if(m.parts&&m.parts.length){const t=Z();for(const pt of m.parts){const f=food(pt.food);if(f)add(t,foodNutr(f,pt.qty),1/servOf(m))}return t}
   return{k:+m.kcal||0,p:+m.p||0,c:+m.c||0,f:+m.f||0}}
+/* Υλικά συνταγής (parts, αλλιώς ing) και αλλαγές μόνο για ένα γεύμα της μέρας ή του προγράμματος:
+   it.adj = {id τροφίμου: ποσότητα για 1 μερίδα του γεύματος}. Η συνταγή δεν αλλάζει· οι θερμίδες αλλάζουν κατά τη διαφορά. */
+const ingOf=m=>(m.parts&&m.parts.length?m.parts:m.ing)||[];
+function ingBase(m){const o={};for(const x of ingOf(m))if(x&&x.food)o[x.food]=(o[x.food]||0)+(+x.qty||0)/servOf(m);return o}
+function adjOn(it,m){const b=ingBase(m),out=[];if(it.adj)for(const [id,q] of Object.entries(it.adj)){const f=food(id);if(f&&id in b&&Math.abs((+q||0)-b[id])>1e-6)out.push({f,b:b[id],q:+q||0})}return out}
 function itemNutr(it){
-  if(it.type==="meal"){const m=meal(it.ref);if(!m)return Z();const n=mealNutr(m);return add(Z(),n,it.qty)}
+  if(it.type==="meal"){const m=meal(it.ref);if(!m)return Z();const n=mealNutr(m);
+    for(const a of adjOn(it,m))add(n,foodNutr(a.f,a.q-a.b));
+    return add(Z(),{k:Math.max(0,n.k),p:Math.max(0,n.p),c:Math.max(0,n.c),f:Math.max(0,n.f)},it.qty)}
   if(it.type==="custom")return add(Z(),{k:+it.kcal||0,p:+it.p||0,c:+it.c||0,f:+it.f||0},it.qty||1);
   const f=food(it.ref);return f?foodNutr(f,it.qty):Z()}
 function itemName(it){if(it.type==="meal"){const m=meal(it.ref);return m?m.name:"(διαγραμμένη συνταγή)"}if(it.type==="custom")return it.name;const f=food(it.ref);return f?f.name:"(διαγραμμένο τρόφιμο)"}
-function qtyLabel(it){if(it.type==="meal")return it.qty===1?"":"×"+it.qty;if(it.type==="custom")return (it.grams?it.grams+" γρ. · ":"")+"από φωτογραφία";const f=food(it.ref);if(!f)return"";return qtyTxt(f,it.qty)}
+const unitOf=(f,q)=>f.u==="g"?"γρ.":plur(svName(f),q);
+function adjLabel(it,m){return adjOn(it,m).map(a=>a.q>0?`${a.f.name} ${nEl(r1(a.b*it.qty))}→${nEl(r1(a.q*it.qty))} ${unitOf(a.f,a.q*it.qty)}`:`χωρίς ${a.f.name}`)}
+function qtyLabel(it){if(it.type==="meal"){const m=meal(it.ref);return [it.qty===1?"":"×"+it.qty,...(m?adjLabel(it,m):[])].filter(Boolean).join(" · ")}if(it.type==="custom")return (it.grams?it.grams+" γρ. · ":"")+"από φωτογραφία";const f=food(it.ref);if(!f)return"";return qtyTxt(f,it.qty)}
 function sumItems(items){const t=Z();for(const it of items)add(t,itemNutr(it));return t}
 function normPlan(p){if(!p||!Array.isArray(p.days))p=DEFAULT_PLAN;
   let changed=false;const days=p.days.map(row=>{if(Array.isArray(row)&&row.some(x=>x===null||typeof x==="string")){changed=true;return row.map((ref,slot)=>ref?{id:uid(),slot,type:"meal",ref,qty:1}:null).filter(Boolean)}return Array.isArray(row)?row:[]});
@@ -398,7 +412,8 @@ function normPlan(p){if(!p||!Array.isArray(p.days))p=DEFAULT_PLAN;
 const validItem=it=>it&&(it.type==="custom"||(it.type==="meal"?!!meal(it.ref):!!food(it.ref)));
 function planItems(iso){return (S.plan.days[wd(iso)]||[]).filter(validItem).map(x=>({...x,id:uid()}))}
 /* Η μέρα ακολουθεί το πρόγραμμα, εκτός από τις θέσεις που άλλαξες στην ίδια τη μέρα (own). Οι περασμένες μέρες μένουν όπως ήταν. */
-const itKey=it=>JSON.stringify([it.type,it.ref||it.name||"",+it.qty||0,it.type==="custom"?[it.kcal,it.p,it.c,it.f]:0]);
+const adjKey=it=>it.adj?Object.keys(it.adj).sort().map(k=>k+":"+(+it.adj[k])).join(","):"";
+const itKey=it=>JSON.stringify([it.type,it.ref||it.name||"",+it.qty||0,it.type==="custom"?[it.kcal,it.p,it.c,it.f]:0,adjKey(it)]);
 const slotKey=(items,s)=>items.filter(it=>it.slot===s).map(itKey).sort().join("|");
 const sameItems=(a,b)=>SLOTS.every((_,s)=>slotKey(a,s)===slotKey(b,s));
 function ownOf(doc,iso){if(Array.isArray(doc.own))return doc.own;
@@ -779,26 +794,39 @@ function openAddSheet(slot,replaceId){
     byId("x").onclick=closeSheet;byId("q").oninput=e=>{q=e.target.value;draw();byId("q").closest(".sheet").scrollTop=0};draw();
     byId("scanBtn").onclick=()=>startScan(slot,replaceId)},true)}
 
-function ingLines(m,v){const k=v/servOf(m);return ingOf(m).map(x=>{const f=food(x.food);if(!f)return"";const q=x.qty*k;
-  return `<div><span>${esc(f.name)}</span><b>${esc(qtyTxt(f,q))}</b></div>`}).join("")}
 function openItemSheet(id){
   const it=TG.get().find(x=>x.id===id);if(!it)return;
   const isMeal=it.type==="meal",isCustom=it.type==="custom",f=it.type==="food"?food(it.ref):null,st=(isMeal||isCustom)?.5:(f&&f.u==="g"?5:.5);
   const base=itemNutr(it);
   const unitLbl=isMeal||isCustom?"Μερίδες":"Ποσότητα";
+  // υλικά της συνταγής, με αλλαγές μόνο για αυτό το γεύμα (adj: ανά 1 μερίδα)
+  const m=isMeal?meal(it.ref):null,ings=m?Object.entries(ingBase(m)).map(([fid,b])=>({fid,f:food(fid),b})).filter(x=>x.f):[];
+  const adj={...(it.adj||{})},per=x=>x.fid in adj?+adj[x.fid]||0:x.b,chg=x=>Math.abs(per(x)-x.b)>1e-6;
+  const cleanAdj=()=>{const o={};ings.forEach(x=>{if(chg(x))o[x.fid]=Math.round(per(x)*1e4)/1e4});return Object.keys(o).length?o:null};
+  const where=TG.kind==="plan"?"αυτή τη μέρα του προγράμματος":"αυτή τη μέρα";
   sheet(`<div class="row between"><span class="label">${TG.kind==="plan"?DAYS[TG.d]+" · ":""}${SLOTS[it.slot].n}</span><button class="btn ghost" id="x">Κλείσιμο</button></div>
     <h2>${esc(itemName(it))}</h2><div class="preview" id="pv"></div>
     <div class="field"><span>${unitLbl}</span>
     ${f?qtyBox(f,it.qty||1):`<div class="stepper"><button class="btn" id="qm">−</button><input id="qty" type="number" inputmode="decimal" step="${st}" value="${it.qty||1}"><button class="btn" id="qp">+</button></div>`}</div>
-    ${isMeal&&ingOf(meal(it.ref)).length?'<div class="field"><span>Υλικά για αυτή την ποσότητα</span><div class="ingl" id="ingl"></div></div>':""}
+    ${ings.length?`<div class="field"><span>Υλικά για αυτή την ποσότητα · άλλαξέ τα μόνο για ${where}</span><div class="ingl ed" id="ingl"></div><span class="small muted">Η συνταγή στα Τρόφιμα μένει ίδια.</span></div>`:""}
     <div class="acts"><button class="btn primary" id="ok">Αποθήκευση</button><button class="btn" id="swap">Αλλαγή με άλλο</button><button class="btn danger" id="del">Αφαίρεση</button></div>`,()=>{
-    const calc=v=>itemNutr({...it,qty:v});
-    const show=v=>{const n=calc(v);byId("pv").innerHTML=nv(n)+"<br>"+previewLine({k:n.k-base.k,p:n.p-base.p,c:n.c-base.c,f:n.f-base.f});const il=byId("ingl");if(il)il.innerHTML=ingLines(meal(it.ref),v)};
-    let get;if(f)get=bindQty(f,show);else{get=()=>+byId("qty").value||0;const upd=()=>show(get());
+    const calc=v=>{const a=cleanAdj(),t={...it,qty:v};if(a)t.adj=a;else delete t.adj;return itemNutr(t)};
+    const show=v=>{const n=calc(v);byId("pv").innerHTML=nv(n)+"<br>"+previewLine({k:n.k-base.k,p:n.p-base.p,c:n.c-base.c,f:n.f-base.f})};
+    let get;
+    const drawIng=()=>{const il=byId("ingl");if(!il)return;const v=get();
+      il.innerHTML=ings.map((x,i)=>{const c=chg(x);return `<div class="${c?"ch":""}"><span>${esc(x.f.name)}${c?` <span class="muted small" style="font-weight:500">(συνταγή ${nEl(r1(x.b*v))})</span>`:""}</span>
+        <input type="number" inputmode="decimal" min="0" step="${x.f.u==="g"?5:.5}" data-iq="${i}" value="${r1(per(x)*v)}" aria-label="${esc(x.f.name)}"><span class="u">${esc(unitOf(x.f,2))}</span>
+        <button class="btn sm ghost" data-ir="${i}" ${c?"":"hidden"} title="Όπως η συνταγή" aria-label="Όπως η συνταγή">↺</button></div>`}).join("");
+      il.querySelectorAll("[data-iq]").forEach(inp=>{const x=ings[+inp.dataset.iq];
+        inp.oninput=()=>{const v=get();if(v>0){adj[x.fid]=num(inp.value)/v;show(v)}};
+        inp.onchange=()=>{const v=get();if(v>0){adj[x.fid]=num(inp.value)/v;show(v);drawIng()}};
+        inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();inp.blur()}}});
+      il.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{delete adj[ings[+b.dataset.ir].fid];show(get());drawIng()})};
+    if(f)get=bindQty(f,show);else{get=()=>+byId("qty").value||0;const upd=()=>{show(get());drawIng()};
       byId("qm").onclick=()=>{byId("qty").value=Math.max(0,(+byId("qty").value||0)-st);upd()};byId("qp").onclick=()=>{byId("qty").value=(+byId("qty").value||0)+st;upd()};
       byId("qty").oninput=upd;upd()}
     byId("x").onclick=closeSheet;
-    byId("ok").onclick=()=>{const v=get();if(v>0){it.qty=v;TG.save()}closeSheet();render()};
+    byId("ok").onclick=()=>{const v=get();if(v>0){it.qty=v;if(isMeal){const a=cleanAdj();if(a)it.adj=a;else delete it.adj}TG.save()}closeSheet();render()};
     byId("del").onclick=()=>{TG.set(TG.get().filter(x=>x.id!==id));TG.save();closeSheet();render()};
     byId("swap").onclick=()=>openAddSheet(it.slot,id)})}
 
@@ -903,8 +931,8 @@ function shopAgg(){
   const addF=(id,q)=>{agg[id]=(agg[id]||0)+q};
   for(const d of shopDates())for(const it of dayItems(d)){
     if(it.type==="food")addF(it.ref,it.qty);
-    else if(it.type==="meal"){const m=meal(it.ref);if(!m)continue;const parts=m.parts&&m.parts.length?m.parts:m.ing;
-      if(parts&&parts.length)parts.forEach(p=>addF(p.food,p.qty*it.qty/servOf(m)));else noIng.add(m.name)}}
+    else if(it.type==="meal"){const m=meal(it.ref);if(!m)continue;const b=ingBase(m),ids=Object.keys(b);
+      if(ids.length)ids.forEach(id=>addF(id,(it.adj&&id in it.adj?+it.adj[id]||0:b[id])*it.qty));else noIng.add(m.name)}}
   return{agg,noIng:[...noIng]}}
 function fmtQty(f,q){if(f.u==="g"){if(q>=1000){const kg=Math.round(q/10)/100;return kg.toLocaleString("el-GR")+(kg===1?" κιλό":" κιλά")}return Math.ceil(q/10)*10+" γρ."+(hasSv(f)?" ("+Math.ceil(q/svG(f)-1e-9)+" "+plur(svName(f),2)+")":"")}
   const n=Math.ceil(q-1e-9);return n+" "+plur(svName(f),n)}
@@ -1026,7 +1054,6 @@ function editMeal(id){
   draw()}
 
 /* ---------- Διαγραφές που καθαρίζουν παντού ---------- */
-const ingOf=m=>(m.parts&&m.parts.length?m.parts:m.ing)||[];
 function snapshot(it){const n=itemNutr(it);return{id:it.id,slot:it.slot,type:"custom",name:itemName(it),kcal:r1(n.k),p:r1(n.p),c:r1(n.c),f:r1(n.f),qty:1}}
 function foodUsage(id){const out=[];S.lib.meals.forEach(m=>{if(ingOf(m).some(x=>x.food===id))out.push("συνταγή «"+m.name+"»")});
   const dn=DAYS.filter((_,d)=>S.plan.days[d].some(it=>it.type==="food"&&it.ref===id));if(dn.length)out.push("πρόγραμμα ("+dn.join(", ")+")");return out}
@@ -1040,13 +1067,14 @@ async function applyEverywhere(mapItem){
   if(S.dayEdited){S.day.items=S.day.items.flatMap(it=>mapItem(it,S.date<today));saveDay(false)}}
 // Παλιό υλικό «ανά τεμάχιο» → ανά 100 γρ.: οι ποσότητες (τεμάχια) γίνονται γραμμάρια παντού
 async function pcToGrams(id,g){
-  await applyEverywhere(it=>[it.type==="food"&&it.ref===id?{...it,qty:r1(it.qty*g)}:it]);
+  await applyEverywhere(it=>[it.type==="food"&&it.ref===id?{...it,qty:r1(it.qty*g)}:it.type==="meal"&&it.adj&&id in it.adj?{...it,adj:{...it.adj,[id]:r1(it.adj[id]*g)}}:it]);
   S.lib.meals.forEach(m=>["parts","ing"].forEach(k=>{if(Array.isArray(m[k]))m[k].forEach(x=>{if(x.food===id)x.qty=r1(x.qty*g)})}))}
 async function deleteFood(id,replId){
   const R=replId?food(replId):null;
   const single=new Set(S.lib.meals.filter(m=>{const L=ingOf(m);return L.length===1&&L[0].food===id}).map(m=>m.id));
   await applyEverywhere((it,past)=>{
     const hitF=it.type==="food"&&it.ref===id,hitM=it.type==="meal"&&single.has(it.ref);
+    if(!hitM&&it.type==="meal"&&it.adj&&id in it.adj){const a={...it.adj},q=a[id];delete a[id];if(R)a[R.id]=q;const n={...it};if(Object.keys(a).length)n.adj=a;else delete n.adj;return[n]}
     if(!hitF&&!hitM)return[it];
     if(past)return[snapshot(it)];
     if(!R)return[];

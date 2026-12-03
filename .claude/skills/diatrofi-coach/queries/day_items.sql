@@ -32,6 +32,14 @@ meal_parts as (
                                   else coalesce(nullif(pt->>'qty','')::numeric,0) end mul) x
   group by mb.id, mb.sv
 ),
+meal_ing as (  -- υλικά ανά 1 μερίδα (parts, αλλιώς ing), για τις αλλαγές υλικών ενός γεύματος (adj)
+  select mb.id meal_id, x->>'food' food_id, sum(coalesce(nullif(x->>'qty','')::numeric,0))/mb.sv base
+  from meal_base mb
+  cross join lateral jsonb_array_elements(case when mb.np > 0 then mb.m->'parts'
+                                               when jsonb_typeof(mb.m->'ing') = 'array' then mb.m->'ing'
+                                               else '[]'::jsonb end) x
+  group by mb.id, mb.sv, x->>'food'
+),
 meals as (
   select mb.id, mb.name,
          case when mb.np > 0 then coalesce(mp.k,0)  else coalesce(nullif(mb.m->>'kcal','')::numeric,0) end k,
@@ -75,7 +83,7 @@ items as (
 item_n as (
   select i.d, (i.it->>'slot')::int slot, coalesce(i.it->>'type','food') type,
          coalesce(ml.name, fd.name, i.it->>'name', '(διαγραμμένο)') name,
-         case i.it->>'type' when 'meal' then 'x' || coalesce(i.it->>'qty','1')
+         case i.it->>'type' when 'meal' then 'x' || coalesce(i.it->>'qty','1') || coalesce(' · ' || ad.txt, '')
               when 'custom' then coalesce((i.it->>'grams') || ' γρ.', 'σταθερές τιμές')
               else trim_scale(coalesce(nullif(i.it->>'qty','')::numeric,0))::text || case when fd.u = 'g' then ' γρ.' else ' ' || coalesce(fd.pn,'τεμ.') end end qty,
          case i.it->>'type'
@@ -84,13 +92,24 @@ item_n as (
            else case when fd.u = 'g' then coalesce(nullif(i.it->>'qty','')::numeric,0)/100
                      else coalesce(nullif(i.it->>'qty','')::numeric,0) end
          end mul,
-         case i.it->>'type' when 'meal' then ml.k  when 'custom' then coalesce(nullif(i.it->>'kcal','')::numeric,0) else fd.k  end k,
-         case i.it->>'type' when 'meal' then ml.p  when 'custom' then coalesce(nullif(i.it->>'p','')::numeric,0)    else fd.p  end p,
-         case i.it->>'type' when 'meal' then ml.c  when 'custom' then coalesce(nullif(i.it->>'c','')::numeric,0)    else fd.c  end c,
-         case i.it->>'type' when 'meal' then ml.fa when 'custom' then coalesce(nullif(i.it->>'f','')::numeric,0)    else fd.fa end fa
+         case i.it->>'type' when 'meal' then greatest(0, ml.k + coalesce(ad.k,0))  when 'custom' then coalesce(nullif(i.it->>'kcal','')::numeric,0) else fd.k  end k,
+         case i.it->>'type' when 'meal' then greatest(0, ml.p + coalesce(ad.p,0))  when 'custom' then coalesce(nullif(i.it->>'p','')::numeric,0)    else fd.p  end p,
+         case i.it->>'type' when 'meal' then greatest(0, ml.c + coalesce(ad.c,0))  when 'custom' then coalesce(nullif(i.it->>'c','')::numeric,0)    else fd.c  end c,
+         case i.it->>'type' when 'meal' then greatest(0, ml.fa + coalesce(ad.fa,0)) when 'custom' then coalesce(nullif(i.it->>'f','')::numeric,0)    else fd.fa end fa
   from items i
   left join meals ml on i.it->>'type' = 'meal' and ml.id = i.it->>'ref'
   left join foods fd on coalesce(i.it->>'type','') not in ('meal','custom') and fd.id = i.it->>'ref'
+  left join lateral (  -- αλλαγές υλικών μόνο για αυτό το γεύμα: it.adj = {τρόφιμο: ποσότητα ανά 1 μερίδα}
+    select sum(fa2.k*z.dq) k, sum(fa2.p*z.dq) p, sum(fa2.c*z.dq) c, sum(fa2.fa*z.dq) fa,
+           string_agg(case when z.nq > 0 then fa2.name || ' ' || trim_scale(round(mi.base*z.iq,1))::text || '→' || trim_scale(round(z.nq*z.iq,1))::text
+                           else 'χωρίς ' || fa2.name end, ', ') txt
+    from jsonb_each_text(case when i.it->>'type' = 'meal' and jsonb_typeof(i.it->'adj') = 'object' then i.it->'adj' else '{}'::jsonb end) a(fid, q)
+    join meal_ing mi on mi.meal_id = i.it->>'ref' and mi.food_id = a.fid
+    join foods fa2 on fa2.id = a.fid
+    cross join lateral (select coalesce(nullif(a.q,'')::numeric,0) nq, coalesce(nullif(i.it->>'qty','')::numeric,1) iq,
+                               (coalesce(nullif(a.q,'')::numeric,0) - mi.base) * case when fa2.u = 'g' then 0.01 else 1 end dq) z
+    where abs(z.nq - mi.base) > 0.000001
+  ) ad on true
 ),
 tgt as (
   select s.logged, g.title gym_title,
