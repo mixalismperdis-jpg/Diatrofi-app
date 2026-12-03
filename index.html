@@ -295,7 +295,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v42",at:""};
+const APP_VER={v:"v43",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -594,7 +594,7 @@ function migrateLib(lib){
   const byF=Object.fromEntries(lib.foods.map(f=>[f.id,f]));
   for(const df of DEFAULT_FOODS){const f=byF[df.id];if(f){if(f.c==null)f.c=df.c;if(f.f==null)f.f=df.f;if(!f.cat)f.cat=df.cat}else lib.foods.push({...df})}
   const byM=Object.fromEntries(lib.meals.map(m=>[m.id,m]));
-  for(const dm of DEFAULT_MEALS){const m=byM[dm.id];if(m){if(m.c==null&&!m.parts){m.c=dm.c;m.f=dm.f}if(!m.ing)m.ing=dm.ing}}
+  for(const dm of DEFAULT_MEALS){const m=byM[dm.id];if(m){if(m.c==null&&!m.parts){m.c=dm.c;m.f=dm.f}if(!m.ing&&!(m.parts&&m.parts.length))m.ing=dm.ing}}
   lib.foods.forEach(f=>{if(f.c==null){f.c=0;f.f=0}if(!f.cat)f.cat="Άλλα"});
   lib.ver=2;return lib}
 // v33: δεν υπάρχει πια «Διάλεξε στόχο» ούτε «% λιπαρών». Ένα παλιό έγγραφο κρατάει τον στόχο που έδειχνε:
