@@ -1,7 +1,9 @@
--- Προπονήσεις: μία γραμμή ανά άσκηση ανά προπόνηση (προεπιλογή: τελευταίες 6 εβδομάδες).
--- e1rm = εκτίμηση 1RM με Epley, κιλά × (1 + επαναλήψεις/30), το καλύτερο σετ της άσκησης (όπως η «Πρόοδος» της εφαρμογής).
+-- Προπονήσεις: μία γραμμή ανά άσκηση ανά προπόνηση. Προεπιλογή: από τη Δευτέρα της προηγούμενης εβδομάδας μέχρι σήμερα
+-- (αρκεί για σετ ανά μυϊκή ομάδα). Για μεγαλύτερο διάστημα προτίμησε το progress.sql· εδώ κάθε εβδομάδα ≈ 25 γραμμές.
+-- score = για κιλά: e1RM Epley, κιλά × (1 + επαναλήψεις/30) από το καλύτερο σετ (όπως η «Πρόοδος» της εφαρμογής)·
+--         για σωματικό βάρος: συνολικές επαναλήψεις· για χρόνο: τα περισσότερα δευτερόλεπτα. ↓ = drop set.
 with params as (
-  select (now() at time zone 'Europe/Athens')::date - 41 as d0,
+  select date_trunc('week', (now() at time zone 'Europe/Athens')::date)::date - 7 as d0,
          (now() at time zone 'Europe/Athens')::date      as d1
 ),
 me as (select user_id from public.kv where key = 'body' order by updated_at desc limit 1),
@@ -29,22 +31,16 @@ st as (
   from ex cross join lateral jsonb_array_elements(case when jsonb_typeof(ex.x->'sets') = 'array' then ex.x->'sets' else '[]'::jsonb end)
        with ordinality s(s, k)
 )
-select d::text date, (array['Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ','Κυρ'])[extract(isodow from d)::int] dow,
-       title, mins, ord, name,
-       case m when 'w' then 'κιλά' when 'bw' then 'σωματικό βάρος' when 't' then 'χρόνος' end mode,
-       bool_or(ss) superset,
+select d::text date, title, name,
        count(*) filter (where not dr and (r is not null or r_raw = 'max' or sec is not null)) work_sets,
        count(*) filter (where dr and (r is not null or r_raw = 'max')) drop_sets,
+       case when bool_or(ss) then 'σούπερ σετ · ' else '' end ||
        string_agg(case when dr then '↓' else '' end ||
                   case m when 't' then coalesce(trim_scale(sec)::text || '″','—')
                          when 'bw' then coalesce(r_raw,'—')
                          else coalesce(trim_scale(w)::text || '×','') || coalesce(r_raw,'—') end,
                   ' · ' order by k) sets,
-       max(w) filter (where r is not null or r_raw = 'max') top_kg,
-       round(max(w*(1 + r/30)),1) e1rm,
-       round(sum(w*r)) volume_kg,
-       sum(r) reps,
-       max(sec) best_sec
+       case m when 'w' then round(max(w*(1 + r/30)),1) when 'bw' then sum(r) else max(sec) end score
 from st
 group by d, title, mins, ord, name, m
 order by d, ord;

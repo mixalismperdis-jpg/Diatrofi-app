@@ -1,5 +1,6 @@
 -- Πρόοδος ανά άσκηση σε όλο το ιστορικό: πρώτη/καλύτερη/τελευταία εκτίμηση 1RM (Epley) και οι τελευταίες 5 προπονήσεις.
 -- Για ασκήσεις με σωματικό βάρος μετράει τις συνολικές επαναλήψεις, για χρόνο τα δευτερόλεπτα.
+-- sessions_since_best = προπονήσεις μετά την ΠΡΩΤΗ φορά που έπιασε το καλύτερο σκορ (ισοβαθμία δε μετράει ως πρόοδος).
 with me as (select user_id from public.kv where key = 'body' order by updated_at desc limit 1),
 g as (
   select substr(k.key,5)::date d, k.value v
@@ -36,8 +37,8 @@ select min(name) exercise,
        max(score) filter (where rn_asc = 1) first_score,
        max(best) best_score,
        max(score) filter (where rn_desc = 1) last_score,
-       max(d) filter (where score = best)::text best_date,
-       count(*) filter (where d > (select max(r2.d) from ranked r2 where r2.xkey = ranked.xkey and r2.m = ranked.m and r2.score = r2.best)) sessions_since_best,
+       min(d) filter (where score = best)::text best_date,
+       count(*) filter (where d > (select min(r2.d) from ranked r2 where r2.xkey = ranked.xkey and r2.m = ranked.m and r2.score = r2.best)) sessions_since_best,
        string_agg(to_char(d,'DD/MM') || ': ' || score::text, '  →  ' order by d) filter (where rn_desc <= 5) last5,
        max(sets) filter (where rn_desc = 1) last_sets
 from ranked

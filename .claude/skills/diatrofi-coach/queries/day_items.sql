@@ -93,7 +93,10 @@ item_n as (
   left join foods fd on coalesce(i.it->>'type','') not in ('meal','custom') and fd.id = i.it->>'ref'
 ),
 tgt as (
-  select s.logged,
+  select s.logged, g.title gym_title,
+         case when jsonb_typeof(s.v->'train') = 'boolean' then 'διακόπτης της μέρας'
+              when g.d is not null then 'έγινε προπόνηση: ' || coalesce(nullif(g.title,''),'χωρίς τίτλο')
+              else 'συνήθης μέρα (Το σώμα μου)' end train_src,
          coalesce(case when jsonb_typeof(s.v->'train') = 'boolean' then (s.v->>'train')::boolean end,
                   case when g.d is not null then true end,
                   coalesce((body.value->'train'->'days'->>s.wd)::boolean,false)) train,
@@ -103,21 +106,31 @@ tgt as (
          coalesce(nullif(body.value->'train'->>'extra','')::numeric,0) extra
   from day_src s cross join body left join gym_on g on g.d = s.d
 ),
-t2 as (select logged, train, mk + case when train then extra else 0 end tk, mp tp, mc + case when train then extra/4 else 0 end tc from tgt),
-t3 as (select *, greatest(0,(tk-4*tp-4*tc)/9) tf from t2)
-select slot, (array['Πρωινό','Σνακ πρωί','Μεσημεριανό','Απογευματινό','Σνακ απόγευμα','Βραδινό'])[slot+1] slot_name,
-       name, qty, round(coalesce(k,0)*mul) kcal, round(coalesce(p,0)*mul,1) prot, round(coalesce(c,0)*mul) carb, round(coalesce(fa,0)*mul) fat
-from item_n
-union all
-select 90, 'ΣΥΝΟΛΟ', case when (select logged from t3) then 'μέρα με αλλαγές' else 'όπως το πρόγραμμα' end,
-       case when (select train from t3) then 'μέρα προπόνησης' else 'μέρα ξεκούρασης' end,
-       round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul))
-from item_n
-union all
-select 91, 'ΣΤΟΧΟΣ', null, null, round(tk), round(tp,1), round(tc), round(tf) from t3
-union all
-select 92, 'ΜΕΝΕΙ', null, null,
-       round(t3.tk - coalesce(sum(coalesce(k,0)*mul),0)), round(t3.tp - coalesce(sum(coalesce(p,0)*mul),0),1),
-       round(t3.tc - coalesce(sum(coalesce(c,0)*mul),0)), round(t3.tf - coalesce(sum(coalesce(fa,0)*mul),0))
-from t3 left join item_n on true group by t3.tk, t3.tp, t3.tc, t3.tf
-order by slot, kcal desc;
+t2 as (select logged, train, train_src, mk + case when train then extra else 0 end tk, mp tp, mc + case when train then extra/4 else 0 end tc from tgt),
+t3 as (select *, greatest(0,(tk-4*tp-4*tc)/9) tf from t2),
+slots as (select * from (values (0,'Πρωινό'),(1,'Σνακ πρωί'),(2,'Μεσημεριανό'),(3,'Απογευματινό'),(4,'Σνακ απόγευμα'),(5,'Βραδινό')) v(slot, slot_name))
+select line, slot_name, name, qty, kcal, prot, carb, fat from (
+  -- κάθε τρόφιμο/συνταγή
+  select slot*10 + 1 o, 'είδος' line, sl.slot_name, i.name, i.qty,
+         round(coalesce(k,0)*mul) kcal, round(coalesce(p,0)*mul,1) prot, round(coalesce(c,0)*mul) carb, round(coalesce(fa,0)*mul) fat
+  from item_n i join slots sl using (slot)
+  union all
+  -- υποσύνολο ανά θέση (για «χωρίς το βραδινό» αφαίρεσε αυτή τη γραμμή από το ΣΥΝΟΛΟ)
+  select slot*10 + 5, 'θέση', sl.slot_name, 'υποσύνολο θέσης', null,
+         round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul))
+  from item_n i join slots sl using (slot) group by slot, sl.slot_name
+  union all
+  select 900, 'ΣΥΝΟΛΟ', null,
+         case when (select logged from t3) then 'μέρα με αλλαγές + πρόγραμμα στις άλλες θέσεις' else 'όπως το πρόγραμμα (καμία αλλαγή)' end,
+         (select case when train then 'μέρα προπόνησης · ' else 'μέρα ξεκούρασης · ' end || train_src from t3),
+         round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul))
+  from item_n
+  union all
+  select 910, 'ΣΤΟΧΟΣ', null, null, null, round(tk), round(tp,1), round(tc), round(tf) from t3
+  union all
+  select 920, 'ΜΕΝΕΙ', null, null, null,
+         round(t3.tk - coalesce(sum(coalesce(k,0)*mul),0)), round(t3.tp - coalesce(sum(coalesce(p,0)*mul),0),1),
+         round(t3.tc - coalesce(sum(coalesce(c,0)*mul),0)), round(t3.tf - coalesce(sum(coalesce(fa,0)*mul),0))
+  from t3 left join item_n on true group by t3.tk, t3.tp, t3.tc, t3.tf
+) x
+order by o, kcal desc;
