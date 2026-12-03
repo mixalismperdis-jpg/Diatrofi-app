@@ -295,7 +295,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v41",at:""};
+const APP_VER={v:"v42",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1123,18 +1123,20 @@ async function pcToGrams(id,g){
   await applyEverywhere(it=>[it.type==="food"&&it.ref===id?{...it,qty:r1(it.qty*g)}:it.type==="meal"&&it.adj&&id in it.adj?{...it,adj:{...it.adj,[id]:r1(it.adj[id]*g)}}:it]);
   S.lib.meals.forEach(m=>["parts","ing"].forEach(k=>{if(Array.isArray(m[k]))m[k].forEach(x=>{if(x.food===id)x.qty=r1(x.qty*g)})}))}
 async function deleteFood(id,replId){
-  const R=replId?food(replId):null;
+  const D=food(id),R=replId?food(replId):null;
+  // τεμάχια ↔ γραμμάρια όταν η αντικατάσταση έχει άλλη μονάδα (1 φέτα 63 γρ. → 63 γρ., όχι 1 γρ.)
+  const cf=D&&R&&D.u!==R.u&&gPer(D)>0&&gPer(R)>0?gPer(D)/gPer(R):1,cv=q=>cf===1?q:R.u==="g"?r1((+q||0)*cf):Math.round((+q||0)*cf*100)/100;
   const single=new Set(S.lib.meals.filter(m=>{const L=ingOf(m);return L.length===1&&L[0].food===id}).map(m=>m.id));
   await applyEverywhere((it,past)=>{
     const hitF=it.type==="food"&&it.ref===id,hitM=it.type==="meal"&&single.has(it.ref);
-    if(!hitM&&it.type==="meal"&&it.adj&&id in it.adj){const a={...it.adj},q=a[id];delete a[id];if(R)a[R.id]=q;const n={...it};if(Object.keys(a).length)n.adj=a;else delete n.adj;return[n]}
+    if(!hitM&&it.type==="meal"&&it.adj&&id in it.adj){const a={...it.adj},q=a[id];delete a[id];if(R)a[R.id]=cv(q);const n={...it};if(Object.keys(a).length)n.adj=a;else delete n.adj;return[n]}
     if(!hitF&&!hitM)return[it];
     if(past)return[snapshot(it)];
     if(!R)return[];
-    if(hitF)return[{...it,ref:R.id}];
-    return[{id:it.id,slot:it.slot,type:"food",ref:R.id,qty:ingOf(meal(it.ref))[0].qty*(it.qty||1)/servOf(meal(it.ref))}]});
+    if(hitF)return[{...it,ref:R.id,qty:cv(it.qty)}];
+    return[{id:it.id,slot:it.slot,type:"food",ref:R.id,qty:cv(ingOf(meal(it.ref))[0].qty*(it.qty||1)/servOf(meal(it.ref)))}]});
   S.lib.meals=S.lib.meals.filter(m=>!single.has(m.id));
-  S.lib.meals.forEach(m=>["parts","ing"].forEach(k=>{if(!Array.isArray(m[k]))return;if(R)m[k].forEach(x=>{if(x.food===id)x.food=R.id});else m[k]=m[k].filter(x=>x.food!==id)}));
+  S.lib.meals.forEach(m=>["parts","ing"].forEach(k=>{if(!Array.isArray(m[k]))return;if(R)m[k].forEach(x=>{if(x.food===id){x.food=R.id;x.qty=cv(x.qty)}});else m[k]=m[k].filter(x=>x.food!==id)}));
   S.lib.foods=S.lib.foods.filter(f=>f.id!==id);saveLib();
   syncPlan()}
 async function deleteMeal(id){
