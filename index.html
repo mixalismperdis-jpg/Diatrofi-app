@@ -122,6 +122,15 @@ header.top h1{white-space:nowrap}
 .item .q{font-size:12px;color:var(--muted)}
 .item .v{font-size:12.5px;white-space:nowrap}
 .item .v b{color:var(--prot);font-weight:600}
+/* ✓ «Το έφαγα» αριστερά από κάθε φαγητό */
+.irow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px}
+.ck{width:30px;height:30px;margin-left:-6px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.ck i{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:transparent}
+.ck.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.irow.off .item{opacity:.45}
+.eaten{font-size:13px;padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.eaten b{font-weight:700}
+.remind{gap:8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
 .wd{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px}
 .wd .col{width:100%;max-width:30px;height:52px;background:var(--surface-2);border-radius:6px;position:relative;overflow:hidden}
@@ -295,7 +304,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v43",at:""};
+const APP_VER={v:"v44",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -482,6 +491,10 @@ function syncPlan(persist=true){const today=todayISO();
     const nd=followPlan(doc,d);if(!Array.isArray(doc.own)||!sameItems(nd.items,doc.items)){S.docs[d]=nd;save("day:"+d,nd)}}}
 function dayItems(iso){if(iso===S.date)return S.day.items;const d=S.docs[iso];return d&&d.edited&&d.items?(iso>=todayISO()?followPlan(d,iso).items:d.items):planItems(iso)}
 function dayLogged(iso){if(iso===S.date)return S.dayEdited;const d=S.docs[iso];return !!(d&&d.edited)}
+/* ✓ «Το έφαγα» (it.done): σε μέρα που πέρασε, αν έχει έστω ένα τικ, μετράνε μόνο τα τσεκαρισμένα.
+   Μέρα χωρίς κανένα τικ, και σήμερα/μέλλον: όλη η μέρα (όπως πριν). */
+function countItems(iso,items){return iso<todayISO()&&items.some(it=>it.done)?items.filter(it=>it.done):items}
+function dayTotal(iso){return sumItems(countItems(iso,dayItems(iso)))}
 function isTrain(iso){const d=iso===S.date?S.day:S.docs[iso];if(d&&typeof d.train==="boolean")return d.train;if(gymOn(iso))return true;return !!S.body.train.days[wd(iso)]}
 
 /* ---------- Στόχοι ---------- */
@@ -571,9 +584,16 @@ function setSync(t){const el=byId("sync");if(el)el.textContent=t}
 function saveLib(){save("lib",S.lib)} function savePlan(){save("plan",S.plan)} function saveBody(){save("body",S.body)}
 function saveDay(markEdited=true){
   if(markEdited){const pl=planItems(S.date),own=new Set(S.dayEdited?ownOf({items:S.day.items,own:S.day.own},S.date):[]);
-    SLOTS.forEach((_,s)=>{if(slotKey(S.day.items,s)!==slotKey(pl,s))own.add(s)});S.day.own=[...own].sort();S.dayEdited=true}
-  const doc={items:S.day.items,edited:S.dayEdited,train:typeof S.day.train==="boolean"?S.day.train:null,own:S.dayEdited&&Array.isArray(S.day.own)?S.day.own:undefined};
+    SLOTS.forEach((_,s)=>{if(slotKey(S.day.items,s)!==slotKey(pl,s)||S.day.items.some(it=>it.slot===s&&it.done))own.add(s)});S.day.own=[...own].sort();S.dayEdited=true}
+  const prev=S.docs[S.date];
+  const doc={items:S.day.items,edited:S.dayEdited,train:typeof S.day.train==="boolean"?S.day.train:null,own:S.dayEdited&&Array.isArray(S.day.own)?S.day.own:undefined,ack:prev&&prev.ack||undefined};
   S.docs[S.date]=doc;save("day:"+S.date,doc)}
+/* Τικ σε ένα φαγητό: η θέση του «παγώνει» (own), για να μην το αλλάξει μια αλλαγή στο πρόγραμμα */
+function toggleDone(id){const it=S.day.items.find(x=>x.id===id);if(!it)return;
+  if(it.done){delete it.done;const s=it.slot;
+    if(Array.isArray(S.day.own)&&!S.day.items.some(x=>x.slot===s&&x.done)&&slotKey(S.day.items,s)===slotKey(planItems(S.date),s))S.day.own=S.day.own.filter(x=>x!==s)}
+  else it.done=true;
+  saveDay();render()}
 async function loadDocs(dates){const need=dates.filter(d=>!(d in S.docs)&&d!==S.date);
   await Promise.all(need.map(async d=>{S.docs[d]=await load("day:"+d)}))}
 function localDays(){const out={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("diatrofi:day:"))out[k.slice(13)]=JSON.parse(localStorage.getItem(k))}}catch(e){}return out}
@@ -588,7 +608,7 @@ async function loadDay(){
   const train=d&&typeof d.train==="boolean"?d.train:undefined;
   if(d&&d.edited&&d.items){S.day={items:clone(d.items),train,own:Array.isArray(d.own)?d.own.slice():undefined};S.dayEdited=true;if(S.date>=todayISO())syncPlan(!AUTH.s||ST.db)}else{S.day={items:planItems(S.date),train};S.dayEdited=false}
   render();
-  const ws=weekStart(S.date);await loadDocs([0,1,2,3,4,5,6].map(i=>addDays(ws,i)));if(S.tab==="today")render()}
+  const ws=weekStart(S.date);await loadDocs([...[0,1,2,3,4,5,6].map(i=>addDays(ws,i)),addDays(todayISO(),-1)]);if(S.tab==="today")render()}
 function migrateLib(lib){
   if(lib.ver>=2)return lib;
   const byF=Object.fromEntries(lib.foods.map(f=>[f.id,f]));
@@ -698,7 +718,7 @@ function dayTitle(){const t=todayISO();return S.date===t?"Σήμερα":S.date==
 function renderGauges(){
   const box=byId("gaugeBox");
   if(S.tab!=="today"){box.hidden=true;return}box.hidden=false;
-  const t=target(),s=sumItems(S.day.items);
+  const t=target(),s=sumItems(countItems(S.date,S.day.items));
   const one=(cls,label,val,tg,unit,thr,col,atLeast)=>{const frac=tg>0?Math.min(1,val/tg):0,diff=tg-val,C=2*Math.PI*40;
     let rem,rc;if(Math.abs(diff)<=thr){rem="Στόχος ✓";rc="done"}else if(diff>0){rem="−"+r0(diff);rc="need"}else if(atLeast){rem="+"+r0(-diff)+" ✓";rc="done"}else{rem="+"+r0(-diff)+" πάνω";rc="over"}
     const stroke=rc==="over"?"var(--warn)":rc==="done"?"var(--ok)":col;
@@ -714,7 +734,7 @@ function weekHTML(){
   const ws=weekStart(S.date),dates=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
   let sumK=0,sumP=0,tK=0,tP=0,doneK=0,doneTK=0,doneP=0,doneTP=0,restN=0;
   const today=todayISO();
-  const cols=dates.map(d=>{const s=sumItems(dayItems(d)),t=target(d);sumK+=s.k;sumP+=s.p;tK+=t.k;tP+=t.p;
+  const cols=dates.map(d=>{const s=dayTotal(d),t=target(d);sumK+=s.k;sumP+=s.p;tK+=t.k;tP+=t.p;
     if(d<=S.date){doneK+=s.k;doneTK+=t.k;doneP+=s.p;doneTP+=t.p}else restN++;
     const mx=Math.max(t.k*1.3,s.k,1),h=Math.min(100,s.k/mx*100),tl=100-t.k/mx*100;
     const cls=s.k>t.k+150?"over":(d>today||(!dayLogged(d)&&d!==S.date&&d<today))?"plan":"";
@@ -727,18 +747,26 @@ function weekHTML(){
   return `<section class="card"><div class="row between"><h3>Εβδομάδα</h3><span class="small muted">${r0(sumK)} / ${r0(tK)} kcal</span></div><div class="week">${cols}</div><p class="note">${line}</p></section>`}
 
 function renderToday(){
-  const t=target(),s=sumItems(S.day.items),Rk=t.k-s.k,Rp=t.p-s.p;
+  const today=todayISO(),t=target(),s=sumItems(countItems(S.date,S.day.items)),Rk=t.k-s.k,Rp=t.p-s.p;
+  const ck=S.date<=today,dn=S.day.items.filter(x=>x.done),past=S.date<today&&dn.length>0;
+  const y=addDays(today,-1),yd=S.date===today?S.docs[y]:null,yRest=yd&&yd.edited&&Array.isArray(yd.items)&&!yd.ack&&yd.items.some(x=>x.done)?yd.items.filter(x=>!x.done):[];
   const nowH=new Date().getHours(), defSlot=S.suggSlot??(nowH<10?0:nowH<12?2:nowH<17?3:nowH<20?4:5);
   let h=`<div class="row between" style="gap:6px">
     <div class="daynav"><button class="btn sm" id="prevDay" aria-label="Προηγούμενη μέρα">‹</button>
     <input type="date" id="dateIn" value="${S.date}"><button class="btn sm" id="nextDay" aria-label="Επόμενη μέρα">›</button></div>
     <button class="chip ${t.train?"on":""}" id="trainTg" title="Αλλάζει μόνο για αυτή τη μέρα">${t.train?"Προπόνηση":"Ξεκούραση"}</button></div>
+    ${yRest.length?`<section class="card remind"><p class="note">Χθες έμειναν <b>${yRest.length}</b> ${yRest.length===1?"φαγητό":"φαγητά"} χωρίς τικ (${r0(sumItems(yRest).k)} kcal) και δεν μετράνε. Τα έφαγες;</p>
+      <div class="row"><button class="btn sm primary" id="rmYes">Ναι, όλα</button><button class="btn sm" id="rmSee">Να τα δω</button><button class="btn sm ghost" id="rmNo">Όχι</button></div></section>`:""}
     <section class="card day">`;
-  SLOTS.forEach((sl,i)=>{const its=S.day.items.filter(x=>x.slot===i),ss=sumItems(its);
+  if(dn.length){const e=sumItems(dn),rest=S.day.items.length-dn.length;
+    h+=past?`<div class="eaten">Μετράνε μόνο τα τσεκαρισμένα: <b>${r0(e.k)}</b> kcal · <b class="pr">${r0(e.p)}</b> γρ. πρωτ.${rest?` <span class="muted">· ${rest} χωρίς τικ</span>`:""}</div>`
+      :`<div class="eaten">Έφαγες <b>${r0(e.k)}</b> / ${r0(t.k)} kcal · <b class="pr">${r0(e.p)}</b> / ${r0(t.p)} γρ. πρωτ.</div>`}
+  SLOTS.forEach((sl,i)=>{const its=S.day.items.filter(x=>x.slot===i),ss=sumItems(past?its.filter(x=>x.done):its);
     h+=`<div class="slot"><div class="slot-head"><span class="t">${sl.n} <span class="muted small" style="font-weight:500">${sl.t}</span></span>
       <span class="s">${its.length>1?MXn(ss):its.length?"":"—"}</span><button class="plus" data-add="${i}" aria-label="Προσθήκη στο ${sl.n}">+</button></div>`;
     its.forEach(it=>{const n=itemNutr(it),q=qtyLabel(it);
-      h+=`<button class="item" data-edit="${it.id}"><span class="n">${esc(itemName(it))}${q?` <span class="q">${esc(q)}</span>`:""}</span><span class="v">${MXn(n)}</span></button>`});
+      const row=`<button class="item" data-edit="${it.id}"><span class="n">${esc(itemName(it))}${q?` <span class="q">${esc(q)}</span>`:""}</span><span class="v">${MXn(n)}</span></button>`;
+      h+=ck?`<div class="irow${past&&!it.done?" off":""}"><button class="ck${it.done?" on":""}" data-done="${it.id}" aria-pressed="${!!it.done}" aria-label="Το έφαγα: ${esc(itemName(it))}"><i>✓</i></button>${row}</div>`:row});
     h+=`</div>`});
   h+=`</section>`;
   h+=`<section class="card sugg"><h3>Για να κλείσεις τη μέρα</h3>`;
@@ -759,6 +787,9 @@ function renderToday(){
   byId("trainTg").onclick=()=>{S.day.train=!t.train;saveDay(false);render();toast(S.day.train?"Μέρα προπόνησης: +"+r0(+S.body.train.extra||0)+" kcal":"Μέρα ξεκούρασης")};
   main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   main.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{TG=dayTG();openItemSheet(b.dataset.edit)});
+  main.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
+  if(yRest.length){const ack=all=>{const nd={...yd,items:all?yd.items.map(x=>({...x,done:true})):yd.items,ack:true};S.docs[y]=nd;save("day:"+y,nd);render();if(all)toast("Μέτρησαν όλα τα χθεσινά")};
+    byId("rmYes").onclick=()=>ack(true);byId("rmNo").onclick=()=>ack(false);byId("rmSee").onclick=()=>go(y)}
   main.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{TG=dayTG();openAddSheet(+b.dataset.add)});
   const ss=byId("suggSlot");if(ss)ss.onchange=e=>{S.suggSlot=+e.target.value};
   main.querySelectorAll("[data-sugg]").forEach(b=>b.onclick=()=>{const o=S._sugg[+b.dataset.sugg],slot=+byId("suggSlot").value;
@@ -832,7 +863,7 @@ function openAddSheet(slot,replaceId){
     byId("pick").querySelectorAll("[data-pks]").forEach(b=>b.onclick=()=>{S.pickSort=b.dataset.pks;draw()});
     byId("pick").querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>commit({type:"meal",ref:b.dataset.pm,qty:1}));
     byId("pick").querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>askQty(food(b.dataset.pf)))};
-  const commit=it=>{if(old){for(const k of Object.keys(old))if(!["id","slot"].includes(k))delete old[k];Object.assign(old,it)}else TG.get().push({id:uid(),slot,...it});TG.save();closeSheet();render()};
+  const commit=it=>{if(old){for(const k of Object.keys(old))if(!["id","slot","done"].includes(k))delete old[k];Object.assign(old,it)}else TG.get().push({id:uid(),slot,...it});TG.save();closeSheet();render()};
   const askQty=f=>{const def=f.u==="g"?(hasSv(f)?svG(f):100):1;
     sheet(`<h2>${esc(f.name)}</h2><div class="preview" id="pv"></div>
       ${qtyBox(f,def)}
@@ -949,8 +980,9 @@ function showLabel(r,slot,replaceId,code){
    if(slot!=null)byId("addDay").onclick=()=>{const f=mk();S.lib.foods.push(f);saveLib();const g=getG()||100;
      const it={type:"food",ref:f.id,qty:g};placeItems([it],slot,replaceId)}})}
 function placeItems(its,slot,replaceId){
+  const was=replaceId&&TG.get().find(x=>x.id===replaceId),dn=was&&was.done?{done:true}:{};
   if(replaceId){TG.set(TG.get().filter(x=>x.id!==replaceId))}
-  its.forEach(it=>TG.get().push({id:uid(),slot,...it}));TG.save();closeSheet();render();toast("Προστέθηκε στο "+SLOTS[slot].n)}
+  its.forEach(it=>TG.get().push({id:uid(),slot,...it,...dn}));TG.save();closeSheet();render();toast("Προστέθηκε στο "+SLOTS[slot].n)}
 
 /* ---------- Πρόγραμμα & ψώνια ---------- */
 function renderPlan(){
@@ -1107,7 +1139,7 @@ function editMeal(id){
   draw()}
 
 /* ---------- Διαγραφές που καθαρίζουν παντού ---------- */
-function snapshot(it){const n=itemNutr(it);return{id:it.id,slot:it.slot,type:"custom",name:itemName(it),kcal:r1(n.k),p:r1(n.p),c:r1(n.c),f:r1(n.f),qty:1}}
+function snapshot(it){const n=itemNutr(it);return{id:it.id,slot:it.slot,type:"custom",name:itemName(it),kcal:r1(n.k),p:r1(n.p),c:r1(n.c),f:r1(n.f),qty:1,...(it.done?{done:true}:{})}}
 function foodUsage(id){const out=[];S.lib.meals.forEach(m=>{if(ingOf(m).some(x=>x.food===id))out.push("συνταγή «"+m.name+"»")});
   const dn=DAYS.filter((_,d)=>S.plan.days[d].some(it=>it.type==="food"&&it.ref===id));if(dn.length)out.push("πρόγραμμα ("+dn.join(", ")+")");return out}
 async function applyEverywhere(mapItem){
@@ -1202,16 +1234,16 @@ function nutriHistHTML(){
   const logged=Object.keys(S.docs).filter(d=>S.docs[d]&&S.docs[d].edited).sort();
   const start=[since,logged[0]||since].sort()[0];
   const dates=[];for(let d=start;d<=today&&dates.length<400;d=addDays(d,1))dates.push(d);
-  const hit=d=>{const s=sumItems(dayItems(d)),t=target(d);return Math.abs(s.k-t.k)<=t.k*.1&&s.p>=t.p*.95};
+  const hit=d=>{const s=dayTotal(d),t=target(d);return Math.abs(s.k-t.k)<=t.k*.1&&s.p>=t.p*.95};
   const month=today.slice(0,7),mDates=dates.filter(d=>d.startsWith(month)),mHit=mDates.filter(hit).length;
   // weeks
   const weeks={};dates.forEach(d=>{const w=weekStart(d);(weeks[w]=weeks[w]||[]).push(d)});
-  const wk=Object.keys(weeks).sort().slice(-8).map(w=>{const ds=weeks[w];let k=0,p=0,tk=0,tp=0;ds.forEach(d=>{const s=sumItems(dayItems(d)),t=target(d);k+=s.k;p+=s.p;tk+=t.k;tp+=t.p});
+  const wk=Object.keys(weeks).sort().slice(-8).map(w=>{const ds=weeks[w];let k=0,p=0,tk=0,tp=0;ds.forEach(d=>{const s=dayTotal(d),t=target(d);k+=s.k;p+=s.p;tk+=t.k;tp+=t.p});
     return{w,k:k/ds.length,p:p/ds.length,tk:tk/ds.length,tp:tp/ds.length,n:ds.length}});
   let h=`<div class="stats"><div class="stat"><span class="label">Μέρες στον στόχο</span><span class="x">${mHit} / ${mDates.length}</span><span class="small muted">αυτόν τον μήνα</span></div>
     <div class="stat"><span class="label">Καταγεγραμμένες</span><span class="x">${logged.filter(d=>d.startsWith(month)).length}</span><span class="small muted">μέρες με αλλαγές</span></div></div>`;
   if(wk.length>=1)h+=weeksChart(wk);
-  h+=`<p class="note">«Στον στόχο» = θερμίδες ±10% και πρωτεΐνη τουλάχιστον 95%. Οι μέρες που δεν άλλαξες μετράνε όπως το πρόγραμμα. Μετράει από ${fmtD(start)}, την πρώτη μέρα που χρησιμοποίησες την εφαρμογή.</p>`;
+  h+=`<p class="note">«Στον στόχο» = θερμίδες ±10% και πρωτεΐνη τουλάχιστον 95%. Οι μέρες που δεν άλλαξες μετράνε όπως το πρόγραμμα· σε μέρες με τικ, μόνο τα τσεκαρισμένα. Μετράει από ${fmtD(start)}, την πρώτη μέρα που χρησιμοποίησες την εφαρμογή.</p>`;
   return h}
 function weeksChart(wk){
   const W=360,H=170,L=36,R=8,T=12,B=34,n=wk.length,bw=Math.min(30,(W-L-R)/n*.6);

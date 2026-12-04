@@ -1,6 +1,7 @@
 -- Διατροφή ανά μέρα + μέσοι όροι εβδομάδας, με την ίδια λογική με την εφαρμογή.
 -- Άλλαξε μόνο το d0/d1 στο params. Προεπιλογή: από τη Δευτέρα 3 εβδομάδες πριν μέχρι ΧΘΕΣ
 -- (η σημερινή μέρα και το μέλλον είναι «σχέδιο», όχι ό,τι έφαγε· βάλε d1 = today μόνο αν το θες ρητά).
+-- Τικ ✓ («το έφαγα»): σε μέρα που πέρασε με έστω ένα τικ μετράνε μόνο τα τσεκαρισμένα (ticked = true).
 with params as (
   select date_trunc('week', (now() at time zone 'Europe/Athens')::date)::date - 21 as d0,
          (now() at time zone 'Europe/Athens')::date - 1  as d1,
@@ -65,7 +66,9 @@ gym_on as (
 day_src as (
   select dy.d, dy.wd, dd.v,
          coalesce((dd.v->>'edited')::boolean,false) and jsonb_typeof(dd.v->'items') = 'array' logged,
-         jsonb_typeof(dd.v->'own') = 'array' has_own
+         jsonb_typeof(dd.v->'own') = 'array' has_own,
+         case when coalesce((dd.v->>'edited')::boolean,false) and jsonb_typeof(dd.v->'items') = 'array'
+              then exists (select 1 from jsonb_array_elements(dd.v->'items') x where x->'done' = 'true'::jsonb) else false end has_done
   from days dy left join day_docs dd on dd.d = dy.d
 ),
 items as (
@@ -73,8 +76,10 @@ items as (
   select s.d, it
   from day_src s, params
   cross join lateral jsonb_array_elements(case when s.logged then s.v->'items' else '[]'::jsonb end) it
-  where s.d < params.today or not coalesce(s.has_own,false)
-     or (it->>'slot') in (select jsonb_array_elements_text(s.v->'own'))
+  where (s.d < params.today or not coalesce(s.has_own,false)
+         or (it->>'slot') in (select jsonb_array_elements_text(s.v->'own')))
+    -- περασμένη μέρα με τικ: μόνο τα τσεκαρισμένα
+    and (not (s.d < params.today and s.has_done) or it->'done' = 'true'::jsonb)
   union all
   -- μέρες χωρίς αλλαγές = το πρόγραμμα της ημέρας· σήμερα/μέλλον: οι θέσεις εκτός own από το πρόγραμμα
   select s.d, it
@@ -116,7 +121,7 @@ tot as (
   from item_n group by d
 ),
 daily as (
-  select s.d, s.wd, s.logged,
+  select s.d, s.wd, s.logged, s.d < params.today and s.has_done ticked,
          coalesce(case when jsonb_typeof(s.v->'train') = 'boolean' then (s.v->>'train')::boolean end,
                   case when g.d is not null then true end,
                   coalesce((body.value->'train'->'days'->>s.wd)::boolean,false)) train,
@@ -126,7 +131,7 @@ daily as (
          coalesce(nullif(body.value->'manual'->>'p','')::numeric,0)    mp,
          coalesce(nullif(body.value->'manual'->>'c','')::numeric,0)    mc,
          coalesce(nullif(body.value->'train'->>'extra','')::numeric,0) extra
-  from day_src s cross join body
+  from day_src s cross join body cross join params
   left join gym_on g on g.d = s.d
   left join tot t on t.d = s.d
 ),
@@ -141,16 +146,16 @@ final as (
   from scored
 )
 select 'day' as row, d::text as date, (array['Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ','Κυρ'])[wd+1] as dow,
-       logged, train, gym, gym_min,
+       logged, ticked, train, gym, gym_min,
        round(k) kcal, round(p,1) prot, round(c) carb, round(fa) fat,
        round(tk) t_kcal, round(tp) t_prot, round(tc) t_carb, round(tf) t_fat, hit,
-       null::int n_days, null::int n_logged, null::int n_train, null::int n_gym, null::int n_hit
+       null::int n_days, null::int n_logged, null::int n_ticked, null::int n_train, null::int n_gym, null::int n_hit
 from final
 union all
-select 'week', min(d)::text || ' έως ' || max(d)::text, null, null, null, null, null,
+select 'week', min(d)::text || ' έως ' || max(d)::text, null, null, null, null, null, null,
        round(avg(k)), round(avg(p),1), round(avg(c)), round(avg(fa)),
        round(avg(tk)), round(avg(tp)), round(avg(tc)), round(avg(tf)), null,
-       count(*)::int, count(*) filter (where logged)::int, count(*) filter (where train)::int,
+       count(*)::int, count(*) filter (where logged)::int, count(*) filter (where ticked)::int, count(*) filter (where train)::int,
        count(gym)::int, count(*) filter (where hit)::int
 from final group by date_trunc('week', d)
 order by row, date;
