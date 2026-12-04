@@ -304,7 +304,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v44",at:""};
+const APP_VER={v:"v45",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1019,7 +1019,8 @@ function shopAgg(){
     else if(it.type==="meal"){const m=meal(it.ref);if(!m)continue;const b=ingBase(m),ids=Object.keys(b);
       if(ids.length)ids.forEach(id=>addF(id,(it.adj&&id in it.adj?+it.adj[id]||0:b[id])*it.qty));else noIng.add(m.name)}}
   return{agg,noIng:[...noIng]}}
-function fmtQty(f,q){if(f.u==="g"){if(q>=1000){const kg=Math.round(q/10)/100;return kg.toLocaleString("el-GR")+(kg===1?" κιλό":" κιλά")}return Math.ceil(q/10)*10+" γρ."+(hasSv(f)?" ("+Math.ceil(q/svG(f)-1e-9)+" "+plur(svName(f),2)+")":"")}
+/* Λίστα ψωνιών: μόνο γραμμάρια (όσα λέει το πρόγραμμα, προς τα πάνω στα 10 γρ.), χωρίς «μερίδες» */
+function fmtQty(f,q){if(f.u==="g"){if(q>=1000){const kg=Math.round(q/10)/100;return kg.toLocaleString("el-GR")+(kg===1?" κιλό":" κιλά")}return Math.ceil(q/10)*10+" γρ."}
   const n=Math.ceil(q-1e-9);return n+" "+plur(svName(f),n)}
 function shopKey(){return "shop:"+S.shopRange+":"+shopDates()[0]}
 function shopHTML(){
