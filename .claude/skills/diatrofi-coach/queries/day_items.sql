@@ -1,5 +1,7 @@
 -- Τα γεύματα μιας μέρας (προεπιλογή: σήμερα), ανά θέση, με θερμίδες/μακρο, συν ΣΥΝΟΛΟ, ΣΤΟΧΟΣ και ΜΕΝΕΙ.
 -- Όπως στην εφαρμογή: οι θέσεις που άλλαξε ο Μιχάλης + το πρόγραμμα για τις υπόλοιπες (άρα μέσα είναι και ό,τι σχεδιάζεται για αργότερα).
+-- Τικ ✓ («το έφαγα»): σε μέρα που πέρασε, αν έχει έστω ένα τικ, μετράνε μόνο τα τσεκαρισμένα (όπως η εφαρμογή).
+-- Σήμερα μετράει όλη η μέρα· τα τσεκαρισμένα μέχρι τώρα βγαίνουν στη γραμμή ΕΦΑΓΕ.
 -- Για άλλη μέρα άλλαξε μόνο το d0 (π.χ. date '2026-12-01').
 with params as (
   select (now() at time zone 'Europe/Athens')::date as d0,
@@ -82,6 +84,7 @@ items as (
 ),
 item_n as (
   select i.d, (i.it->>'slot')::int slot, coalesce(i.it->>'type','food') type,
+         coalesce(i.it->'done' = 'true'::jsonb, false) done,
          coalesce(ml.name, fd.name, i.it->>'name', '(διαγραμμένο)') name,
          case i.it->>'type' when 'meal' then 'x' || coalesce(i.it->>'qty','1') || coalesce(' · ' || ad.txt, '')
               when 'custom' then coalesce((i.it->>'grams') || ' γρ.', 'σταθερές τιμές')
@@ -111,6 +114,10 @@ item_n as (
     where abs(z.nq - mi.base) > 0.000001
   ) ad on true
 ),
+ctx as (select p.d0 < p.today and exists (select 1 from item_n where done) only_done from params p),
+item_c as (  -- cm = ό,τι μετράει στα σύνολα (0 για τα χωρίς τικ σε περασμένη μέρα με τικ)
+  select i.*, ctx.only_done, case when i.done or not ctx.only_done then i.mul else 0 end cm from item_n i cross join ctx
+),
 tgt as (
   select s.logged, g.title gym_title,
          case when jsonb_typeof(s.v->'train') = 'boolean' then 'διακόπτης της μέρας'
@@ -130,26 +137,33 @@ t3 as (select *, greatest(0,(tk-4*tp-4*tc)/9) tf from t2),
 slots as (select * from (values (0,'Πρωινό'),(1,'Σνακ πρωί'),(2,'Μεσημεριανό'),(3,'Απογευματινό'),(4,'Σνακ απόγευμα'),(5,'Βραδινό')) v(slot, slot_name))
 select line, slot_name, name, qty, kcal, prot, carb, fat from (
   -- κάθε τρόφιμο/συνταγή
-  select slot*10 + 1 o, 'είδος' line, sl.slot_name, i.name, i.qty,
+  select slot*10 + 1 o, 'είδος' line, sl.slot_name,
+         case when i.done then '✓ ' else '' end || i.name || case when i.only_done and not i.done then ' · χωρίς τικ, δεν μετράει' else '' end name, i.qty,
          round(coalesce(k,0)*mul) kcal, round(coalesce(p,0)*mul,1) prot, round(coalesce(c,0)*mul) carb, round(coalesce(fa,0)*mul) fat
-  from item_n i join slots sl using (slot)
+  from item_c i join slots sl using (slot)
   union all
   -- υποσύνολο ανά θέση (για «χωρίς το βραδινό» αφαίρεσε αυτή τη γραμμή από το ΣΥΝΟΛΟ)
   select slot*10 + 5, 'θέση', sl.slot_name, 'υποσύνολο θέσης', null,
-         round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul))
-  from item_n i join slots sl using (slot) group by slot, sl.slot_name
+         round(sum(coalesce(k,0)*cm)), round(sum(coalesce(p,0)*cm),1), round(sum(coalesce(c,0)*cm)), round(sum(coalesce(fa,0)*cm))
+  from item_c i join slots sl using (slot) group by slot, sl.slot_name
   union all
   select 900, 'ΣΥΝΟΛΟ', null,
-         case when (select logged from t3) then 'μέρα με αλλαγές + πρόγραμμα στις άλλες θέσεις' else 'όπως το πρόγραμμα (καμία αλλαγή)' end,
+         case when (select only_done from ctx) then 'μετράνε μόνο τα τσεκαρισμένα (✓)'
+              when (select logged from t3) then 'μέρα με αλλαγές + πρόγραμμα στις άλλες θέσεις' else 'όπως το πρόγραμμα (καμία αλλαγή)' end,
          (select case when train then 'μέρα προπόνησης · ' else 'μέρα ξεκούρασης · ' end || train_src from t3),
+         round(sum(coalesce(k,0)*cm)), round(sum(coalesce(p,0)*cm),1), round(sum(coalesce(c,0)*cm)), round(sum(coalesce(fa,0)*cm))
+  from item_c
+  union all
+  -- ό,τι έχει τσεκάρει μέχρι τώρα (μόνο σήμερα/μέλλον· σε περασμένη μέρα με τικ αυτό είναι ήδη το ΣΥΝΟΛΟ)
+  select 905, 'ΕΦΑΓΕ', null, 'τσεκαρισμένα ✓ μέχρι τώρα', count(*)::text || ' είδη',
          round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul))
-  from item_n
+  from item_c where done and not only_done having count(*) > 0
   union all
   select 910, 'ΣΤΟΧΟΣ', null, null, null, round(tk), round(tp,1), round(tc), round(tf) from t3
   union all
   select 920, 'ΜΕΝΕΙ', null, null, null,
-         round(t3.tk - coalesce(sum(coalesce(k,0)*mul),0)), round(t3.tp - coalesce(sum(coalesce(p,0)*mul),0),1),
-         round(t3.tc - coalesce(sum(coalesce(c,0)*mul),0)), round(t3.tf - coalesce(sum(coalesce(fa,0)*mul),0))
-  from t3 left join item_n on true group by t3.tk, t3.tp, t3.tc, t3.tf
+         round(t3.tk - coalesce(sum(coalesce(k,0)*cm),0)), round(t3.tp - coalesce(sum(coalesce(p,0)*cm),0),1),
+         round(t3.tc - coalesce(sum(coalesce(c,0)*cm),0)), round(t3.tf - coalesce(sum(coalesce(fa,0)*cm),0))
+  from t3 left join item_c on true group by t3.tk, t3.tp, t3.tc, t3.tf
 ) x
 order by o, kcal desc;
