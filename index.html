@@ -224,7 +224,9 @@ nav.tabs button.on{color:var(--ink)}
 .ingl.ed div{grid-template-columns:1fr 68px 44px 30px;gap:6px;align-items:center;padding:3px 2px}
 .ingl.ed input{padding:5px 6px;text-align:right;font-weight:700}
 .ingl.ed .u{font-size:12px;color:var(--muted)}
-.ingl.ed .ch>span:first-child{font-weight:700}
+.ingl.ed .inm{border:0;background:transparent;padding:4px 0;text-align:left;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+.ingl.ed .inm .sw{color:var(--muted);font-size:12px;white-space:nowrap}
+.ingl.ed .ch .nm{font-weight:700}
 .ingl.ed .btn{padding:4px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:99px;font-size:13px;font-weight:700;z-index:30}
 
@@ -304,7 +306,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v45",at:""};
+const APP_VER={v:"v46",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -400,10 +402,31 @@ function mealNutr(m){
   if(m.parts&&m.parts.length){const t=Z();for(const pt of m.parts){const f=food(pt.food);if(f)add(t,foodNutr(f,pt.qty),1/servOf(m))}return t}
   return{k:+m.kcal||0,p:+m.p||0,c:+m.c||0,f:+m.f||0}}
 /* Υλικά συνταγής (parts, αλλιώς ing) και αλλαγές μόνο για ένα γεύμα της μέρας ή του προγράμματος:
-   it.adj = {id τροφίμου: ποσότητα για 1 μερίδα του γεύματος}. Η συνταγή δεν αλλάζει· οι θερμίδες αλλάζουν κατά τη διαφορά. */
+   it.adj = {id τροφίμου: ποσότητα για 1 μερίδα του γεύματος}.
+   it.rep = {id υλικού της συνταγής: id άλλου τροφίμου που μπαίνει στη θέση του}· η ποσότητα του νέου είναι στο adj.
+   Η συνταγή δεν αλλάζει· οι θερμίδες αλλάζουν κατά τη διαφορά. */
 const ingOf=m=>(m.parts&&m.parts.length?m.parts:m.ing)||[];
 function ingBase(m){const o={};for(const x of ingOf(m))if(x&&x.food)o[x.food]=(o[x.food]||0)+(+x.qty||0)/servOf(m);return o}
-function adjOn(it,m){const b=ingBase(m),out=[];if(it.adj)for(const [id,q] of Object.entries(it.adj)){const f=food(id);if(f&&id in b&&Math.abs((+q||0)-b[id])>1e-6)out.push({f,b:b[id],q:+q||0})}return out}
+// έγκυρες αντικαταστάσεις: το παλιό είναι υλικό της συνταγής, το νέο υπάρχει, δεν είναι ήδη στη συνταγή και μπαίνει μία φορά
+function repOn(it,m,b=ingBase(m)){const o={},used=new Set();
+  if(it.rep&&typeof it.rep==="object")for(const [id,to] of Object.entries(it.rep))
+    if(id in b&&to&&!(to in b)&&!used.has(to)&&food(id)&&food(to)){o[id]=to;used.add(to)}
+  return o}
+/* Οι αλλαγές ενός γεύματος: {f, b: ποσότητα συνταγής, q: νέα ποσότητα} ανά 1 μερίδα.
+   Αντικατάσταση = το παλιό πάει στο 0 (με to/tq: τι μπαίνει και πόσο) + το νέο από 0 στο tq (of: ποιο αντικαθιστά). */
+function adjOn(it,m){const b=ingBase(m),rp=repOn(it,m,b),A=it.adj&&typeof it.adj==="object"?it.adj:{},out=[];
+  for(const [id,q] of Object.entries(A)){const f=food(id);if(f&&id in b&&!(id in rp)&&Math.abs((+q||0)-b[id])>1e-6)out.push({f,b:b[id],q:+q||0})}
+  for(const [id,to] of Object.entries(rp)){const t=food(to),q=+A[to]||0;out.push({f:food(id),b:b[id],q:0,to:t,tq:q});out.push({f:t,b:0,q,of:id})}
+  return out}
+// ποσότητες υλικών ανά 1 μερίδα για αυτό το γεύμα, με τις αλλαγές του (λίστα ψωνιών)
+function ingNow(it,m){const o=ingBase(m);for(const a of adjOn(it,m))o[a.f.id]=a.q;return o}
+// ποσότητα από ένα τρόφιμο σε άλλο: ίδιο νούμερο στην ίδια μονάδα· τεμάχια ↔ γραμμάρια με τα γραμμάρια της μερίδας (1 φέτα 63 γρ. → 63 γρ.)
+function cvQty(D,R,q){q=+q||0;if(!D||!R||D.u===R.u||!(gPer(D)>0)||!(gPer(R)>0))return q;const g=q*gPer(D)/gPer(R);return R.u==="g"?r1(g):Math.round(g*100)/100}
+// αρχική ποσότητα όταν ένα υλικό αλλάζει με άλλο σε ένα γεύμα: όπως το cvQty, αλλά τα τεμάχια ανά μισό
+// και, χωρίς γνωστά γραμμάρια, 1 τεμάχιο ή 1 μερίδα (100 γρ.) ανά τεμάχιο του παλιού
+function swapQty(D,R,q){q=+q||0;if(q<=0||!D||!R)return 0;if(D.u===R.u)return q;
+  const x=gPer(D)>0&&gPer(R)>0?cvQty(D,R,q):R.u==="g"?r1(q*(svG(R)||100)):1;
+  return R.u==="g"?x:Math.max(.5,Math.round(x*2)/2)}
 function itemNutr(it){
   if(it.type==="meal"){const m=meal(it.ref);if(!m)return Z();const n=mealNutr(m);
     for(const a of adjOn(it,m))add(n,foodNutr(a.f,a.q-a.b));
@@ -450,6 +473,19 @@ function rewriteSeg(g,a,sv,own){
   const N=numVal(num[1]),after=g.t.slice(num.index+num[0].length),unit=/^\s*(γρ|gr|g|ml)(?![a-zα-ωά-ώ])/i.test(after);
   let n;if(unit&&a.f.u==="g")n=Math.abs(N-a.b*sv)<Math.abs(N-a.b)?a.q*sv:a.q;else if(a.b>0)n=N*a.q/a.b;else return null;
   return g.t.slice(0,num.index)+(unit?fmtQ(a.f,n):nEl(r1(n)))+(unit?after:agreeNext(after,N,n))}
+/* Αντικατάσταση μέσα στο όνομα: «180 γρ. κοτόπουλο» → «180 γρ. γαλοπούλα», «Ομελέτα 3 αυγά» → «Ομελέτα 300 γρ. ασπράδια»
+   (από το νούμερο και μετά γράφεται το νέο), «Πέννες με τόνο» → «Πέννες με κοτόπουλο» (χωρίς νούμερο: μόνο οι λέξεις του παλιού).
+   Η ποσότητα γράφεται όταν το κομμάτι είχε νούμερο ή όταν άλλαξε από την αντίστοιχη του παλιού. "" = φεύγει. */
+function swapSeg(g,a,sv,own){const D=a.f,R=a.to,q=a.tq;if(q<=0)return "";
+  const t=g.t,lead=t.match(/^\s*/)[0],st=stemsOf(D);let s0=-1,s1=-1;
+  for(const w of t.matchAll(/[\p{L}\p{N}]+/gu)){const n=nrmW(w[0]);if(st.some(x=>n.startsWith(x))){if(s0<0)s0=w.index;s1=w.index+w[0].length}}
+  let num=null;for(const x of t.matchAll(NUMRE))if(!x[2]){num=x;break}
+  const def=Math.abs(q-swapQty(D,R,a.b))<1e-6,nm=shortName(R);
+  if(num){const N=numVal(num[1]),after=t.slice(num.index+num[0].length),unit=/^\s*(γρ|gr|g|ml)(?![a-zα-ωά-ώ])/i.test(after);
+    const whole=sv>1&&unit===(D.u==="g")&&Math.abs(N-a.b*sv)<Math.abs(N-a.b),ph=phraseQ(R,whole?q*sv:q);
+    return (s0>=0&&num.index<s0?t.slice(0,num.index):lead)+ph}
+  if(s0<0||own)return lead+(def?nm:phraseQ(R,q));
+  return t.slice(0,s0)+(def?nm:phraseQ(R,q))+t.slice(s1)}
 function adjName(it,m){const ch=adjOn(it,m);if(!ch.length)return m.name;
   const segs=splitName(m.name),sw=segs.map(g=>wordsOf(g.t)),sv=servOf(m),pairs=[];
   for(const id of Object.keys(ingBase(m))){const f=food(id);if(!f)continue;const st=stemsOf(f);
@@ -458,12 +494,16 @@ function adjName(it,m){const ch=adjOn(it,m);if(!ch.length)return m.name;
   pairs.sort((a,b)=>b.sc-a.sc||nS(a.si)-nS(b.si)||a.first-b.first||nF(a.id)-nF(b.id));
   const at={},used=new Set();for(const p of pairs)if(!(p.id in at)&&!used.has(p.si)){at[p.id]=p;used.add(p.si)}
   const extra=[],drop=new Map();
-  for(const a of ch){const p=at[a.f.id],r=p?rewriteSeg(segs[p.si],a,sv,segs.length>1&&p.first===0&&nS(p.si)===1):null;
+  for(const a of ch){if(a.of)continue; // το νέο υλικό μιας αντικατάστασης γράφεται στη θέση του παλιού
+    const p=at[a.f.id],own=p&&segs.length>1&&p.first===0&&nS(p.si)===1;
+    if(a.to){const r=p?swapSeg(segs[p.si],a,sv,own):null;
+      if(r===null)extra.push(`${a.tq>0?phraseQ(a.to,a.tq):"χωρίς "+shortName(a.to)} αντί για ${shortName(a.f)}`);else if(r==="")drop.set(p.si,a.f);else segs[p.si].t=r;continue}
+    const r=p?rewriteSeg(segs[p.si],a,sv,own):null;
     if(r===null)extra.push(a.q>0?phraseQ(a.f,a.q):`χωρίς ${shortName(a.f)}`);else if(r==="")drop.set(p.si,a.f);else segs[p.si].t=r}
   if(drop.size===segs.length){for(const f of drop.values())extra.push(`χωρίς ${shortName(f)}`);drop.clear()}
   const keep=segs.map((g,i)=>i).filter(i=>!drop.has(i));let out="";
   keep.forEach((i,j)=>{if(j){const ss=segs.slice(keep[j-1],i).map(g=>g.sep);out+=ss.find(s=>/με/.test(s))||ss.find(s=>s.includes(":"))||ss[ss.length-1]}out+=segs[i].t});
-  out=out.trim();if(out&&keep[0]>0)out=out[0].toUpperCase()+out.slice(1);
+  out=out.trim();if(out&&(keep[0]>0||/^\p{Lu}/u.test(m.name)))out=out[0].toUpperCase()+out.slice(1);
   return [out,extra.join(", ")].filter(Boolean).join(" · ")||m.name}
 function qtyLabel(it){if(it.type==="meal")return it.qty===1?"":"×"+it.qty;if(it.type==="custom")return (it.grams?it.grams+" γρ. · ":"")+"από φωτογραφία";const f=food(it.ref);if(!f)return"";return qtyTxt(f,it.qty)}
 function sumItems(items){const t=Z();for(const it of items)add(t,itemNutr(it));return t}
@@ -473,7 +513,7 @@ function normPlan(p){if(!p||!Array.isArray(p.days))p=DEFAULT_PLAN;
 const validItem=it=>it&&(it.type==="custom"||(it.type==="meal"?!!meal(it.ref):!!food(it.ref)));
 function planItems(iso){return (S.plan.days[wd(iso)]||[]).filter(validItem).map(x=>({...x,id:uid()}))}
 /* Η μέρα ακολουθεί το πρόγραμμα, εκτός από τις θέσεις που άλλαξες στην ίδια τη μέρα (own). Οι περασμένες μέρες μένουν όπως ήταν. */
-const adjKey=it=>it.adj?Object.keys(it.adj).sort().map(k=>k+":"+(+it.adj[k])).join(","):"";
+const adjKey=it=>(it.adj?Object.keys(it.adj).sort().map(k=>k+":"+(+it.adj[k])).join(","):"")+(it.rep?"|"+Object.keys(it.rep).sort().map(k=>k+">"+it.rep[k]).join(","):"");
 const itKey=it=>JSON.stringify([it.type,it.ref||it.name||"",+it.qty||0,it.type==="custom"?[it.kcal,it.p,it.c,it.f]:0,adjKey(it)]);
 const slotKey=(items,s)=>items.filter(it=>it.slot===s).map(itKey).sort().join("|");
 const sameItems=(a,b)=>SLOTS.every((_,s)=>slotKey(a,s)===slotKey(b,s));
@@ -882,35 +922,63 @@ function openItemSheet(id){
   const isMeal=it.type==="meal",isCustom=it.type==="custom",f=it.type==="food"?food(it.ref):null,st=(isMeal||isCustom)?.5:(f&&f.u==="g"?5:.5);
   const base=itemNutr(it);
   const unitLbl=isMeal||isCustom?"Μερίδες":"Ποσότητα";
-  // υλικά της συνταγής, με αλλαγές μόνο για αυτό το γεύμα (adj: ανά 1 μερίδα)
+  /* υλικά της συνταγής, με αλλαγές μόνο για αυτό το γεύμα: adj = ποσότητα ανά 1 μερίδα,
+     rep = υλικό → άλλο τρόφιμο στη θέση του (η ποσότητα του νέου στο adj) */
   const m=isMeal?meal(it.ref):null,ings=m?Object.entries(ingBase(m)).map(([fid,b])=>({fid,f:food(fid),b})).filter(x=>x.f):[];
-  const adj={...(it.adj||{})},per=x=>x.fid in adj?+adj[x.fid]||0:x.b,chg=x=>Math.abs(per(x)-x.b)>1e-6;
-  const cleanAdj=()=>{const o={};ings.forEach(x=>{if(chg(x))o[x.fid]=Math.round(per(x)*1e4)/1e4});return Object.keys(o).length?o:null};
+  const adj={...(it.adj||{})},rep=m?repOn(it,m):{};
+  const cur=x=>x.fid in rep?food(rep[x.fid]):x.f; // τι μπαίνει τώρα σε αυτή τη γραμμή
+  const per=x=>x.fid in rep?+adj[rep[x.fid]]||0:x.fid in adj?+adj[x.fid]||0:x.b,chg=x=>x.fid in rep||Math.abs(per(x)-x.b)>1e-6;
+  const setPer=(x,q)=>{adj[x.fid in rep?rep[x.fid]:x.fid]=q};
+  const draft=v=>{const t={...it,qty:v},o={};
+    ings.forEach(x=>{if(chg(x))o[x.fid in rep?rep[x.fid]:x.fid]=Math.round(per(x)*1e4)/1e4});
+    if(Object.keys(o).length)t.adj=o;else delete t.adj;if(Object.keys(rep).length)t.rep={...rep};else delete t.rep;return t};
   const where=TG.kind==="plan"?"αυτή τη μέρα του προγράμματος":"αυτή τη μέρα";
   sheet(`<div class="row between"><span class="label">${TG.kind==="plan"?DAYS[TG.d]+" · ":""}${SLOTS[it.slot].n}</span><button class="btn ghost" id="x">Κλείσιμο</button></div>
     <h2 id="inm">${esc(itemName(it))}</h2><div class="preview" id="pv"></div>
     <div class="field"><span>${unitLbl}</span>
     ${f?qtyBox(f,it.qty||1):`<div class="stepper"><button class="btn" id="qm">−</button><input id="qty" type="number" inputmode="decimal" step="${st}" value="${it.qty||1}"><button class="btn" id="qp">+</button></div>`}</div>
-    ${ings.length?`<div class="field"><span>Υλικά για αυτή την ποσότητα · άλλαξέ τα μόνο για ${where}</span><div class="ingl ed" id="ingl"></div><span class="small muted">Η συνταγή στα Τρόφιμα μένει ίδια.</span></div>`:""}
+    ${ings.length?`<div class="field" id="ingf"></div>`:""}
     <div class="acts"><button class="btn primary" id="ok">Αποθήκευση</button><button class="btn" id="swap">Αλλαγή με άλλο</button><button class="btn danger" id="del">Αφαίρεση</button></div>`,()=>{
-    const calc=v=>{const a=cleanAdj(),t={...it,qty:v};if(a)t.adj=a;else delete t.adj;return itemNutr(t)};
+    const calc=v=>itemNutr(draft(v));
     const show=v=>{const n=calc(v);byId("pv").innerHTML=nv(n)+"<br>"+previewLine({k:n.k-base.k,p:n.p-base.p,c:n.c-base.c,f:n.f-base.f});
-      if(isMeal)byId("inm").textContent=itemName({...it,adj:cleanAdj()})};
-    let get;
+      if(isMeal)byId("inm").textContent=itemName(draft(v))};
+    let get,pk=-1,pq=""; // pk: το υλικό που αλλάζει με άλλο τρόφιμο (δείκτης στο ings), -1 = λίστα υλικών
+    const drawField=()=>{const el=byId("ingf");if(!el)return;
+      if(pk<0){el.innerHTML=`<span>Υλικά για αυτή την ποσότητα · αλλαγές μόνο για ${where}</span><div class="ingl ed" id="ingl"></div>
+        <span class="small muted">Πάτα ένα υλικό για να το αλλάξεις με άλλο. Η συνταγή στα Τρόφιμα μένει ίδια.</span>`;drawIng()}
+      else drawPick()};
     const drawIng=()=>{const il=byId("ingl");if(!il)return;const v=get();
-      il.innerHTML=ings.map((x,i)=>{const c=chg(x);return `<div class="${c?"ch":""}"><span>${esc(x.f.name)}${c?` <span class="muted small" style="font-weight:500">(συνταγή ${nEl(r1(x.b*v))})</span>`:""}</span>
-        <input type="number" inputmode="decimal" min="0" step="${x.f.u==="g"?5:.5}" data-iq="${i}" value="${r1(per(x)*v)}" aria-label="${esc(x.f.name)}"><span class="u">${esc(unitOf(x.f,2))}</span>
+      il.innerHTML=ings.map((x,i)=>{const c=chg(x),F=cur(x),sw=x.fid in rep;
+        return `<div class="${c?"ch":""}"><button class="inm" data-is="${i}" aria-label="Αλλαγή με άλλο: ${esc(F.name)}"><span class="nm">${esc(F.name)}</span>${sw?` <span class="muted small">αντί για ${esc(x.f.name)}</span>`:c?` <span class="muted small">(συνταγή ${nEl(r1(x.b*v))})</span>`:""} <span class="sw" aria-hidden="true">⇄</span></button>
+        <input type="number" inputmode="decimal" min="0" step="${F.u==="g"?5:.5}" data-iq="${i}" value="${r1(per(x)*v)}" aria-label="${esc(F.name)}"><span class="u">${esc(unitOf(F,2))}</span>
         <button class="btn sm ghost" data-ir="${i}" ${c?"":"hidden"} title="Όπως η συνταγή" aria-label="Όπως η συνταγή">↺</button></div>`}).join("");
       il.querySelectorAll("[data-iq]").forEach(inp=>{const x=ings[+inp.dataset.iq];
-        inp.oninput=()=>{const v=get();if(v>0){adj[x.fid]=num(inp.value)/v;show(v)}};
-        inp.onchange=()=>{const v=get();if(v>0){adj[x.fid]=num(inp.value)/v;show(v);drawIng()}};
+        inp.oninput=()=>{const v=get();if(v>0){setPer(x,num(inp.value)/v);show(v)}};
+        inp.onchange=()=>{const v=get();if(v>0){setPer(x,num(inp.value)/v);show(v);drawIng()}};
         inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();inp.blur()}}});
-      il.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{delete adj[ings[+b.dataset.ir].fid];show(get());drawIng()})};
-    if(f)get=bindQty(f,show);else{get=()=>+byId("qty").value||0;const upd=()=>{show(get());drawIng()};
+      il.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{const x=ings[+b.dataset.ir];if(x.fid in rep){delete adj[rep[x.fid]];delete rep[x.fid]}delete adj[x.fid];show(get());drawIng()});
+      il.querySelectorAll("[data-is]").forEach(b=>b.onclick=()=>{pk=+b.dataset.is;pq="";drawField();
+        const el=byId("ingf"),sh=el.closest(".sheet");sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-byId("pv").offsetHeight-8})};
+    // επιλογή τροφίμου για να μπει στη θέση ενός υλικού (όχι όσα είναι ήδη μέσα στο γεύμα)
+    const drawPick=()=>{const el=byId("ingf"),x=ings[pk],D=cur(x),v=get(),q0=per(x)>0?per(x):x.b;
+      // από ό,τι μπαίνει τώρα· αν εκείνο δεν μετατρέπεται σε γραμμάρια (τεμάχιο χωρίς βάρος), από το υλικό της συνταγής
+      const ex=(A,B)=>A.u===B.u||gPer(A)>0&&gPer(B)>0,qFor=R=>D!==x.f&&!ex(D,R)&&ex(x.f,R)?swapQty(x.f,R,x.b):swapQty(D,R,q0);
+      const inMeal=new Set([...ings.map(y=>y.fid),...Object.values(rep)]);
+      el.innerHTML=`<div class="row between"><span class="small">Αλλαγή του <b>${esc(D.name)}</b> · ${esc(qtyTxt(D,r1(q0*v)))}<br>${MXn(foodNutr(D,q0*v))}</span><button class="btn sm" id="ipb">Πίσω</button></div>
+        <input id="ipq" placeholder="Με τι; (π.χ. γαλοπούλα)" autocomplete="off" value="${esc(pq)}"><div class="opts" id="ipo"></div>`;
+      const list=()=>{const ql=nrmW(pq.trim());
+        const L=S.lib.foods.filter(R=>!inMeal.has(R.id)&&(!ql||nrmW(R.name).includes(ql))).sort((a,b)=>(!ql&&D.cat?(b.cat===D.cat)-(a.cat===D.cat):0)||byName(a,b));
+        byId("ipo").innerHTML=L.map(R=>{const q=qFor(R);return `<button class="opt" data-ip="${R.id}"><span>${esc(R.name)}${srcTag(R)}</span><span class="v">${esc(qtyTxt(R,r1(q*v)))}<br>${MXn(foodNutr(R,q*v))}</span></button>`}).join("")||'<span class="note">Κανένα τρόφιμο.</span>';
+        byId("ipo").querySelectorAll("[data-ip]").forEach(b=>b.onclick=()=>{const R=food(b.dataset.ip),q=qFor(R);
+          if(x.fid in rep)delete adj[rep[x.fid]];delete adj[x.fid];rep[x.fid]=R.id;adj[R.id]=q;
+          pk=-1;pq="";show(get());drawField()})};
+      byId("ipq").oninput=e=>{pq=e.target.value;list()};
+      byId("ipb").onclick=()=>{pk=-1;pq="";drawField()};list()};
+    if(f)get=bindQty(f,show);else{get=()=>+byId("qty").value||0;const upd=()=>{show(get());if(pk<0)drawIng();else drawPick()};
       byId("qm").onclick=()=>{byId("qty").value=Math.max(0,(+byId("qty").value||0)-st);upd()};byId("qp").onclick=()=>{byId("qty").value=(+byId("qty").value||0)+st;upd()};
-      byId("qty").oninput=upd;upd()}
+      byId("qty").oninput=upd;show(get());drawField()}
     byId("x").onclick=closeSheet;
-    byId("ok").onclick=()=>{const v=get();if(v>0){it.qty=v;if(isMeal){const a=cleanAdj();if(a)it.adj=a;else delete it.adj}TG.save()}closeSheet();render()};
+    byId("ok").onclick=()=>{const v=get();if(v>0){it.qty=v;if(isMeal){const t=draft(v);if(t.adj)it.adj=t.adj;else delete it.adj;if(t.rep)it.rep=t.rep;else delete it.rep}TG.save()}closeSheet();render()};
     byId("del").onclick=()=>{TG.set(TG.get().filter(x=>x.id!==id));TG.save();closeSheet();render()};
     byId("swap").onclick=()=>openAddSheet(it.slot,id)})}
 
@@ -1016,8 +1084,8 @@ function shopAgg(){
   const addF=(id,q)=>{agg[id]=(agg[id]||0)+q};
   for(const d of shopDates())for(const it of dayItems(d)){
     if(it.type==="food")addF(it.ref,it.qty);
-    else if(it.type==="meal"){const m=meal(it.ref);if(!m)continue;const b=ingBase(m),ids=Object.keys(b);
-      if(ids.length)ids.forEach(id=>addF(id,(it.adj&&id in it.adj?+it.adj[id]||0:b[id])*it.qty));else noIng.add(m.name)}}
+    else if(it.type==="meal"){const m=meal(it.ref);if(!m)continue;
+      const L=Object.entries(ingNow(it,m));if(L.length)L.forEach(([id,q])=>addF(id,q*it.qty));else noIng.add(m.name)}}
   return{agg,noIng:[...noIng]}}
 /* Λίστα ψωνιών: μόνο γραμμάρια (όσα λέει το πρόγραμμα, προς τα πάνω στα 10 γρ.), χωρίς «μερίδες» */
 function fmtQty(f,q){if(f.u==="g"){if(q>=1000){const kg=Math.round(q/10)/100;return kg.toLocaleString("el-GR")+(kg===1?" κιλό":" κιλά")}return Math.ceil(q/10)*10+" γρ."}
@@ -1142,7 +1210,7 @@ function editMeal(id){
 /* ---------- Διαγραφές που καθαρίζουν παντού ---------- */
 function snapshot(it){const n=itemNutr(it);return{id:it.id,slot:it.slot,type:"custom",name:itemName(it),kcal:r1(n.k),p:r1(n.p),c:r1(n.c),f:r1(n.f),qty:1,...(it.done?{done:true}:{})}}
 function foodUsage(id){const out=[];S.lib.meals.forEach(m=>{if(ingOf(m).some(x=>x.food===id))out.push("συνταγή «"+m.name+"»")});
-  const dn=DAYS.filter((_,d)=>S.plan.days[d].some(it=>it.type==="food"&&it.ref===id));if(dn.length)out.push("πρόγραμμα ("+dn.join(", ")+")");return out}
+  const dn=DAYS.filter((_,d)=>S.plan.days[d].some(it=>it.type==="food"&&it.ref===id||it.type==="meal"&&it.rep&&Object.values(it.rep).includes(id)));if(dn.length)out.push("πρόγραμμα ("+dn.join(", ")+")");return out}
 async function applyEverywhere(mapItem){
   if(!S.allLoaded)await loadAllDays();
   const today=todayISO();
@@ -1158,11 +1226,21 @@ async function pcToGrams(id,g){
 async function deleteFood(id,replId){
   const D=food(id),R=replId?food(replId):null;
   // τεμάχια ↔ γραμμάρια όταν η αντικατάσταση έχει άλλη μονάδα (1 φέτα 63 γρ. → 63 γρ., όχι 1 γρ.)
-  const cf=D&&R&&D.u!==R.u&&gPer(D)>0&&gPer(R)>0?gPer(D)/gPer(R):1,cv=q=>cf===1?q:R.u==="g"?r1((+q||0)*cf):Math.round((+q||0)*cf*100)/100;
+  const cv=q=>cvQty(D,R,q);
   const single=new Set(S.lib.meals.filter(m=>{const L=ingOf(m);return L.length===1&&L[0].food===id}).map(m=>m.id));
   await applyEverywhere((it,past)=>{
     const hitF=it.type==="food"&&it.ref===id,hitM=it.type==="meal"&&single.has(it.ref);
-    if(!hitM&&it.type==="meal"&&it.adj&&id in it.adj){const a={...it.adj},q=a[id];delete a[id];if(R)a[R.id]=cv(q);const n={...it};if(Object.keys(a).length)n.adj=a;else delete n.adj;return[n]}
+    const repT=!hitM&&it.type==="meal"&&it.rep&&Object.values(it.rep).includes(id);
+    if(repT&&past)return[snapshot(it)];
+    if(!hitM&&it.type==="meal"&&(it.adj&&id in it.adj||it.rep&&(id in it.rep||repT))){
+      const m=meal(it.ref),b=m?ingBase(m):{},a={...(it.adj||{})},r={...(it.rep||{})};
+      for(const [o,t] of Object.entries(r)){
+        // έμπαινε στη θέση υλικού: μπαίνει η αντικατάσταση· αν αυτή είναι ήδη στη συνταγή, το γεύμα γυρνάει στη συνταγή
+        if(t===id){const q=a[id];delete a[id];delete r[o];if(R&&!(R.id in b)){r[o]=R.id;a[R.id]=cv(q)}else if(R&&R.id===o)a[o]=cv(q)}
+        // ήταν το υλικό της συνταγής που αντικαταστάθηκε: η συνταγή παίρνει το R (ή το χάνει, και μαζί η αντικατάσταση)
+        else if(o===id){delete r[o];if(!R)delete a[t];else if(R.id!==t)r[R.id]=t}}
+      if(id in a){const q=a[id];delete a[id];if(R)a[R.id]=cv(q)}
+      const n={...it};if(Object.keys(a).length)n.adj=a;else delete n.adj;if(Object.keys(r).length)n.rep=r;else delete n.rep;return[n]}
     if(!hitF&&!hitM)return[it];
     if(past)return[snapshot(it)];
     if(!R)return[];
