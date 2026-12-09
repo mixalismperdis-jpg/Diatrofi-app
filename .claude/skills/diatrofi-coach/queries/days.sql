@@ -104,16 +104,42 @@ item_n as (
   from items i
   left join meals ml on i.it->>'type' = 'meal' and ml.id = i.it->>'ref'
   left join foods fd on coalesce(i.it->>'type','') not in ('meal','custom') and fd.id = i.it->>'ref'
-  left join lateral (  -- αλλαγές υλικών μόνο για αυτό το γεύμα: it.adj = {τρόφιμο: ποσότητα ανά 1 μερίδα}
+  left join lateral (  -- αλλαγές υλικών μόνο για αυτό το γεύμα: it.adj = {τρόφιμο: ποσότητα ανά 1 μερίδα},
+                       -- it.rep = {υλικό της συνταγής: τρόφιμο που μπαίνει στη θέση του} (η ποσότητα του νέου είναι στο adj)
+    with aj as (select case when i.it->>'type' = 'meal' and jsonb_typeof(i.it->'adj') = 'object' then i.it->'adj' else '{}'::jsonb end v),
+    rp as (  -- έγκυρες αντικαταστάσεις: το παλιό είναι στη συνταγή, το νέο υπάρχει και δεν είναι ήδη μέσα
+      select distinct on (r.to_id) r.from_id, r.to_id
+      from jsonb_each_text(case when i.it->>'type' = 'meal' and jsonb_typeof(i.it->'rep') = 'object' then i.it->'rep' else '{}'::jsonb end) r(from_id, to_id)
+      where exists (select 1 from meal_ing m1 where m1.meal_id = i.it->>'ref' and m1.food_id = r.from_id)
+        and not exists (select 1 from meal_ing m2 where m2.meal_id = i.it->>'ref' and m2.food_id = r.to_id)
+        and exists (select 1 from foods f1 where f1.id = r.from_id) and exists (select 1 from foods f2 where f2.id = r.to_id)
+      order by r.to_id, r.from_id
+    ),
+    ch as (
+      -- υλικά της συνταγής με άλλη ποσότητα· όσα αντικαταστάθηκαν πάνε στο 0 (tq = πόσο μπαίνει από το νέο)
+      select mi.food_id fid, mi.base,
+             case when rp.to_id is not null then 0 else coalesce(nullif(aj.v->>mi.food_id,'')::numeric,0) end nq,
+             rp.to_id rep_to, coalesce(nullif(aj.v->>rp.to_id,'')::numeric,0) tq, false nw
+      from meal_ing mi cross join aj left join rp on rp.from_id = mi.food_id
+      where mi.meal_id = i.it->>'ref' and ((aj.v->mi.food_id) is not null or rp.to_id is not null)
+      union all
+      -- τα τρόφιμα που μπήκαν στη θέση τους: από 0 στην ποσότητα του adj
+      select rp.to_id, 0, coalesce(nullif(aj.v->>rp.to_id,'')::numeric,0), null, null, true
+      from rp cross join aj
+    )
     select sum(fa2.k*z.dq) k, sum(fa2.p*z.dq) p, sum(fa2.c*z.dq) c, sum(fa2.fa*z.dq) fa,
-           string_agg(case when z.nq > 0 then fa2.name || ' ' || trim_scale(round(mi.base*z.iq,1))::text || '→' || trim_scale(round(z.nq*z.iq,1))::text
+           string_agg(case when ch.rep_to is not null then
+                             case when ch.tq > 0 then ft.name || ' ' || trim_scale(round(ch.tq*z.iq,1))::text || case when ft.u = 'g' then ' γρ.' else '' end || ' αντί για ' || fa2.name
+                                  else 'χωρίς ' || fa2.name end
+                           when ch.nw then null  -- γράφεται μαζί με το υλικό που αντικατέστησε
+                           when z.nq > 0 then fa2.name || ' ' || trim_scale(round(ch.base*z.iq,1))::text || '→' || trim_scale(round(z.nq*z.iq,1))::text
                            else 'χωρίς ' || fa2.name end, ', ') txt
-    from jsonb_each_text(case when i.it->>'type' = 'meal' and jsonb_typeof(i.it->'adj') = 'object' then i.it->'adj' else '{}'::jsonb end) a(fid, q)
-    join meal_ing mi on mi.meal_id = i.it->>'ref' and mi.food_id = a.fid
-    join foods fa2 on fa2.id = a.fid
-    cross join lateral (select coalesce(nullif(a.q,'')::numeric,0) nq, coalesce(nullif(i.it->>'qty','')::numeric,1) iq,
-                               (coalesce(nullif(a.q,'')::numeric,0) - mi.base) * case when fa2.u = 'g' then 0.01 else 1 end dq) z
-    where abs(z.nq - mi.base) > 0.000001
+    from ch
+    join foods fa2 on fa2.id = ch.fid
+    left join foods ft on ft.id = ch.rep_to
+    cross join lateral (select ch.nq, coalesce(nullif(i.it->>'qty','')::numeric,1) iq,
+                               (ch.nq - ch.base) * case when fa2.u = 'g' then 0.01 else 1 end dq) z
+    where abs(z.nq - ch.base) > 0.000001
   ) ad on true
 ),
 tot as (
