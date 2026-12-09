@@ -24,17 +24,18 @@
   --accent:#1C1C1A; --accent-ink:#FFFFFF;
   --prot:#2F7A68; --prot-soft:#E5F0EC;
   --warn:#C2412D; --warn-soft:#FBE9E5; --ok:#2F7A68;
-  --carb:#9C6511; --fat:#4A6FA5;
+  --carb:#94600F; --fat:#4A6FA5;
+  --sheet:var(--bg);
   --f-ui:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#141413; --surface:#1C1C1B; --surface-2:#262624; --line:#30302D;
   --ink:#EDEDEA; --muted:#9A9A93; --accent:#EDEDEA; --accent-ink:#141413;
-  --prot:#6CC3AC; --prot-soft:#1D2E29; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0; color-scheme:dark}}
+  --prot:#6CC3AC; --prot-soft:#1D2E29; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0; --sheet:var(--surface); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141413; --surface:#1C1C1B; --surface-2:#262624; --line:#30302D;
   --ink:#EDEDEA; --muted:#9A9A93; --accent:#EDEDEA; --accent-ink:#141413;
-  --prot:#6CC3AC; --prot-soft:#1D2E29; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0; color-scheme:dark}
+  --prot:#6CC3AC; --prot-soft:#1D2E29; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0; --sheet:var(--surface); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -65,15 +66,21 @@ input[type=checkbox]{width:auto;accent-color:var(--prot)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .note{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;background:var(--surface-2);color:var(--muted);border:0}
-.chip.on,label.chip:has(>input:checked){background:var(--prot-soft);color:var(--prot)}
+/* επιλεγμένο = μαύρο παντού· το πράσινο μένει για ετικέτες κατάστασης (span.chip.on) */
+.chip.on,label.chip:has(>input:checked){background:var(--accent);color:var(--accent-ink)}
+span.chip.on{background:var(--prot-soft);color:var(--prot)}
+/* στόχος αφής: 36 ύψος, 44 με το ::after */
+button.chip,label.chip{min-height:36px;position:relative}
+button.chip::after,label.chip::after{content:"";position:absolute;inset:-4px 0}
 label.chip>input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 label.chip{position:relative;cursor:pointer}
 label.chip:has(>input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 label.chip:has(>input:disabled){cursor:default}
 .svbox{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}.svt{align-self:flex-start;font-size:13px;padding:7px 12px}.svt.on,label.chip.svt:has(>input:checked){background:var(--accent);color:var(--accent-ink)}
 .cats{display:flex;flex-wrap:wrap;gap:6px}.chip.sel{background:var(--accent);color:var(--accent-ink)}
-.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;align-self:flex-start}
-.seg button{border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:700;border-radius:8px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;align-self:flex-start;min-height:36px}
+.seg button{position:relative;min-height:30px;border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:700;border-radius:8px;color:var(--muted)}
+.seg button::after{content:"";position:absolute;inset:-7px -1px}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 
 /* header */
@@ -92,20 +99,26 @@ header.top h1{white-space:nowrap}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .ring .c b{font-size:14px;font-weight:700}
-.ring .c small{font-size:9px;color:var(--muted);font-weight:600;margin-top:1px}
+.ring .c small{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
 .gtext{display:flex;flex-direction:column;gap:1px;min-width:0}
 .gtext .of{font-size:11px;color:var(--muted)}
 .rem{font-size:12px;font-weight:700;line-height:1.2}
 .gauge.p .rem.need{color:var(--prot)} .rem.over{color:var(--warn)} .rem.done{color:var(--ok)}
 .macros{display:none}
+/* «Σήμερα»: όταν κατεβαίνεις, οι τέσσερις δείκτες γίνονται μία γραμμή */
+.gline{display:none;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:13px;color:var(--muted);padding-bottom:2px}
+.gline b{font-weight:700;color:var(--ink)} .gline i{font-style:normal;font-weight:700;margin-right:3px}
+.gline .p,.gline .p b{color:var(--prot)} .gline .c,.gline .c b{color:var(--carb)} .gline .f,.gline .f b{color:var(--fat)}
+.gline .over b{color:var(--warn)} .gline .done b{color:var(--ok)}
+header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
 .macros b{color:var(--ink);font-weight:700}
 .macros .over b{color:var(--warn)}
 @media (prefers-reduced-motion:no-preference){.ring circle.fg{transition:stroke-dashoffset .5s ease}}
 
 /* today */
-.daynav{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.daynav{display:flex;align-items:center;gap:6px;flex:1 1 210px;min-width:0}
 .daynav input{flex:1 1 auto;max-width:150px;padding:6px 8px}
-.daynav .btn{width:32px;height:32px;padding:0}
+.daynav .btn{flex:none;width:32px;height:32px;padding:0}
 .card.day{padding:2px 12px;gap:0}
 .slot{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-block:6px}
 .slot:last-child{border-bottom:0}
@@ -115,6 +128,7 @@ header.top h1{white-space:nowrap}
 .slot-head .s b{color:var(--prot);font-weight:600}
 .plus{position:relative;border:1px solid var(--line);background:transparent;width:26px;height:26px;border-radius:8px;font-size:16px;line-height:1;padding:0}
 .plus::after,.daynav .btn::after,.gear::after{content:"";position:absolute;inset:-8px}
+.plus::after{inset:-9px}
 .daynav .btn,.gear{position:relative}
 .item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;border-radius:6px;padding:4px 0;background:transparent;text-align:left;width:100%}
 .item:hover{background:var(--surface-2)}
@@ -124,10 +138,10 @@ header.top h1{white-space:nowrap}
 .item .v b{color:var(--prot);font-weight:600}
 /* ✓ «Το έφαγα» αριστερά από κάθε φαγητό */
 .irow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px}
-.ck{width:30px;height:30px;margin-left:-6px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.ck{width:44px;min-height:36px;align-self:stretch;margin-left:-12px;border:0;background:transparent;padding:0;display:grid;place-items:center}
 .ck i{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:transparent}
 .ck.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.irow.off .item{opacity:.45}
+.irow.off .item .n,.irow.off .item .mx span{color:var(--muted)}
 .eaten{font-size:13px;padding:8px 0 6px;border-bottom:1px solid var(--line)}
 .eaten b{font-weight:700}
 .remind{gap:8px}
@@ -142,6 +156,12 @@ header.top h1{white-space:nowrap}
 .wd.cur span{color:var(--ink);font-weight:800}
 .wd .tr{width:5px;height:5px;border-radius:9px;background:var(--prot)}
 .wd .tr.off{background:transparent}
+.wleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}
+.wleg span{display:inline-flex;align-items:center;gap:5px}
+.wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ink)}
+.wleg i.plan{background:var(--muted);opacity:.45} .wleg i.over{background:var(--warn)}
+.wleg i.tl{width:12px;height:0;border-radius:0;background:none;border-top:1.5px dashed var(--prot)}
+.wleg i.tr{width:5px;height:5px;border-radius:9px;background:var(--prot)}
 /* ταξινόμηση κατά μακροθρεπτικό: τα κουμπιά στο χρώμα του καθενός, η τιμή που ταξινομεί πιο έντονη */
 .sortr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .sortr .so-p{color:var(--prot)}.sortr .so-c{color:var(--carb)}.sortr .so-f{color:var(--fat)}.sortr .chip.sel{color:var(--accent-ink)}
@@ -149,8 +169,8 @@ header.top h1{white-space:nowrap}
 .sugg .sg{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}
 .sg .what{font-size:13px;font-weight:600;min-width:0}
 .sg .res{grid-column:1/-1;font-size:12px;color:var(--muted)}
-.sg .res b{color:var(--ink)}
-.mx{white-space:nowrap}.mx>span+span{margin-left:6px}.mx i{font-style:normal;font-size:.82em;font-weight:700;margin-right:2px}
+.sg .res b{color:var(--ink)} .sg .res .pr,.sg .res b.pr{color:var(--prot)}
+.mx{white-space:nowrap}.mx>span+span{margin-left:6px}.mx i{font-style:normal;font-size:max(11px,.82em);font-weight:700;margin-right:2px}
 .mx .k{color:var(--ink)}.mx .p{color:var(--prot);font-weight:600}.mx .c{color:var(--carb)}.mx .f{color:var(--fat)}
 
 /* plan / lists */
@@ -164,7 +184,7 @@ header.top h1{white-space:nowrap}
 .list{display:flex;flex-direction:column}
 .li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%;color:inherit}
 button.li:active{background:var(--surface-2)}
-.li .chev{color:var(--muted);font-size:18px;line-height:1}
+.li .chev,.gli .chev{color:var(--muted);font-size:18px;line-height:1}
 .li:last-child{border-bottom:0}
 .li .n{min-width:0;font-size:14px;overflow-wrap:anywhere}
 .li .v{font-size:12px;text-align:right;white-space:nowrap}
@@ -172,7 +192,6 @@ button.li:active{background:var(--surface-2)}
 .tag{font-size:11px;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 4px;white-space:nowrap}
 .tag.est{border-style:dashed}
 .tag.bc{color:var(--ink)}
-.tag.ok{color:var(--ok);border-color:transparent;padding:0 2px}
 .shop{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .shop:last-child{border-bottom:0}
 .shop.done .n{text-decoration:line-through;color:var(--muted)}
@@ -202,12 +221,12 @@ nav.tabs button.on{color:var(--ink)}
 
 /* sheet */
 .scrim{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);background:rgba(10,10,9,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:720px;max-height:88%;overflow:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);
+.sheet{background:var(--sheet);width:100%;max-width:720px;max-height:88%;overflow:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
 .scrim.top{align-items:flex-start}
 .scrim.top .sheet{border-radius:0 0 16px 16px;border-top:0;border-bottom:1px solid var(--line);max-height:100%;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:16px}
-.sheet .sq{position:sticky;top:-16px;z-index:1;background:var(--bg);padding-block:4px}
-.sheet .preview{position:sticky;top:-16px;background:var(--bg);padding-block:6px;z-index:1;font-size:13px}
+.sheet .sq{position:sticky;top:-16px;z-index:1;background:var(--sheet);padding-block:4px}
+.sheet .preview{position:sticky;top:-16px;background:var(--sheet);padding-block:6px;z-index:1;font-size:13px}
 .opt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;width:100%}
 .opt:hover{border-color:var(--muted)}
 .opt>span:first-child{min-width:7em;overflow-wrap:break-word}
@@ -228,10 +247,15 @@ nav.tabs button.on{color:var(--ink)}
 .ingl.ed .inm .sw{color:var(--muted);font-size:12px;white-space:nowrap}
 .ingl.ed .ch .nm{font-weight:700}
 .ingl.ed .btn{padding:4px 0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:99px;font-size:13px;font-weight:700;z-index:30}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:99px;font-size:13px;font-weight:700;z-index:30;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px)}
+.toast>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{position:relative;flex:none;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:0}
+.toast button::after{content:"";position:absolute;inset:-13px -10px}
+/* κλείσιμο φύλλου με αλλαγές που δεν αποθηκεύτηκαν */
+.dirty{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;background:var(--sheet);border-top:1px solid var(--line);margin-inline:-4px;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* gym */
-.gli,.gpr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%}
+.gli,.gpr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%}
 .gpr{grid-template-columns:1fr 64px auto}
 .gli:last-child,.gpr:last-child{border-bottom:0}
 .gli .n,.gpr .n{min-width:0;font-size:14px;line-height:1.3}
@@ -254,7 +278,7 @@ nav.tabs button.on{color:var(--ink)}
 .gbar .gb-w svg{width:16px;height:16px;color:var(--muted)}
 @media (max-width:380px){.gbar .gb-w svg{display:none}}
 .gbar .gb-r{display:flex;flex-direction:column;align-items:flex-start;border:0;background:transparent;color:var(--muted);padding:0 4px;margin-left:auto;min-width:66px;line-height:1.1}
-.gbar .gb-r small{font-size:10px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.gbar .gb-r small{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .gbar .gb-r b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .gbar.rest .gb-r{color:var(--ink)} .gbar.done .gb-r{color:var(--ok)}
 .gbar .btn.sm{padding:5px 7px}
@@ -284,7 +308,7 @@ nav.tabs button.on{color:var(--ink)}
 <header class="top">
   <div class="wrap">
     <div class="row between"><h1 id="hTitle">Σήμερα</h1><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="sync" id="sync">Σύνδεση…</span><button class="gear" id="gear" aria-label="Ρυθμίσεις"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
-    <div id="gaugeBox"><div class="gauges" id="gauges"></div><div class="macros" id="macros"></div></div>
+    <div id="gaugeBox"><div class="gauges" id="gauges"></div><div class="gline" id="gline"></div><div class="macros" id="macros"></div></div>
     <div id="gymBar" class="gbar" hidden></div>
   </div>
 </header>
@@ -306,7 +330,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v46",at:""};
+const APP_VER={v:"v47",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -364,8 +388,8 @@ function foodNutr(f,q){const m=f.u==="g"?q/100:q;return{k:f.kcal*m,p:f.p*m,c:(f.
 const GRM=/\s*(\d+(?:[.,]\d+)?)\s*γρ\.?/;
 const svG=f=>{if(!f)return 0;if(+f.sg>0)return +f.sg;if(f.u!=="g"){const m=String(f.pn||"").match(GRM);if(m)return +m[1].replace(",",".")}return 0};
 const hasSv=f=>svG(f)>0;
-// Πηγή τιμών υλικού: barcode (συσκευασία), εκτίμηση (συνηθισμένες τιμές), ✓ (ελεγμένες από σένα)
-const srcTag=f=>!f?"":f.bc?' <span class="tag bc" title="Τιμές από barcode">barcode</span>':f.est?' <span class="tag est" title="Συνηθισμένες τιμές, όχι από τη συσκευασία">εκτίμηση</span>':' <span class="tag ok" title="Ελεγμένες τιμές">✓</span>';
+// Πηγή τιμών υλικού: σημειώνονται μόνο οι εξαιρέσεις, barcode (συσκευασία) και εκτίμηση (συνηθισμένες τιμές)
+const srcTag=f=>!f?"":f.bc?' <span class="tag bc" title="Τιμές από barcode">barcode</span>':f.est?' <span class="tag est" title="Συνηθισμένες τιμές, όχι από τη συσκευασία">εκτίμηση</span>':"";
 const svName=f=>f.u==="g"?(String(f.sn||"").trim()||"μερίδα"):(String(f.pn||"").replace(GRM,"").trim()||"τεμ.");
 const perSv=f=>f.u==="g"?svG(f):1, gPer=f=>f.u==="g"?1:svG(f);
 const toSv=(f,q)=>Math.round(q/perSv(f)*100)/100, toG=(f,q)=>r1(q*gPer(f));
@@ -751,7 +775,7 @@ function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{const on=b.dataset.tab===S.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   byId("hTitle").textContent={today:dayTitle(),plan:S.sub==="shop"?"Λίστα για ψώνια":"Διατροφή",foods:"Τρόφιμα & συνταγές",body:"Το σώμα μου",gym:"Προπόνηση"}[S.tab];
   renderGauges();gymBar();
-  ({today:renderToday,plan:renderPlan,foods:renderFoods,body:renderBody,gym:renderGym})[S.tab]()}
+  ({today:renderToday,plan:renderPlan,foods:renderFoods,body:renderBody,gym:renderGym})[S.tab]();hdrFit()}
 
 // Τίτλος στο «Σήμερα»: η μέρα που βλέπεις (Χθες, Αύριο, ή μέρα και ημερομηνία)
 function dayTitle(){const t=todayISO();return S.date===t?"Σήμερα":S.date===addDays(t,-1)?"Χθες":S.date===addDays(t,1)?"Αύριο":DAYS[wd(S.date)]+" "+fmtD(S.date)}
@@ -759,8 +783,10 @@ function renderGauges(){
   const box=byId("gaugeBox");
   if(S.tab!=="today"){box.hidden=true;return}box.hidden=false;
   const t=target(),s=sumItems(countItems(S.date,S.day.items));
+  const G={};
   const one=(cls,label,val,tg,unit,thr,col,atLeast)=>{const frac=tg>0?Math.min(1,val/tg):0,diff=tg-val,C=2*Math.PI*40;
-    let rem,rc;if(Math.abs(diff)<=thr){rem="Στόχος ✓";rc="done"}else if(diff>0){rem="−"+r0(diff);rc="need"}else if(atLeast){rem="+"+r0(-diff)+" ✓";rc="done"}else{rem="+"+r0(-diff)+" πάνω";rc="over"}
+    let rem,rc,sh;if(Math.abs(diff)<=thr){rem="Στόχος ✓";rc="done";sh="✓"}else if(diff>0){rem="−"+r0(diff);rc="need";sh=rem}else if(atLeast){rem="+"+r0(-diff)+" ✓";rc="done";sh="+"+r0(-diff)}else{rem="+"+r0(-diff)+" πάνω";rc="over";sh="+"+r0(-diff)}
+    G[cls]={val,tg,rc,sh};
     const stroke=rc==="over"?"var(--warn)":rc==="done"?"var(--ok)":col;
     return `<div class="gauge ${cls}"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface-2)" stroke-width="7"/>
       <circle class="fg" cx="50" cy="50" r="40" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
@@ -768,7 +794,18 @@ function renderGauges(){
       <div class="gtext"><span class="label">${label}</span><span class="rem ${rc}">${rem}</span><span class="of">από ${r0(tg)}</span></div></div>`};
   byId("gauges").innerHTML=one("k","Θερμίδες",s.k,t.k,"kcal",50,"var(--ink)")+one("p","Πρωτεΐνη",s.p,t.p,"γρ.",4,"var(--prot)",true)
     +one("c","Υδατάνθρ.",s.c,t.c,"γρ.",Math.max(8,t.c*.05),"var(--carb)")+one("f","Λιπαρά",s.f,t.f,"γρ.",Math.max(4,t.f*.05),"var(--fat)");
+  // μία γραμμή για την κεφαλίδα όταν κατεβαίνεις: θερμίδες και πρωτεΐνη «έφαγες/στόχος», υδατάνθρακες και λιπαρά «πόσα λείπουν»
+  byId("gline").innerHTML=`<span class="k ${G.k.rc}"><b>${r0(G.k.val)}</b>/${r0(G.k.tg)} kcal</span><span class="p ${G.p.rc}"><i>P</i><b>${r0(G.p.val)}</b>/${r0(G.p.tg)}</span>`
+    +`<span class="c ${G.c.rc}"><i>C</i><b>${G.c.sh}</b></span><span class="f ${G.f.rc}"><i>F</i><b>${G.f.sh}</b></span>`;
   byId("macros").innerHTML=""}
+// Η κεφαλίδα μικραίνει μόνο όταν το περιεχόμενο θα έβγαινε ακριβώς κάτω από τη μικρή κεφαλίδα (scroll > διαφορά ύψους),
+// και η διαφορά μένει ως κενό από κάτω, ώστε τίποτα να μη μετακινείται.
+let HD=0;
+function hdrFit(){const h=document.querySelector("header.top");h.classList.remove("compact");h.style.marginBottom="";HD=0;
+  if(S.tab!=="today"||byId("gaugeBox").hidden)return;const a=h.offsetHeight;h.classList.add("compact");HD=a-h.offsetHeight;
+  if(scrollY>HD&&HD>0)h.style.marginBottom=(4+HD)+"px";else h.classList.remove("compact")}
+addEventListener("scroll",()=>{if(S.tab!=="today"||HD<=0)return;const h=document.querySelector("header.top"),on=scrollY>HD;
+  if(on!==h.classList.contains("compact")){h.classList.toggle("compact",on);h.style.marginBottom=on?(4+HD)+"px":""}},{passive:true});
 
 function weekHTML(){
   const ws=weekStart(S.date),dates=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
@@ -784,7 +821,9 @@ function weekHTML(){
     line=Math.abs(dk)<40?`Η εβδομάδα πάει σύμφωνα με τον στόχο. Οι επόμενες ${restN} μέρες όπως το πρόγραμμα.`
       :`Για να βγει η εβδομάδα: τις επόμενες ${restN} μέρες <b>${r0(needK)} kcal</b>/μέρα (${dk>0?"+":""}${r0(dk)} από τον στόχο)${needP>0?` και <b class="pr">${r0(needP)} γρ.</b> πρωτεΐνη`:""}.`}
   else line=`Μέσος όρος εβδομάδας: <b>${r0(sumK/7)} kcal</b> και <b class="pr">${r1(sumP/7)} γρ.</b> τη μέρα (στόχος ${r0(tK/7)} / ${r0(tP/7)}).`;
-  return `<section class="card"><div class="row between"><h3>Εβδομάδα</h3><span class="small muted">${r0(sumK)} / ${r0(tK)} kcal</span></div><div class="week">${cols}</div><p class="note">${line}</p></section>`}
+  const anyOver=dates.some(d=>dayTotal(d).k>target(d).k+150);
+  const leg=`<div class="wleg" aria-hidden="true"><span><i></i>καταγραφή</span><span><i class="plan"></i>πρόγραμμα</span>${anyOver?`<span><i class="over"></i>πάνω από στόχο</span>`:""}<span><i class="tl"></i>στόχος</span><span><i class="tr"></i>προπόνηση</span></div>`;
+  return `<section class="card"><div class="row between"><h3>Εβδομάδα</h3><span class="small muted">${r0(sumK)} / ${r0(tK)} kcal</span></div><div class="week">${cols}</div>${leg}<p class="note">${line}</p></section>`}
 
 function renderToday(){
   const today=todayISO(),t=target(),s=sumItems(countItems(S.date,S.day.items)),Rk=t.k-s.k,Rp=t.p-s.p;
@@ -794,7 +833,7 @@ function renderToday(){
   let h=`<div class="row between" style="gap:6px">
     <div class="daynav"><button class="btn sm" id="prevDay" aria-label="Προηγούμενη μέρα">‹</button>
     <input type="date" id="dateIn" value="${S.date}"><button class="btn sm" id="nextDay" aria-label="Επόμενη μέρα">›</button></div>
-    <button class="chip ${t.train?"on":""}" id="trainTg" title="Αλλάζει μόνο για αυτή τη μέρα">${t.train?"Προπόνηση":"Ξεκούραση"}</button></div>
+    <div class="seg" id="trainTg" role="group" aria-label="Τύπος μέρας" title="Αλλάζει μόνο για αυτή τη μέρα"><button data-tr="0" class="${t.train?"":"on"}" aria-pressed="${!t.train}">Ξεκούραση</button><button data-tr="1" class="${t.train?"on":""}" aria-pressed="${!!t.train}">Προπόνηση</button></div></div>
     ${yRest.length?`<section class="card remind"><p class="note">Χθες έμειναν <b>${yRest.length}</b> ${yRest.length===1?"φαγητό":"φαγητά"} χωρίς τικ (${r0(sumItems(yRest).k)} kcal) και δεν μετράνε. Τα έφαγες;</p>
       <div class="row"><button class="btn sm primary" id="rmYes">Ναι, όλα</button><button class="btn sm" id="rmSee">Να τα δω</button><button class="btn sm ghost" id="rmNo">Όχι</button></div></section>`:""}
     <section class="card day">`;
@@ -804,9 +843,9 @@ function renderToday(){
   SLOTS.forEach((sl,i)=>{const its=S.day.items.filter(x=>x.slot===i),ss=sumItems(past?its.filter(x=>x.done):its);
     h+=`<div class="slot"><div class="slot-head"><span class="t">${sl.n} <span class="muted small" style="font-weight:500">${sl.t}</span></span>
       <span class="s">${its.length>1?MXn(ss):its.length?"":"—"}</span><button class="plus" data-add="${i}" aria-label="Προσθήκη στο ${sl.n}">+</button></div>`;
-    its.forEach(it=>{const n=itemNutr(it),q=qtyLabel(it);
-      const row=`<button class="item" data-edit="${it.id}"><span class="n">${esc(itemName(it))}${q?` <span class="q">${esc(q)}</span>`:""}</span><span class="v">${MXn(n)}</span></button>`;
-      h+=ck?`<div class="irow${past&&!it.done?" off":""}"><button class="ck${it.done?" on":""}" data-done="${it.id}" aria-pressed="${!!it.done}" aria-label="Το έφαγα: ${esc(itemName(it))}"><i>✓</i></button>${row}</div>`:row});
+    its.forEach(it=>{const n=itemNutr(it),q=qtyLabel(it),off=past&&!it.done;
+      const row=`<button class="item" data-edit="${it.id}"><span class="n">${esc(itemName(it))}${q?` <span class="q">${esc(q)}</span>`:""}${off?' <span class="tag">δεν μετράει</span>':""}</span><span class="v">${MXn(n)}</span></button>`;
+      h+=ck?`<div class="irow${off?" off":""}"><button class="ck${it.done?" on":""}" data-done="${it.id}" aria-pressed="${!!it.done}" aria-label="Το έφαγα: ${esc(itemName(it))}"><i>✓</i></button>${row}</div>`:row});
     h+=`</div>`});
   h+=`</section>`;
   h+=`<section class="card sugg"><h3>Για να κλείσεις τη μέρα</h3>`;
@@ -817,14 +856,14 @@ function renderToday(){
     const fq=x=>`${esc(qtyTxt(x.f,x.q))} ${esc(x.f.name)}`;
     sg.forEach((o,ix)=>{const what=o.meal?esc(o.meal.name)+(o.s!==1?` <span class="muted">×${o.s}</span>`:"")+(o.extra?` <span class="muted">+</span> ${fq(o.extra)}`:""):o.parts.map(fq).join(" + ");
       h+=`<div class="sg"><span class="what">${what}</span><button class="btn sm" data-sugg="${ix}">Πρόσθεσε</button>
-      <span class="res">+${MX(r0(o.k),r1(o.p))} → <b>${r0(s.k+o.k)}</b> / <b class="pr">${r1(s.p+o.p)}</b></span></div>`});
+      <span class="res">+${MX(r0(o.k),r1(o.p))} · Η μέρα: <b>${r0(s.k+o.k)}</b> kcal · <span class="pr">P <b class="pr">${r1(s.p+o.p)}</b></span></span></div>`});
     S._sugg=sg}
   h+=`</section>`+weekHTML();
   main.innerHTML=h;
   const go=iso=>{S.date=iso;loadDay()};
   byId("prevDay").onclick=()=>go(addDays(S.date,-1));byId("nextDay").onclick=()=>go(addDays(S.date,1));
   byId("dateIn").onchange=e=>{if(e.target.value)go(e.target.value)};
-  byId("trainTg").onclick=()=>{S.day.train=!t.train;saveDay(false);render();toast(S.day.train?"Μέρα προπόνησης: +"+r0(+S.body.train.extra||0)+" kcal":"Μέρα ξεκούρασης")};
+  main.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const v=b.dataset.tr==="1";if(v===!!t.train)return;S.day.train=v;saveDay(false);render();toast(v?"Μέρα προπόνησης: +"+r0(+S.body.train.extra||0)+" kcal":"Μέρα ξεκούρασης")});
   main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   main.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{TG=dayTG();openItemSheet(b.dataset.edit)});
   main.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
@@ -856,10 +895,20 @@ if(window.visualViewport){visualViewport.addEventListener("resize",vvSync);visua
 function pinTop(el){const h=document.querySelector("header.top")?.offsetHeight||0;scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-h-8))}
 
 /* ---------- Sheets ---------- */
-function closeSheet(){byId("sheetRoot").innerHTML=""}
-function sheet(html,bind,top){
+// SG: φύλλο με φόρμα, {dirty(), save()}· αν έχει αλλαγές, το κλείσιμο (έξω, Κλείσιμο, Esc) ρωτάει πρώτα
+let SG=null;
+function closeSheet(){SG=null;byId("sheetRoot").innerHTML=""}
+function sheet(html,bind,top){SG=null;
   byId("sheetRoot").innerHTML=`<div class="scrim${top?" top":""}" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  byId("scrim").onclick=e=>{if(e.target.id==="scrim")closeSheet()};bind&&bind()}
+  byId("scrim").onclick=e=>{if(e.target.id==="scrim")leave()};bind&&bind()}
+function leave(){if(!SG||!SG.dirty())return closeSheet();
+  const sh=document.querySelector("#sheetRoot .sheet");if(!sh)return closeSheet();
+  if(!byId("dirtyQ")){const q=document.createElement("div");q.id="dirtyQ";q.className="dirty";q.setAttribute("role","alertdialog");q.setAttribute("aria-labelledby","dqT");
+    q.innerHTML=`<b class="grow small" id="dqT">Να κρατήσω τις αλλαγές;</b><button class="btn sm primary" id="dqY">Αποθήκευση</button><button class="btn sm" id="dqN">Όχι, κλείσιμο</button>`;
+    sh.appendChild(q);byId("dqY").onclick=()=>SG&&SG.save();byId("dqN").onclick=closeSheet}
+  byId("dqY").focus({preventScroll:true})}
+// τιμές της φόρμας του φύλλου (χωρίς το κουτί διαγραφής), για να φανεί αν άλλαξε κάτι
+const formSnap=()=>JSON.stringify([...document.querySelectorAll("#sheetRoot .sheet input,#sheetRoot .sheet select,#sheetRoot .sheet textarea")].filter(i=>!i.closest("#delc,#dirtyQ")).map(i=>i.type==="checkbox"?i.checked:i.value).concat([...document.querySelectorAll("#sheetRoot .chip.sel")].map(b=>b.dataset.cat||"")))
 let TG=null;
 function dayTG(){return{kind:"day",get:()=>S.day.items,set:a=>{S.day.items=a},save:()=>saveDay(),tgt:()=>target()}}
 function planTG(d){return{kind:"plan",d,get:()=>S.plan.days[d],set:a=>{S.plan.days[d]=a},save:()=>{savePlan();syncPlan()},tgt:()=>targetFor(!!S.body.train.days[d])}}
@@ -890,7 +939,12 @@ function pickerHTML(slot,q,on){
   const fv=f=>asG(f,sk)?`${MX100(f)} <span class="muted">/100 γρ.</span> <span class="muted small">· ${esc(svInfo(f))}</span>`
     :`${MX(f.kcal,f.p,f.c??0,f.f??0)} <span class="muted">/${esc(unitTxt(f))}</span>${f.u==="g"&&hasSv(f)?` <span class="muted small">· ${esc(svInfo(f))}</span>`:""}`;
   const seg=`<div class="seg"><button id="ps-rec" class="${rec?"on":""}">Συνταγές (${meals.length})</button><button id="ps-ing" class="${rec?"":"on"}">Υλικά (${foods.length})</button></div>`;
-  return seg+gapLine(on)+sortRow(sk,"data-pks")+(rec?`<div class="opts sk-${sk}">${meals.map(m=>`<button class="opt" data-pm="${m.id}"><span>${esc(m.name)}</span><span class="v">${mv(m)}</span></button>`).join("")||'<span class="note">Καμία συνταγή. Φτιάξε από την καρτέλα Τρόφιμα › Συνταγές.</span>'}</div>`
+  const mo=m=>`<button class="opt" data-pm="${m.id}"><span>${esc(m.name)}</span><span class="v">${mv(m)}</span></button>`;
+  // Α–Ω: πρώτα όσες ταιριάζουν σε αυτή τη θέση, με επικεφαλίδα
+  let mh=meals.map(mo).join("");
+  if(sk==="az"){const A=meals.filter(m=>m.s?.includes(slot)),B=meals.filter(m=>!m.s?.includes(slot));
+    if(A.length)mh=`<span class="label">Για ${esc(SLOTS[slot].n)}${SLOTS[slot].t?" "+esc(SLOTS[slot].t):""}</span>`+A.map(mo).join("")+(B.length?`<span class="label" style="margin-top:6px">Υπόλοιπες</span>`+B.map(mo).join(""):"")}
+  return seg+gapLine(on)+sortRow(sk,"data-pks")+(rec?`<div class="opts sk-${sk}">${mh||'<span class="note">Καμία συνταγή. Φτιάξε από την καρτέλα Τρόφιμα › Συνταγές.</span>'}</div>`
   :`<div class="opts sk-${sk}">${foods.map(f=>`<button class="opt" data-pf="${f.id}"><span>${esc(f.name)}${srcTag(f)}</span><span class="v">${fv(f)}</span></button>`).join("")||'<span class="note">Κανένα υλικό.</span>'}</div>`)}
 
 function openAddSheet(slot,replaceId){
@@ -977,9 +1031,15 @@ function openItemSheet(id){
     if(f)get=bindQty(f,show);else{get=()=>+byId("qty").value||0;const upd=()=>{show(get());if(pk<0)drawIng();else drawPick()};
       byId("qm").onclick=()=>{byId("qty").value=Math.max(0,(+byId("qty").value||0)-st);upd()};byId("qp").onclick=()=>{byId("qty").value=(+byId("qty").value||0)+st;upd()};
       byId("qty").oninput=upd;show(get());drawField()}
-    byId("x").onclick=closeSheet;
+    byId("x").onclick=leave;
+    const canon=t=>{const so=o=>o&&typeof o==="object"?Object.keys(o).sort().map(k=>[k,o[k]]):[];return JSON.stringify([Math.round((+t.qty||0)*100)/100,so(t.adj),so(t.rep)])};
+    const c0=canon(draft(get()));SG={dirty:()=>canon(draft(get()))!==c0,save:()=>byId("ok").click()};
     byId("ok").onclick=()=>{const v=get();if(v>0){it.qty=v;if(isMeal){const t=draft(v);if(t.adj)it.adj=t.adj;else delete it.adj;if(t.rep)it.rep=t.rep;else delete it.rep}TG.save()}closeSheet();render()};
-    byId("del").onclick=()=>{TG.set(TG.get().filter(x=>x.id!==id));TG.save();closeSheet();render()};
+    // αφαίρεση με «Αναίρεση» για λίγα δευτερόλεπτα (στην ίδια θέση, στην ίδια μέρα)
+    byId("del").onclick=()=>{const tg=TG,ix=tg.get().findIndex(x=>x.id===id),dt=S.date;
+      tg.set(tg.get().filter(x=>x.id!==id));tg.save();closeSheet();render();
+      toast("Αφαιρέθηκε: "+itemName(it),{label:"Αναίρεση",fn:()=>{if(tg.kind==="day"&&S.date!==dt)return;const a=tg.get();if(a.some(x=>x.id===id))return;
+        a.splice(Math.min(ix,a.length),0,it);tg.set(a);tg.save();render()}})};
     byId("swap").onclick=()=>openAddSheet(it.slot,id)})}
 
 /* ---------- Σάρωση barcode (Open Food Facts, δωρεάν) ---------- */
@@ -1116,16 +1176,17 @@ function renderFoods(){
   const ql=S.foodQ.trim().toLowerCase(),rec=S.foodSub==="rec",sk=S.foodSort;
   const foods=S.lib.foods.filter(f=>!ql||f.name.toLowerCase().includes(ql)).sort(sk==="az"?byName:byMac(sk,per100));
   const meals=S.lib.meals.filter(m=>!ql||m.name.toLowerCase().includes(ql)).sort(sk==="az"?byName:byMac(sk,mealMac));
+  const qq=esc(S.foodQ.trim()),miss=(btn,txt)=>`<div class="row" style="padding:8px 0"><span class="note grow">Δεν βρέθηκε «${qq}».</span><button class="btn sm" id="${btn}">${txt}</button></div>`;
   const frow=f=>`<button class="li" data-ef="${f.id}"><span class="n">${esc(f.name)}${srcTag(f)}</span>
    <span class="v">${asG(f,sk)?MX100(f):MX(f.kcal,f.p,f.c??0,f.f??0)}${asG(f,sk)||(f.u==="g"&&hasSv(f))?`<br><span class="muted">${esc(svInfo(f))}</span>`:f.u!=="g"?`<br><span class="muted">ανά ${esc(unitTxt(f))}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button>`;
   let h=`<div class="seg"><button id="fs-ing" class="${rec?"":"on"}">Υλικά (${S.lib.foods.length})</button><button id="fs-rec" class="${rec?"on":""}">Συνταγές (${S.lib.meals.length})</button></div>
   <input id="fq" placeholder="${rec?"Αναζήτηση συνταγής":"Αναζήτηση υλικού"}" value="${esc(S.foodQ)}" autocomplete="off">${sortRow(sk,"data-fss")}`;
   if(!rec)h+=`<section class="card" style="gap:4px"><div class="row between"><h3>Υλικά <span class="small muted" style="font-weight:500">ανά 100 γρ.</span></h3><div class="row"><button class="btn sm" id="labelScan">Barcode</button><button class="btn sm primary" id="newFood">+ Νέο</button></div></div>
-  <div class="list sk-${sk}">${(sk==="az"?CATS.map(c=>{const g=foods.filter(f=>(CATS.includes(f.cat)?f.cat:"Άλλα")===c);return g.length?`<span class="label" style="margin-top:8px">${esc(c)} (${g.length})</span>`+g.map(frow).join(""):""}).join(""):foods.map(frow).join(""))||'<span class="note">Κανένα.</span>'}</div>
-   <p class="note">kcal = θερμίδες, <span class="pr">P = πρωτεΐνη</span>, <span style="color:var(--carb)">C = υδατάνθρακες</span>, <span style="color:var(--fat)">F = λιπαρά</span>. <span class="tag bc">barcode</span> τιμές από τη συσκευασία, <span class="tag est">εκτίμηση</span> συνηθισμένες τιμές που έβαλα εγώ (διόρθωσέ τες από τη συσκευασία), <span class="tag ok">✓</span> ελεγμένες τιμές.</p></section>`;
+  <div class="list sk-${sk}">${(sk==="az"?CATS.map(c=>{const g=foods.filter(f=>(CATS.includes(f.cat)?f.cat:"Άλλα")===c);return g.length?`<span class="label" style="margin-top:8px">${esc(c)} (${g.length})</span>`+g.map(frow).join(""):""}).join(""):foods.map(frow).join(""))||(ql?miss("newFoodQ","+ Νέο υλικό"):'<p class="note">Δεν έχεις υλικά ακόμα. Πάτα «+ Νέο» ή «Barcode».</p>')}</div>
+   <p class="note">kcal = θερμίδες, <span class="pr">P = πρωτεΐνη</span>, <span style="color:var(--carb)">C = υδατάνθρακες</span>, <span style="color:var(--fat)">F = λιπαρά</span>. <span class="tag bc">barcode</span> τιμές από τη συσκευασία, <span class="tag est">εκτίμηση</span> συνηθισμένες τιμές που έβαλα εγώ (διόρθωσέ τες από τη συσκευασία). Τα υπόλοιπα έχουν ελεγμένες τιμές.</p></section>`;
   else h+=`<section class="card" style="gap:4px"><div class="row between"><h3>Συνταγές</h3><button class="btn sm primary" id="newMeal">+ Νέα συνταγή</button></div>
   <div class="list sk-${sk}">${meals.map(m=>{const n=mealNutr(m),sv=servOf(m);return `<button class="li" data-em="${m.id}"><span class="n">${esc(m.name)}</span>
-   <span class="v">${MXn(n)}${sv>1?`<br><span class="muted">ανά μερίδα (${sv})</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")||'<span class="note">Καμία.</span>'}</div>
+   <span class="v">${MXn(n)}${sv>1?`<br><span class="muted">ανά μερίδα (${sv})</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")||(ql?miss("newMealQ","+ Νέα συνταγή"):'<p class="note">Δεν έχεις συνταγές ακόμα. Πάτα «+ Νέα συνταγή».</p>')}</div>
    <p class="note">Φτιάξε συνταγή από τα υλικά σου· οι τιμές βγαίνουν μόνες τους. Στο πρόγραμμα διαλέγεις συνταγή ή μεμονωμένο υλικό.</p></section>`;
   main.innerHTML=h;
   byId("fs-ing").onclick=()=>{S.foodSub="ing";S.foodQ="";renderFoods()};byId("fs-rec").onclick=()=>{S.foodSub="rec";S.foodQ="";renderFoods()};
@@ -1133,12 +1194,13 @@ function renderFoods(){
   byId("fq").onfocus=e=>{const n=e.target;pinTop(n);setTimeout(()=>pinTop(n),350)};
   if(rec)byId("newMeal").onclick=()=>editMeal(null);
   else{byId("newFood").onclick=()=>editFood(null);byId("labelScan").onclick=()=>startScan(null,null)}
+  const nq=byId(rec?"newMealQ":"newFoodQ");if(nq)nq.onclick=()=>rec?editMeal(null,S.foodQ.trim()):editFood(null,S.foodQ.trim());
   main.querySelectorAll("[data-fss]").forEach(b=>b.onclick=()=>{S.foodSort=b.dataset.fss;renderFoods()});
   main.querySelectorAll("[data-ef]").forEach(b=>b.onclick=()=>editFood(b.dataset.ef));
   main.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>editMeal(b.dataset.em))}
 
-function editFood(id){
-  const f=id?food(id):{id:uid(),name:"",u:"g",kcal:"",p:"",c:"",f:"",pn:"",est:false,cat:"Άλλα"};
+function editFood(id,name0){
+  const f=id?food(id):{id:uid(),name:name0||"",u:"g",kcal:"",p:"",c:"",f:"",pn:"",est:false,cat:"Άλλα"};
   // Όλα τα υλικά καταχωρούνται ανά 100 γρ. Ένα παλιό «ανά τεμάχιο» μετατρέπεται όταν ξέρουμε τα γραμμάρια του τεμαχίου.
   const pc=f.u!=="g",g0=svG(f),KS=[["fk","kcal","Θερμίδες"],["fp","p","Πρωτεΐνη (γρ.)"],["fc","c","Υδατάνθρακες (γρ.)"],["ff","f","Λιπαρά (γρ.)"]];
   const per=(k,g)=>{const v=f[k];if(v===""||v==null)return"";return pc?(g>0?r1(v*100/g):""):v};
@@ -1150,7 +1212,7 @@ function editFood(id){
    <div class="form">${KS.map(([i,k,l])=>`<label class="field"><span>${l}</span><input id="${i}" type="number" inputmode="decimal" value="${per(k,g0)}"></label>`).join("")}</div>
    ${svToggleHTML("f",pc||hasSv(f),pc?svName(f):(f.sn||""),g0||"",pc)}
    <div class="acts"><button class="btn primary" id="ok">Αποθήκευση</button>${id?'<button class="btn danger" id="del">Διαγραφή</button>':""}</div><div id="delc"></div>`,()=>{
-   bindCats();bindSvToggle("f");byId("x").onclick=closeSheet;
+   bindCats();bindSvToggle("f");byId("x").onclick=leave;
    if(pc){const touched=new Set();KS.forEach(([i])=>byId(i).addEventListener("input",()=>touched.add(i)));
      byId("f-sg").oninput=()=>{const g=num(byId("f-sg").value);KS.forEach(([i,k])=>{if(!touched.has(i))byId(i).value=per(k,g)})}}
    byId("ok").onclick=async()=>{const name=byId("fn").value.trim(),k=+byId("fk").value;if(!name||!(k>=0)||byId("fk").value===""){toast("Συμπλήρωσε όνομα και θερμίδες");return}
@@ -1166,10 +1228,11 @@ function editFood(id){
        <label class="field"><span>Αντικατάσταση παντού με (προαιρετικό)</span><select id="repl"><option value="">— Καμία, απλώς αφαίρεση —</option>${S.lib.foods.filter(x=>x.id!==id).sort(byName).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
        <p class="note">Φεύγει από το πρόγραμμα, από σήμερα και τις επόμενες μέρες. Συνταγές που έχουν μόνο αυτό το υλικό σβήνονται κι αυτές. Οι περασμένες μέρες κρατάνε τα νούμερά τους.</p>
        <button class="btn danger" id="dy">Διαγραφή</button></div>`;
-     byId("dy").onclick=async()=>{byId("dy").disabled=true;await deleteFood(id,byId("repl").value||null);closeSheet();render();toast("Διαγράφηκε")}}})}
+     byId("dy").onclick=async()=>{byId("dy").disabled=true;await deleteFood(id,byId("repl").value||null);closeSheet();render();toast("Διαγράφηκε")}};
+   const f0=formSnap();SG={dirty:()=>formSnap()!==f0,save:()=>byId("ok").click()}})}
 
-function editMeal(id){
-  const m=id?JSON.parse(JSON.stringify(meal(id))):{id:uid(),name:"",kcal:0,p:0,c:0,f:0,s:[],n:1,parts:[],ing:null};
+function editMeal(id,name0){
+  const m=id?JSON.parse(JSON.stringify(meal(id))):{id:uid(),name:name0||"",kcal:0,p:0,c:0,f:0,s:[],n:1,parts:[],ing:null};
   // παλιές συνταγές με σταθερές τιμές: κρατάνε τις τιμές τους μέχρι να μπουν υλικά
   const legacy=!!id&&!(m.parts&&m.parts.length);if(!m.parts)m.parts=[];
   const fixed=()=>legacy&&!m.parts.length,list=()=>m.parts;
@@ -1192,7 +1255,10 @@ function editMeal(id){
   const grab=()=>{m.name=byId("mn").value;m.n=Math.max(1,Math.round(+byId("mserv").value||1));
     document.querySelectorAll("[data-pq]").forEach(i=>{const pt=list()[+i.dataset.pq],f=food(pt.food),v=num(i.value);pt.qty=!f?v:puOf(pt)==="sv"?fromSv(f,v):fromG(f,v)});
     m.s=[...document.querySelectorAll("[data-ms]")].filter(c=>c.checked).map(c=>+c.dataset.ms)};
-  const bind=()=>{byId("x").onclick=closeSheet;
+  let m0=null;
+  const bind=()=>{byId("x").onclick=leave;
+    if(m0===null){grab();m0=JSON.stringify(m)}
+    SG={dirty:()=>{grab();return JSON.stringify(m)!==m0},save:()=>byId("ok").click()};
     byId("mserv").oninput=()=>{grab();if(!fixed()){const n=mealNutr({parts:m.parts,n:m.n});byId("mtot").innerHTML=(m.n>1?"Ανά μερίδα":"Σύνολο")+": "+nv(n)}};
     document.querySelectorAll("[data-pq]").forEach(i=>i.onchange=()=>{grab();draw()});
     document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{grab();list().splice(+b.dataset.pr,1);draw()});
@@ -1384,7 +1450,7 @@ function exStat(e){const m=e.m||"w",ok=e.sets.filter(s=>m==="t"?s.s!=null:s.r!=n
   const ws=ok.filter(s=>s.w!=null);
   if(m==="bw"||!ws.length){const tot=ok.reduce((a,s)=>a+repN(s.r),0);return{m:"bw",v:tot||null,cmp:tot,txt:tot?tot+" επαν.":ok.length+"×max",unit:"επαν."}}
   const top=Math.max(...ws.map(s=>s.w)),reps=Math.max(...ws.filter(s=>s.w===top).map(s=>repN(s.r)));
-  return{m,v:top,cmp:Math.max(...ws.map(s=>s.w*(1+repN(s.r)/30))),vol:ws.reduce((a,s)=>a+s.w*repN(s.r),0),txt:kg(top)+" Kg × "+(reps||"max"),unit:"Kg"}}
+  return{m,v:top,cmp:Math.max(...ws.map(s=>s.w*(1+repN(s.r)/30))),vol:ws.reduce((a,s)=>a+s.w*repN(s.r),0),txt:kg(top)+" kg × "+(reps||"max"),unit:"kg"}}
 function exHistory(key){const out=[];gymDates().reverse().forEach(d=>(S.gym[d].ex||[]).forEach(e=>{if(exKey(e.n)===key){const st=exStat(e);if(st)out.push({d,e,st})}}));return out}
 function prevEx(key,before){for(const d of gymDates()){if(d>=before)continue;const e=(S.gym[d].ex||[]).find(x=>exKey(x.n)===key&&exStat(x));if(e)return{d,e}}return null}
 function allExercises(){const map={};gymDates().forEach(d=>(S.gym[d].ex||[]).forEach(e=>{const k=exKey(e.n);if(k&&!map[k])map[k]={k,n:e.n.trim(),last:d}}));return Object.values(map)}
@@ -1442,7 +1508,7 @@ function renderGym(){
     h+=`<section class="card">${gymStatsHTML()}</section>`;
     if(!ds.length)h+=`<section class="card"><p class="note">Δεν υπάρχει προπόνηση ακόμα. Πάτα «+ Νέα» για να γράψεις τη σημερινή, ή «Από σημειώσεις» για να επικολλήσεις όσα κρατάς στο κινητό.</p></section>`;
     else h+=`<section class="card" style="gap:0;padding-block:4px"><div class="list">${ds.map(d=>{const g=S.gym[d],n=g.ex.reduce((a,e)=>a+mainSets(e),0);
-      return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span></button>`}).join("")}</div></section>`}
+      return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`}
   main.innerHTML=h;
   byId("gs-list").onclick=()=>{S.gymSub="list";render()};byId("gs-prog").onclick=()=>{S.gymSub="prog";render()};
   byId("gNew").onclick=openNewGym;byId("gImp").onclick=openImport;
@@ -1465,9 +1531,9 @@ function lineChart(pts,label,unit){if(pts.length<2)return `<p class="note">Το 
   </svg></div>`}
 function openExSheet(k){const hs=exHistory(k);if(!hs.length)return;const last=hs[hs.length-1],m=last.st.m,name=last.e.n;
   const pts=hs.filter(o=>o.st.v!=null).map(o=>({d:o.d,v:o.st.v}));
-  const label=m==="t"?"Χρόνος (δευτ.)":m==="bw"?"Επαναλήψεις συνολικά":"Μέγιστο βάρος (Kg)";
-  let h=`<h2>${esc(name)}</h2>${lineChart(pts,label,m==="t"?"δευτ.":m==="bw"?"επαν.":"Kg")}`;
-  if(m==="w"){const vp=hs.filter(o=>o.st.vol).map(o=>({d:o.d,v:Math.round(o.st.vol)}));if(vp.length>=2)h+=lineChart(vp,"Όγκος (Kg × επαναλήψεις)","")}
+  const label=m==="t"?"Χρόνος (δευτ.)":m==="bw"?"Επαναλήψεις συνολικά":"Μέγιστο βάρος (kg)";
+  let h=`<h2>${esc(name)}</h2>${lineChart(pts,label,m==="t"?"δευτ.":m==="bw"?"επαν.":"kg")}`;
+  if(m==="w"){const vp=hs.filter(o=>o.st.vol).map(o=>({d:o.d,v:Math.round(o.st.vol)}));if(vp.length>=2)h+=lineChart(vp,"Όγκος (kg × επαναλήψεις)","")}
   h+=`<div class="tbl"><table style="min-width:0"><thead><tr><th>Ημ/νία</th><th>Σετ</th>${m==="w"?"<th>Όγκος</th>":""}</tr></thead><tbody>
    ${hs.slice().reverse().map(o=>`<tr><td>${fmtD(o.d)}</td><td>${esc(setsTxt(o.e))}</td>${m==="w"?`<td>${o.st.vol?Math.round(o.st.vol):"—"}</td>`:""}</tr>`).join("")}</tbody></table></div>
    <button class="btn" id="exClose" style="align-self:flex-start">Κλείσιμο</button>`;
@@ -1591,7 +1657,7 @@ function renderGymEdit(){
   g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e);
     const best=exHistory(exKey(e.n)).filter(o=>o.d<d).reduce((a,o)=>Math.max(a,o.st.cmp),0),pr=st&&best>0&&st.cmp>best+.01;
     h+=`<section class="card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}" data-gi="${i}"><div class="gx-h"><span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
-      ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","Kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
+      ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
       <button class="btn ghost sm" data-xdel="${i}" aria-label="Διαγραφή άσκησης" title="Διαγραφή άσκησης"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
       ${pv?`<div class="gprev">Προηγ. ${fmtD(pv.d)}: ${esc(setsTxt(pv.e))}</div>`:""}`;
     let no=0;
@@ -1599,7 +1665,7 @@ function renderGymEdit(){
       // πάτα τον αριθμό του σετ (από το 2ο και μετά) για να γίνει drop του προηγούμενου, και ξανά για να γυρίσει
       const sn=dr?"↓":no;
       h+=`<div class="gset${dr?" dr":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
-      if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):"Kg"}"><span class="x">Kg ×</span>`;
+      if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):"kg"}"><span class="x">kg ×</span>`;
       if(m==="t")h+=`<input data-ss="${k}" inputmode="numeric" value="${s.s??""}" placeholder="${p.s??"δευτ."}"><span class="x">δευτ.</span>`;
       else h+=`<input data-sr="${k}" inputmode="numeric" value="${s.r??""}" placeholder="${p.r??""}"><span class="x">επαν.</span>${m==="bw"?`<button class="btn ghost sm" data-smax="${k}">max</button>`:dr?'<span class="tag">drop</span>':""}`;
       h+=`</div>`});
@@ -1662,10 +1728,16 @@ function renderGymEdit(){
   byId("gDel").onclick=()=>{if(!confirm("Διαγραφή της προπόνησης της "+fmtD(d)+";"))return;S.gym[d]={deleted:true};sv();S.gymOpen=null;render();toast("Η προπόνηση διαγράφηκε")}}
 
 /* ---------- misc ---------- */
-let tt;function toast(m){clearTimeout(tt);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=m;el.hidden=false;tt=setTimeout(()=>el.hidden=true,1800)}
+// act: {label, fn} για κουμπί μέσα στο μήνυμα (π.χ. «Αναίρεση»), που μένει περισσότερο
+let tt;function toast(m,act){clearTimeout(tt);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.textContent="";const sp=document.createElement("span");sp.textContent=m;el.appendChild(sp);
+  if(act){const b=document.createElement("button");b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);el.hidden=true;act.fn()};el.appendChild(b)}
+  el.hidden=false;tt=setTimeout(()=>el.hidden=true,act?5000:1800)}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="gym"&&S.tab==="gym")S.gymOpen=null;S.tab=b.dataset.tab;closeSheet();window.scrollTo(0,0);render()});
 byId("gear").onclick=openSettings;
-document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!byId("scrim"))return;const x=byId("sheetRoot").querySelector("#x,#exClose,#cancel,#imC");x?x.click():closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!byId("scrim"))return;
+  const q=byId("dirtyQ");if(q){q.remove();return} // Esc στην ερώτηση: πίσω στην επεξεργασία
+  if(SG)return leave();const x=byId("sheetRoot").querySelector("#x,#exClose,#cancel,#imC");x?x.click():closeSheet()});
 boot();
 if("serviceWorker" in navigator){
   // Νέα έκδοση: όταν αναλάβει νέο service worker, ξαναφορτώνει μία φορά· ελέγχει για ενημέρωση κάθε φορά που ανοίγει η εφαρμογή
