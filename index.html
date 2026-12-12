@@ -330,7 +330,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v47",at:""};
+const APP_VER={v:"v48",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -645,6 +645,81 @@ addEventListener("pagehide",flushAll);document.addEventListener("visibilitychang
   if(hiddenAt&&Date.now()-hiddenAt>600000&&S.day&&!(S.tab==="gym"&&gymRunning())){closeSheet();S.tab="today";S.gymOpen=null;window.scrollTo(0,0);if(S.date!==todayISO()){S.date=todayISO();loadDay()}else render()}});
 addEventListener("online",()=>{pushDirty().then(()=>setSync(ST.db?"Συγχρονισμένο":"Στη συσκευή"))});
 function setSync(t){const el=byId("sync");if(el)el.textContent=t}
+
+/* ---------- Ταχυδρομείο του coach (Claude) ----------
+   Ο coach δεν γράφει ποτέ στα lib / plan / day: αφήνει μια γραμμή «inbox:<id>» με
+   {note, foods:[τρόφιμα], meals:[συνταγές], plan:[{d, remove, add}], days:[{date, remove, done, add}]}.
+   Η εφαρμογή την περνάει με τη δική της αποθήκευση (μετά τον συγχρονισμό στο άνοιγμα και όταν ξαναγυρνάς σε αυτήν),
+   τη σβήνει και δείχνει «Αναίρεση». Έτσι ο συγχρονισμός (κερδίζει το νεότερο _t) δεν σβήνει ούτε δικές σου αλλαγές ούτε του coach.
+   remove / done: {id} ενός item, ή {slot, ref}, ή {slot} για όλη τη θέση. Ίδιο id με υπάρχον τρόφιμο/συνταγή και ίδιο όνομα = υπάρχει ήδη· άλλο όνομα = νέο id. */
+const cloudInbox=()=>rest("GET","?key=like.inbox:*&select=key,value");
+const cloudDel=key=>rest("DELETE","?key=eq."+encodeURIComponent(key));
+const arrOf=x=>Array.isArray(x)?x:[];
+const numOf=x=>{const n=+x;return Number.isFinite(n)&&n>0?n:0};
+const slotOf=x=>{if(x==null||x==="")return null;const n=+x;return Number.isInteger(n)&&n>=0&&n<SLOTS.length?n:null};
+function inFood(x){if(!x||typeof x!=="object")return null;const name=String(x.name||"").trim();if(!name)return null;
+  const u=x.u==="pc"?"pc":"g",o={id:String(x.id||"")||uid(),name,u,kcal:numOf(x.kcal),p:numOf(x.p),c:numOf(x.c),f:numOf(x.f),
+    pn:u==="pc"?String(x.pn||"").trim()||"τεμ.":"",est:!!x.est,cat:CATS.includes(x.cat)?x.cat:"Άλλα",bc:x.bc?String(x.bc):null};
+  if(u==="g"&&numOf(x.sg)>0){o.sg=numOf(x.sg);o.sn=String(x.sn||"").trim()||"μερίδα"}
+  return o}
+function inMeal(x,mapF){if(!x||typeof x!=="object")return null;const name=String(x.name||"").trim();if(!name)return null;
+  const parts=arrOf(x.parts).filter(pt=>pt&&typeof pt==="object").map(pt=>({food:mapF[pt.food]||String(pt.food||""),qty:numOf(pt.qty)})).filter(pt=>pt.qty>0&&food(pt.food));
+  if(!parts.length)return null;
+  const n=Math.max(1,Math.round(numOf(x.n)||1)),s=[...new Set(arrOf(x.s).map(slotOf).filter(v=>v!=null))].sort((a,b)=>a-b);
+  const o={id:String(x.id||"")||uid(),name,s,parts,ing:null,n:n>1?n:undefined},t=mealNutr(o);
+  return Object.assign(o,{kcal:r1(t.k),p:r1(t.p),c:r1(t.c),f:r1(t.f)})}
+function inItem(x,mapF,mapM,inPlan){if(!x||typeof x!=="object")return null;const slot=slotOf(x.slot);if(slot==null)return null;let it;
+  if(x.type==="meal"){const ref=mapM[x.ref]||String(x.ref||"");if(!meal(ref))return null;it={type:"meal",ref,qty:numOf(x.qty)||1}}
+  else{const ref=mapF[x.ref]||String(x.ref||""),f=food(ref);if(!f)return null;it={type:"food",ref,qty:numOf(x.qty)||(f.u==="g"?100:1)}}
+  it={id:uid(),slot,...it};if(x.done===true&&!inPlan)it.done=true;return it}
+const hitsIt=(m,it)=>!!m&&typeof m==="object"&&(m.id!=null?it.id===String(m.id):slotOf(m.slot)===it.slot&&(m.ref==null||it.ref===String(m.ref)));
+function opsOn(items,op,mapF,mapM,inPlan){const rm=arrOf(op.remove),dn=inPlan?[]:arrOf(op.done);
+  const out=items.filter(it=>!rm.some(m=>hitsIt(m,it))).map(it=>dn.some(m=>hitsIt(m,it))?{...it,done:true}:it);
+  for(const x of arrOf(op.add)){const it=inItem(x,mapF,mapM,inPlan);if(it)out.push(it)}
+  return out}
+// έγγραφο μιας μέρας (όχι της ανοιχτής) με νέα items: ίδιοι κανόνες με το saveDay (own = θέσεις που διαφέρουν από το πρόγραμμα ή έχουν τικ)
+function dayDocOf(iso,items,prev){const pl=planItems(iso),own=new Set(prev&&prev.edited&&Array.isArray(prev.items)?ownOf({items,own:prev.own},iso):[]);
+  SLOTS.forEach((_,s)=>{if(slotKey(items,s)!==slotKey(pl,s)||items.some(it=>it.slot===s&&it.done))own.add(s)});
+  return{items,edited:true,train:prev&&typeof prev.train==="boolean"?prev.train:null,own:[...own].sort(),ack:prev&&prev.ack||undefined}}
+async function applyInbox(rows){
+  const snap={lib:clone(S.lib),plan:clone(S.plan),days:{}},notes=[],seen=new Set(lsGet("inboxDone")||[]);let any=false;
+  const keep=d=>{if(d in snap.days)return;snap.days[d]=d===S.date?{items:clone(S.day.items),edited:S.dayEdited,train:typeof S.day.train==="boolean"?S.day.train:null,own:S.day.own,ack:S.docs[d]&&S.docs[d].ack}:clone(S.docs[d])};
+  for(const r of rows){const v=r.value;seen.add(r.key);lsSet("inboxDone",[...seen]);if(!v||typeof v!=="object")continue;
+    try{const mapF=Object.create(null),mapM=Object.create(null);let did=false,lib=false,plan=false;
+      for(const x of arrOf(v.foods)){const f=inFood(x);if(!f)continue;const ex=food(f.id);if(ex){if(ex.name===f.name)continue;mapF[f.id]=f.id=uid()}S.lib.foods.push(f);lib=true}
+      for(const x of arrOf(v.meals)){const m=inMeal(x,mapF);if(!m)continue;const ex=meal(m.id);if(ex){if(ex.name===m.name)continue;mapM[m.id]=m.id=uid()}S.lib.meals.push(m);lib=true}
+      if(lib)saveLib();
+      for(const op of arrOf(v.plan)){const d=+(op&&op.d);if(!Number.isInteger(d)||d<0||d>6)continue;const was=S.plan.days[d]||[],nw=opsOn(was,op,mapF,mapM,true);
+        if(JSON.stringify(nw)!==JSON.stringify(was)){S.plan.days[d]=nw;plan=true}}
+      if(plan){savePlan();syncPlan()}
+      for(const op of arrOf(v.days)){const d=String(op&&op.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+        if(d!==S.date&&S.docs[d]===undefined)S.docs[d]=await load("day:"+d);
+        const was=d===S.date?S.day.items:dayItems(d),nw=opsOn(was.map(x=>({...x})),op,mapF,mapM,false);
+        if(JSON.stringify(nw)===JSON.stringify(was))continue;keep(d);did=true;
+        if(d===S.date){S.day.items=nw;saveDay()}else{const doc=dayDocOf(d,nw,S.docs[d]);S.docs[d]=doc;save("day:"+d,doc)}}
+      if(did||lib||plan){any=true;notes.push(String(v.note||"").trim())}
+    }catch(e){}}
+  if(!any)return;
+  render();
+  toast("Coach: "+(notes.filter(Boolean).join(" · ")||"ενημερώθηκε η εφαρμογή"),{label:"Αναίρεση",fn:()=>{
+    S.lib=snap.lib;saveLib();S.plan=snap.plan;savePlan();
+    for(const [d,doc] of Object.entries(snap.days)){const ed=!!(doc&&doc.edited&&Array.isArray(doc.items)),tr=doc&&typeof doc.train==="boolean"?doc.train:undefined;
+      if(d===S.date){S.day={items:ed?doc.items:planItems(d),train:tr,own:ed&&Array.isArray(doc.own)?doc.own:undefined};S.dayEdited=ed;saveDay(false)}
+      else{const o=ed?doc:{items:[],edited:false,train:tr??null};S.docs[d]=o;save("day:"+d,o)}}
+    syncPlan();render();toast("Αναιρέθηκε")}})}
+let inboxRun=null;
+function checkInbox(){if(!ST.db||!ST.ready||inboxRun)return;
+  if(byId("scrim")){ST.inboxWait=true;return}  // ανοιχτό φύλλο: μόλις κλείσει
+  inboxRun=(async()=>{try{const rows=((await cloudInbox())||[]).filter(r=>r&&typeof r.key==="string"),seen=new Set(lsGet("inboxDone")||[]);
+      const todo=rows.filter(r=>!seen.has(r.key)).sort((a,b)=>((a.value&&+a.value._t)||0)-((b.value&&+b.value._t)||0));
+      if(todo.length)await applyInbox(todo);
+      // σβήνεται από τη βάση· μένει στο inboxDone μέχρι να μη φαίνεται πια (αν αποτύχει το σβήσιμο, δεν ξαναπερνάει)
+      rows.forEach(r=>cloudDel(r.key).catch(()=>{}));
+      lsSet("inboxDone",[...new Set(lsGet("inboxDone")||[])].filter(k=>rows.some(r=>r.key===k)))
+    }catch(e){}finally{inboxRun=null}})()}
+const inboxSoon=()=>setTimeout(checkInbox,800);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")inboxSoon()});
+addEventListener("focus",inboxSoon);addEventListener("online",inboxSoon);
 function saveLib(){save("lib",S.lib)} function savePlan(){save("plan",S.plan)} function saveBody(){save("body",S.body)}
 function saveDay(markEdited=true){
   if(markEdited){const pl=planItems(S.date),own=new Set(S.dayEdited?ownOf({items:S.day.items,own:S.day.own},S.date):[]);
@@ -697,7 +772,7 @@ async function cloudPhase(){
     if(cl&&cl.foods){const v=cl.ver;S.lib=migrateLib(cl);if(v!==S.lib.ver)saveLib()}else saveLib();
     if(cp&&cp.days){S.plan=normPlan(cp);const ch=S.plan._changed;delete S.plan._changed;if(ch)savePlan()}else savePlan();
     if(cb&&cb.profile){S.body=mergeBody(cb);if(!S.body.since){S.body.since=todayISO();saveBody()}}else{S.body.since=S.body.since||todayISO();saveBody()}
-    await loadGym();await loadDay();setSync("Συγχρονισμένο");
+    await loadGym();await loadDay();setSync("Συγχρονισμένο");ST.ready=true;checkInbox();
   }catch(e){if(ST.db)setSync("Εκτός σύνδεσης · δουλεύεις από τη συσκευή");await loadDay()}}
 async function boot(){
   S.plan=normPlan(DEFAULT_PLAN);delete S.plan._changed;
@@ -733,7 +808,7 @@ function openLogin(){
     byId("lgSkip").onclick=()=>{lsSet("localOnly",true);closeSheet()}})}
 async function backupDownload(){
   await loadAllDays();await loadGym();const out={};
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("diatrofi:")&&!/^diatrofi:(auth|dirty|tab|lastEmail|localOnly|shop:|tmr:)/.test(k))out[k.slice(9)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("diatrofi:")&&!/^diatrofi:(auth|dirty|tab|lastEmail|localOnly|inboxDone|shop:|tmr:)/.test(k))out[k.slice(9)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
   const blob=new Blob([JSON.stringify({app:"diatrofi",date:todayISO(),data:out},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="diatrofi-"+todayISO()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function backupRestore(){const inp=byId("restoreIn");inp.value="";inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
@@ -897,7 +972,7 @@ function pinTop(el){const h=document.querySelector("header.top")?.offsetHeight||
 /* ---------- Sheets ---------- */
 // SG: φύλλο με φόρμα, {dirty(), save()}· αν έχει αλλαγές, το κλείσιμο (έξω, Κλείσιμο, Esc) ρωτάει πρώτα
 let SG=null;
-function closeSheet(){SG=null;byId("sheetRoot").innerHTML=""}
+function closeSheet(){SG=null;byId("sheetRoot").innerHTML="";if(ST.inboxWait){ST.inboxWait=false;inboxSoon()}}
 function sheet(html,bind,top){SG=null;
   byId("sheetRoot").innerHTML=`<div class="scrim${top?" top":""}" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
   byId("scrim").onclick=e=>{if(e.target.id==="scrim")leave()};bind&&bind()}

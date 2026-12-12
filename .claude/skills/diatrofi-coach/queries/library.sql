@@ -1,4 +1,5 @@
 -- Βιβλιοθήκη: τρόφιμα (ανά 100 γρ. ή ανά τεμάχιο) και συνταγές (ανά μερίδα), για προτάσεις μόνο με ό,τι έχει ο Μιχάλης.
+-- id: για το ταχυδρομείο (υλικά συνταγής, ref στο πρόγραμμα ή σε μια μέρα).
 with me as (select user_id from public.kv where key = 'body' order by updated_at desc limit 1),
 doc as (select k.key, k.value from public.kv k join me using (user_id)),
 lib  as (select value from doc where key = 'lib'),
@@ -39,12 +40,13 @@ select 'τρόφιμο' kind, f->>'name' name, f->>'cat' category,
        nullif(f->>'sn','') || case when nullif(f->>'sg','') is not null then ' = ' || (f->>'sg') || ' γρ.' else '' end serving,
        round(coalesce(nullif(f->>'kcal','')::numeric,0)) kcal, round(coalesce(nullif(f->>'p','')::numeric,0),1) prot,
        round(coalesce(nullif(f->>'c','')::numeric,0),1) carb, round(coalesce(nullif(f->>'f','')::numeric,0),1) fat,
-       round(100*4*coalesce(nullif(f->>'p','')::numeric,0)/nullif(coalesce(nullif(f->>'kcal','')::numeric,0),0)) prot_pct_kcal
+       round(100*4*coalesce(nullif(f->>'p','')::numeric,0)/nullif(coalesce(nullif(f->>'kcal','')::numeric,0),0)) prot_pct_kcal,
+       f->>'id' id
 from lib, jsonb_array_elements(lib.value->'foods') f
 union all
 select 'συνταγή', ml.name,
        (select string_agg((array['Πρωινό','Σνακ πρωί','Μεσημεριανό','Απογευματινό','Σνακ απόγευμα','Βραδινό'])[(s::int)+1], ', ')
           from meal_base mb, jsonb_array_elements_text(case when jsonb_typeof(mb.m->'s') = 'array' then mb.m->'s' else '[]'::jsonb end) s where mb.id = ml.id),
-       'μερίδα', null, round(ml.k), round(ml.p,1), round(ml.c,1), round(ml.fa,1), round(100*4*ml.p/nullif(ml.k,0))
+       'μερίδα', null, round(ml.k), round(ml.p,1), round(ml.c,1), round(ml.fa,1), round(100*4*ml.p/nullif(ml.k,0)), ml.id
 from meals ml
 order by kind, category nulls last, name;
