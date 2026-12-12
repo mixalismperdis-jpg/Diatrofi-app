@@ -273,6 +273,8 @@ nav.tabs button.on{color:var(--ink)}
 .gx-n:focus{border-color:var(--line)}
 .gx-h select{width:auto;padding:4px 6px;font-size:12px;color:var(--muted)}
 .gprev{font-size:12px;color:var(--muted)}
+.gcoach{font-size:12px;color:var(--ink);margin:0}
+p.gcoach{padding:0 3px}
 .gbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 0 6px}
 .gbar .gb-w{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:inherit;padding:4px 2px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
 .gbar .gb-w svg{width:16px;height:16px;color:var(--muted)}
@@ -330,7 +332,7 @@ nav.tabs button.on{color:var(--ink)}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v48",at:""};
+const APP_VER={v:"v49",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -647,11 +649,14 @@ addEventListener("online",()=>{pushDirty().then(()=>setSync(ST.db?"Συγχρο�
 function setSync(t){const el=byId("sync");if(el)el.textContent=t}
 
 /* ---------- Ταχυδρομείο του coach (Claude) ----------
-   Ο coach δεν γράφει ποτέ στα lib / plan / day: αφήνει μια γραμμή «inbox:<id>» με
-   {note, foods:[τρόφιμα], meals:[συνταγές], plan:[{d, remove, add}], days:[{date, remove, done, add}]}.
+   Ο coach δεν γράφει ποτέ στα lib / plan / day / gym: αφήνει μια γραμμή «inbox:<id>» με
+   {note, foods:[τρόφιμα], meals:[συνταγές], plan:[{d, remove, add}], days:[{date, remove, done, add}], gym:[σχέδια προπόνησης]}.
    Η εφαρμογή την περνάει με τη δική της αποθήκευση (μετά τον συγχρονισμό στο άνοιγμα και όταν ξαναγυρνάς σε αυτήν),
    τη σβήνει και δείχνει «Αναίρεση». Έτσι ο συγχρονισμός (κερδίζει το νεότερο _t) δεν σβήνει ούτε δικές σου αλλαγές ούτε του coach.
-   remove / done: {id} ενός item, ή {slot, ref}, ή {slot} για όλη τη θέση. Ίδιο id με υπάρχον τρόφιμο/συνταγή και ίδιο όνομα = υπάρχει ήδη· άλλο όνομα = νέο id. */
+   remove / done: {id} ενός item, ή {slot, ref}, ή {slot} για όλη τη θέση. Ίδιο id με υπάρχον τρόφιμο/συνταγή και ίδιο όνομα = υπάρχει ήδη· άλλο όνομα = νέο id.
+   gym:[{date, title?, from?, note?, scale?, ch?:[{n, w? | sets?, to?, m?, nt?, remove?, after?}], ex?:[ασκήσεις]} | {date, remove:true}]
+   = σχέδιο προπόνησης (pl) σήμερα ή αργότερα. Ποτέ σε προπόνηση που ξεκίνησε ή έχει σετ. Βάση: η ίδια μέρα αν έχει ήδη σχέδιο,
+   αλλιώς το from, αλλιώς η τελευταία προπόνηση με τον ίδιο τίτλο (ίδια κιλά, κενές επαναλήψεις). */
 const cloudInbox=()=>rest("GET","?key=like.inbox:*&select=key,value");
 const cloudDel=key=>rest("DELETE","?key=eq."+encodeURIComponent(key));
 const arrOf=x=>Array.isArray(x)?x:[];
@@ -681,11 +686,48 @@ function opsOn(items,op,mapF,mapM,inPlan){const rm=arrOf(op.remove),dn=inPlan?[]
 function dayDocOf(iso,items,prev){const pl=planItems(iso),own=new Set(prev&&prev.edited&&Array.isArray(prev.items)?ownOf({items,own:prev.own},iso):[]);
   SLOTS.forEach((_,s)=>{if(slotKey(items,s)!==slotKey(pl,s)||items.some(it=>it.slot===s&&it.done))own.add(s)});
   return{items,edited:true,train:prev&&typeof prev.train==="boolean"?prev.train:null,own:[...own].sort(),ack:prev&&prev.ack||undefined}}
+const MODES=["w","bw","t"];
+const wOf=x=>{if(x==null||x==="")return null;const n=+x;return Number.isFinite(n)&&n>=0&&n<1000?Math.round(n*100)/100:null};
+const wRnd=w=>w==null?null:w>=10?Math.round(w/2.5)*2.5:Math.round(w*2)/2; // στρογγυλά κιλά μετά από ποσοστό
+const txtOf=(x,n)=>String(x??"").replace(/\s+/g," ").trim().slice(0,n);
+function inSets(arr,m){return arrOf(arr).filter(x=>x&&typeof x==="object").slice(0,12).map((x,k)=>{const o={w:m==="w"?wOf(x.w):null,r:null,s:null};if(m==="w"&&k&&x.dr===true)o.dr=true;return o})}
+function inEx(x){if(!x||typeof x!=="object")return null;const n=txtOf(x.n,80);if(!n)return null;
+  const m=MODES.includes(x.m)?x.m:"w",sets=inSets(x.sets,m);if(!sets.length)return null;
+  const o={n,m,sets},nt=txtOf(x.nt,140);if(x.ss===true)o.ss=true;if(nt)o.nt=nt;return o}
+// νέα κιλά στα κανονικά σετ· τα drop ακολουθούν με την ίδια αναλογία
+function exW(e,fn){let po=null,pn=null;e.sets.forEach(st=>{if(st.w==null)return;
+  if(st.dr){if(po>0&&pn!==po)st.w=wRnd(st.w*pn/po);return}po=st.w;st.w=fn(st.w);pn=st.w})}
+// ένα σχέδιο προπόνησης από το ταχυδρομείο → νέο έγγραφο, ή null (τίποτα να γίνει)
+function inGym(op,d,free){let title=txtOf(op.title,60),ex,base=null;
+  if(Array.isArray(op.ex)&&op.ex.length){ex=op.ex.map(inEx).filter(Boolean);if(!title&&free)title=free.title||""}
+  else{let bd=null;const ok=k=>S.gym[k]&&!S.gym[k].deleted&&Array.isArray(S.gym[k].ex)&&S.gym[k].ex.length;
+    if(op.from){bd=String(op.from);if(!ok(bd))bd=null}
+    else if(free&&(!title||exKey(free.title)===exKey(title)))bd=d;
+    else{const tk=exKey(title);bd=tk?Object.keys(S.gym).filter(k=>k<d&&ok(k)&&gymLogged(S.gym[k])&&exKey(S.gym[k].title)===tk).sort().pop()||null:null}
+    if(!bd)return null;base=S.gym[bd];if(!title||exKey(title)===exKey(base.title))title=base.title||title; // ο τίτλος όπως τον γράφει ο ίδιος
+    ex=gymLogged(base)?base.ex.map(e=>exCopy(e,true)):clone(base.ex)}
+  const f=+op.scale;if(Number.isFinite(f)&&f>=.5&&f<=1.5&&f!==1)ex.forEach(e=>{if((e.m||"w")==="w")exW(e,w=>wRnd(w*f))});
+  for(const c of arrOf(op.ch)){if(!c||typeof c!=="object")continue;const k=exKey(c.n);if(!k)continue;const i=ex.findIndex(e=>exKey(e.n)===k);
+    if(i<0){if(c.remove===true)continue;const ne=inEx(c);if(!ne)continue;delete ne.ss;
+      let ai=c.after!=null?ex.findIndex(e=>exKey(e.n)===exKey(c.after)):-1;if(ai>=0)while(ex[ai].ss&&ai<ex.length-1)ai++; // όχι στη μέση σούπερ σετ
+      ex.splice(ai>=0?ai+1:ex.length,0,ne);continue}
+    const e=ex[i];
+    if(c.remove===true){const pe=ex[i-1];if(pe&&pe.ss&&!e.ss)delete pe.ss;ex.splice(i,1);continue}
+    const to=txtOf(c.to,80);if(to)e.n=to;
+    if(MODES.includes(c.m)&&c.m!==(e.m||"w")){e.m=c.m;if(c.m!=="w")e.sets=e.sets.filter(st=>!st.dr).map(()=>({w:null,r:null,s:null}))}
+    if(Array.isArray(c.sets)){const ns=inSets(c.sets,e.m||"w");if(ns.length)e.sets=ns}
+    else if(c.w!=null&&(e.m||"w")==="w"){const w=wOf(c.w);if(w!=null)exW(e,()=>w)}
+    if(c.nt!=null){const nt=txtOf(c.nt,140);if(nt)e.nt=nt;else delete e.nt}}
+  ex=ex.filter(e=>e&&Array.isArray(e.sets)&&e.sets.length).slice(0,20);if(!ex.length)return null;
+  const last=ex[ex.length-1];if(last.ss)delete last.ss;
+  const nt=op.note!=null?txtOf(op.note,140):base&&base===free?free.nt||"":"";
+  return{title,ex,pl:true,...(nt?{nt}:{})}}
 async function applyInbox(rows){
-  const snap={lib:clone(S.lib),plan:clone(S.plan),days:{}},notes=[],seen=new Set(lsGet("inboxDone")||[]);let any=false;
+  const snap={lib:clone(S.lib),plan:clone(S.plan),days:{},gym:{}},notes=[],seen=new Set(lsGet("inboxDone")||[]);let any=false;
+  const keepG=d=>{if(!(d in snap.gym))snap.gym[d]=S.gym[d]===undefined?null:clone(S.gym[d])};
   const keep=d=>{if(d in snap.days)return;snap.days[d]=d===S.date?{items:clone(S.day.items),edited:S.dayEdited,train:typeof S.day.train==="boolean"?S.day.train:null,own:S.day.own,ack:S.docs[d]&&S.docs[d].ack}:clone(S.docs[d])};
   for(const r of rows){const v=r.value;seen.add(r.key);lsSet("inboxDone",[...seen]);if(!v||typeof v!=="object")continue;
-    try{const mapF=Object.create(null),mapM=Object.create(null);let did=false,lib=false,plan=false;
+    try{const mapF=Object.create(null),mapM=Object.create(null);let did=false,lib=false,plan=false,gch=false;
       for(const x of arrOf(v.foods)){const f=inFood(x);if(!f)continue;const ex=food(f.id);if(ex){if(ex.name===f.name)continue;mapF[f.id]=f.id=uid()}S.lib.foods.push(f);lib=true}
       for(const x of arrOf(v.meals)){const m=inMeal(x,mapF);if(!m)continue;const ex=meal(m.id);if(ex){if(ex.name===m.name)continue;mapM[m.id]=m.id=uid()}S.lib.meals.push(m);lib=true}
       if(lib)saveLib();
@@ -697,7 +739,15 @@ async function applyInbox(rows){
         const was=d===S.date?S.day.items:dayItems(d),nw=opsOn(was.map(x=>({...x})),op,mapF,mapM,false);
         if(JSON.stringify(nw)===JSON.stringify(was))continue;keep(d);did=true;
         if(d===S.date){S.day.items=nw;saveDay()}else{const doc=dayDocOf(d,nw,S.docs[d]);S.docs[d]=doc;save("day:"+d,doc)}}
-      if(did||lib||plan){any=true;notes.push(String(v.note||"").trim())}
+      for(const op of arrOf(v.gym)){if(!op||typeof op!=="object")continue;const d=String(op.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<todayISO())continue;
+        const cur=S.gym[d];if(cur&&!cur.deleted&&(cur.t0||gymLogged(cur)))continue; // ποτέ προπόνηση που ξεκίνησε ή έχει σετ
+        const free=cur&&!cur.deleted&&Array.isArray(cur.ex)&&cur.ex.length?cur:null;
+        if(op.remove===true){if(free){keepG(d);S.gym[d]={deleted:true};saveGym(d);gch=true}continue}
+        const doc=inGym(op,d,free);if(!doc||free&&JSON.stringify(free)===JSON.stringify(doc))continue;
+        keepG(d);S.gym[d]=doc;saveGym(d);gch=true;
+        // παλιό σχέδιο ίδιου τίτλου σε μέρα που πέρασε χωρίς να γίνει: το αντικαθιστά το νέο
+        Object.keys(S.gym).forEach(k=>{if(k<todayISO()&&gymPlan(S.gym[k])&&exKey(S.gym[k].title)===exKey(doc.title)){keepG(k);S.gym[k]={deleted:true};saveGym(k)}})}
+      if(did||lib||plan||gch){any=true;notes.push(String(v.note||"").trim())}
     }catch(e){}}
   if(!any)return;
   render();
@@ -706,6 +756,7 @@ async function applyInbox(rows){
     for(const [d,doc] of Object.entries(snap.days)){const ed=!!(doc&&doc.edited&&Array.isArray(doc.items)),tr=doc&&typeof doc.train==="boolean"?doc.train:undefined;
       if(d===S.date){S.day={items:ed?doc.items:planItems(d),train:tr,own:ed&&Array.isArray(doc.own)?doc.own:undefined};S.dayEdited=ed;saveDay(false)}
       else{const o=ed?doc:{items:[],edited:false,train:tr??null};S.docs[d]=o;save("day:"+d,o)}}
+    for(const [d,doc] of Object.entries(snap.gym)){S.gym[d]=doc||{deleted:true};saveGym(d)}
     syncPlan();render();toast("Αναιρέθηκε")}})}
 let inboxRun=null;
 function checkInbox(){if(!ST.db||!ST.ready||inboxRun)return;
@@ -1497,14 +1548,17 @@ function weightChart(hist){
   </svg></div>`}
 
 /* ---------- Προπόνηση ---------- */
-/* έγγραφο gym:YYYY-MM-DD = {title, ex:[{n, m:"w"|"bw"|"t", sets:[{w,r,s}]}], t0?, t1?, ta?} · r αριθμός ή "max" · διαγραφή = {deleted:true}
-   t0/t1 = έναρξη/τέλος (ms), ta = τελευταία καταγραφή σετ */
+/* έγγραφο gym:YYYY-MM-DD = {title, ex:[{n, m:"w"|"bw"|"t", sets:[{w,r,s,dr?}], ss?, nt?}], t0?, t1?, ta?, pl?, nt?} · r αριθμός ή "max" · διαγραφή = {deleted:true}
+   t0/t1 = έναρξη/τέλος (ms), ta = τελευταία καταγραφή σετ · pl = σχέδιο του coach (από το ταχυδρομείο), nt = σημείωση του coach
+   Σχέδιο που δεν έγινε (pl, χωρίς σετ, χωρίς χρονόμετρο) σε μέρα που πέρασε: δεν μετράει πουθενά, μένει μόνο ως «Όπως …» στη «+ Νέα». */
 const GDAYS=["ΔΕΥΤΕΡΑ","ΤΡΙΤΗ","ΤΕΤΑΡΤΗ","ΠΕΜΠΤΗ","ΠΑΡΑΣΚΕΥΗ","ΣΑΒΒΑΤΟ","ΚΥΡΙΑΚΗ"];
 const deacc=s=>String(s??"").normalize("NFD").replace(/[̀-ͯ]/g,"");
 const exKey=n=>deacc(n).toLowerCase().replace(/\s+/g," ").trim();
 const pnum=s=>{s=String(s??"").trim().replace(",",".");if(!s)return null;const v=parseFloat(s);return isFinite(v)&&v>=0?v:null};
 const kg=w=>String(r1(w)).replace(".",",");
-const gymOn=iso=>{const g=S.gym[iso];return !!(g&&!g.deleted&&g.ex&&g.ex.length)};
+const gymLogged=g=>!!(g&&Array.isArray(g.ex))&&g.ex.some(e=>arrOf(e&&e.sets).some(s=>s&&(s.r!=null||s.s!=null)));
+const gymPlan=g=>!!(g&&!g.deleted&&g.pl&&!g.t0&&g.ex&&g.ex.length&&!gymLogged(g)); // σχέδιο coach που δεν ξεκίνησε
+const gymOn=iso=>{const g=S.gym[iso];return !!(g&&!g.deleted&&g.ex&&g.ex.length)&&!(iso<todayISO()&&gymPlan(g))};
 const gymDates=()=>Object.keys(S.gym).filter(gymOn).sort().reverse();
 function localGym(){const out={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("diatrofi:gym:"))out[k.slice(13)]=JSON.parse(localStorage.getItem(k))}}catch(e){}return out}
 const cloudGym=()=>rest("GET","?key=like.gym:*&select=key,value");
@@ -1562,7 +1616,7 @@ function parseNotes(txt){ // μία ή περισσότερες προπονήσ
   return outs.map(w=>({...w,ex:w.ex.filter(e=>e.sets.length).map(e=>({n:e.n,m:e.sets.some(s=>s.s!=null)?"t":e.sets.every(s=>s.w==null)?"bw":"w",sets:e.sets}))})).filter(w=>w.ex.length)}
 
 /* προβολές */
-function gymStatsHTML(){const t=todayISO(),ws=weekStart(t),ds=gymDates();
+function gymStatsHTML(){const t=todayISO(),ws=weekStart(t),ds=gymDates().filter(d=>!gymPlan(S.gym[d]));
   const w=ds.filter(d=>d>=ws&&d<=t).length,m=ds.filter(d=>d.startsWith(t.slice(0,7))).length;
   return `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><span class="label">Εβδομάδα</span><span class="x">${w}</span></div><div class="stat"><span class="label">Μήνας</span><span class="x">${m}</span></div><div class="stat"><span class="label">Σύνολο</span><span class="x">${ds.length}</span></div></div>`}
 function renderGym(){
@@ -1583,7 +1637,7 @@ function renderGym(){
     h+=`<section class="card">${gymStatsHTML()}</section>`;
     if(!ds.length)h+=`<section class="card"><p class="note">Δεν υπάρχει προπόνηση ακόμα. Πάτα «+ Νέα» για να γράψεις τη σημερινή, ή «Από σημειώσεις» για να επικολλήσεις όσα κρατάς στο κινητό.</p></section>`;
     else h+=`<section class="card" style="gap:0;padding-block:4px"><div class="list">${ds.map(d=>{const g=S.gym[d],n=g.ex.reduce((a,e)=>a+mainSets(e),0);
-      return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`}
+      return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${gymPlan(g)?" · πρόταση coach":g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`}
   main.innerHTML=h;
   byId("gs-list").onclick=()=>{S.gymSub="list";render()};byId("gs-prog").onclick=()=>{S.gymSub="prog";render()};
   byId("gNew").onclick=openNewGym;byId("gImp").onclick=openImport;
@@ -1615,16 +1669,20 @@ function openExSheet(k){const hs=exHistory(k);if(!hs.length)return;const last=hs
   sheet(h,()=>{byId("exClose").onclick=closeSheet})}
 
 function openNewGym(){
-  const tpls=[];const seen=new Set();gymDates().forEach(d=>{const t=exKey(S.gym[d].title)||"#"+d;if(!seen.has(t)){seen.add(t);tpls.push(d)}});
+  // σχέδιο του coach (και σε μέρα που πέρασε χωρίς να γίνει): μπαίνει πρώτο για τον τίτλο του και «μετακομίζει» στη νέα μέρα
+  const plans=Object.keys(S.gym).filter(d=>gymPlan(S.gym[d])).sort().reverse();
+  const tpls=[];const seen=new Set();[...plans,...gymDates().filter(d=>!gymPlan(S.gym[d]))].forEach(d=>{const t=exKey(S.gym[d].title)||"#"+d;if(!seen.has(t)){seen.add(t);tpls.push(d)}});
   const list=d=>{const sorted=tpls.slice(0,12).sort((a,b)=>(wd(b)===wd(d))-(wd(a)===wd(d)));
-    return sorted.map(t=>`<button class="opt" data-tpl="${t}"><span>Όπως ${esc(S.gym[t].title||"την προπόνηση")} <span class="muted small">${DSH[wd(t)]} ${fmtD(t)}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`).join("")};
+    return sorted.map(t=>`<button class="opt" data-tpl="${t}"><span>Όπως ${esc(S.gym[t].title||"την προπόνηση")} <span class="muted small">${gymPlan(S.gym[t])?"πρόταση coach · ":""}${DSH[wd(t)]} ${fmtD(t)}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`).join("")};
   sheet(`<h2>Νέα προπόνηση</h2><label class="field"><span>Ημερομηνία</span><input type="date" id="ngD" value="${todayISO()}"></label>
     ${tpls.length?`<span class="label">Ξεκίνα από προηγούμενη</span><div class="opts" id="ngT">${list(todayISO())}</div><p class="note">Παίρνει τις ίδιες ασκήσεις και κιλά. Τις επαναλήψεις της προηγούμενης φοράς τις βλέπεις αχνά για να τις ξεπεράσεις.</p>`:""}
     <button class="btn" id="ngE" style="align-self:flex-start">Κενή προπόνηση</button>`,()=>{
     const go=tpl=>{const d=byId("ngD").value||todayISO();
       if(gymOn(d)){closeSheet();S.gymOpen=d;render();toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
-      const src=tpl&&S.gym[tpl];
-      S.gym[d]={title:src?src.title:"",ex:src?src.ex.map(e=>exCopy(e,true)):[]};
+      const src=tpl&&S.gym[tpl],mv=src&&gymPlan(src)&&tpl!==d;
+      // σχέδιο coach: παίρνεται όπως είναι (κιλά, σημειώσεις) και φεύγει από την παλιά μέρα, για να μη μείνει διπλό
+      S.gym[d]=mv?{title:src.title,ex:clone(src.ex),pl:true,...(src.nt?{nt:src.nt}:{})}:{title:src?src.title:"",ex:src?src.ex.map(e=>exCopy(e,true)):[]};
+      if(mv){S.gym[tpl]={deleted:true};saveGym(tpl)}
       if(d===todayISO())gymStart(d);else saveGym(d);S.gymOpen=d;closeSheet();window.scrollTo(0,0);render()};
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
@@ -1725,7 +1783,7 @@ function renderGymEdit(){
   const tm=run?"":g.t0&&g.t1>g.t0?`<span class="small muted">Διάρκεια ${durTxt(g.t1-g.t0)}</span>${today?'<button class="btn ghost sm" id="gGo">Συνέχεια</button>':""}`
     :today?'<button class="btn sm" id="gGo">▶ Χρονόμετρο</button>':"";
   let h=`<div class="row between"><button class="btn sm" id="gBack">‹ Όλες</button><div class="row" style="gap:6px">${tm}<input type="date" id="gDate" value="${d}" style="width:auto;padding:5px 8px"></div></div>
-    <input class="gtitle" id="gTitle" value="${esc(g.title)}" placeholder="Τίτλος, π.χ. Legs & Abs">`;
+    <input class="gtitle" id="gTitle" value="${esc(g.title)}" placeholder="Τίτλος, π.χ. Legs & Abs">${g.nt?`<p class="gcoach">Coach: ${esc(g.nt)}</p>`:""}`;
   // σούπερ σετ: ex.ss = ενωμένη με την επόμενη άσκηση. Ομάδες A, B, … και θέση 1, 2, …
   const lk=i=>!!(g.ex[i]&&g.ex[i].ss&&g.ex[i+1]),grp=[];let gl=-1,gp=0;
   g.ex.forEach((e,i)=>{if(lk(i-1))grp[i]=String.fromCharCode(65+gl)+(++gp);else if(lk(i)){gl++;gp=1;grp[i]=String.fromCharCode(65+gl)+"1"}else grp[i]=""});
@@ -1734,7 +1792,7 @@ function renderGymEdit(){
     h+=`<section class="card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}" data-gi="${i}"><div class="gx-h"><span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
       ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
       <button class="btn ghost sm" data-xdel="${i}" aria-label="Διαγραφή άσκησης" title="Διαγραφή άσκησης"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
-      ${pv?`<div class="gprev">Προηγ. ${fmtD(pv.d)}: ${esc(setsTxt(pv.e))}</div>`:""}`;
+      ${pv?`<div class="gprev">Προηγ. ${fmtD(pv.d)}: ${esc(setsTxt(pv.e))}</div>`:""}${e.nt?`<div class="gprev gcoach">Coach: ${esc(e.nt)}</div>`:""}`;
     let no=0;
     e.sets.forEach((s,j)=>{const p=ps[j]||{},k=i+"."+j,dr=!!s.dr&&j>0;if(!dr)no++;
       // πάτα τον αριθμό του σετ (από το 2ο και μετά) για να γίνει drop του προηγούμενου, και ξανά για να γυρίσει

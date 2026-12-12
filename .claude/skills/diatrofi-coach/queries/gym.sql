@@ -13,6 +13,9 @@ g as (
   where k.key like 'gym:%' and coalesce((k.value->>'deleted')::boolean,false) = false
     and jsonb_typeof(k.value->'ex') = 'array'
     and substr(k.key,5)::date between params.d0 and params.d1
+    -- όχι τα σχέδια του coach που δεν ξεκίνησαν (αυτά είναι στο gym_next.sql)
+    and not (coalesce((k.value->>'pl')::boolean,false) and k.value->>'t0' is null
+             and not jsonb_path_exists(k.value, '$.ex[*].sets[*] ? (@.r != null || @.s != null)'))
 ),
 ex as (
   select g.d, g.v->>'title' title,
