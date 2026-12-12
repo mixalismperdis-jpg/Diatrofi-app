@@ -59,9 +59,12 @@ gym_on as (
   select substr(key,5)::date d, value->>'title' title,
          case when (value->>'t0') is not null and (value->>'t1') is not null
               then round(((value->>'t1')::numeric - (value->>'t0')::numeric)/60000) end mins
-  from doc
+  from doc, params
   where key like 'gym:%' and coalesce((value->>'deleted')::boolean,false) = false
     and case when jsonb_typeof(value->'ex') = 'array' then jsonb_array_length(value->'ex') > 0 else false end
+    -- σχέδιο του coach που δεν έγινε, σε μέρα που πέρασε: δεν μετράει (όπως η εφαρμογή)
+    and not (coalesce((value->>'pl')::boolean,false) and value->>'t0' is null and substr(key,5)::date < params.today
+             and not jsonb_path_exists(value, '$.ex[*].sets[*] ? (@.r != null || @.s != null)'))
 ),
 day_src as (
   select dy.d, dy.wd, dd.v,

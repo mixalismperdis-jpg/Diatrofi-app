@@ -8,7 +8,8 @@ letter as (select $inbox$
   "foods": [],
   "meals": [],
   "plan": [],
-  "days": []
+  "days": [],
+  "gym": []
 }
 $inbox$::jsonb as v)
 insert into public.kv (user_id, key, value, updated_at)
@@ -20,4 +21,5 @@ from me, letter
 where jsonb_typeof(letter.v) = 'object'
 returning key, value->>'note' note,
           jsonb_array_length(coalesce(value->'foods', '[]')) foods, jsonb_array_length(coalesce(value->'meals', '[]')) meals,
-          jsonb_array_length(coalesce(value->'plan', '[]')) plan_days, jsonb_array_length(coalesce(value->'days', '[]')) days;
+          jsonb_array_length(coalesce(value->'plan', '[]')) plan_days, jsonb_array_length(coalesce(value->'days', '[]')) days,
+          jsonb_array_length(coalesce(value->'gym', '[]')) gym;
