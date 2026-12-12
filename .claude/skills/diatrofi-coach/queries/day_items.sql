@@ -83,7 +83,7 @@ items as (
          and (it->>'slot') not in (select jsonb_array_elements_text(s.v->'own')))
 ),
 item_n as (
-  select i.d, (i.it->>'slot')::int slot, coalesce(i.it->>'type','food') type,
+  select i.d, (i.it->>'slot')::int slot, coalesce(i.it->>'type','food') type, i.it->>'ref' ref,
          coalesce(i.it->'done' = 'true'::jsonb, false) done,
          coalesce(ml.name, fd.name, i.it->>'name', '(διαγραμμένο)') name,
          case i.it->>'type' when 'meal' then 'x' || coalesce(i.it->>'qty','1') || coalesce(' · ' || ad.txt, '')
@@ -161,35 +161,36 @@ tgt as (
 t2 as (select logged, train, train_src, mk + case when train then extra else 0 end tk, mp tp, mc + case when train then extra/4 else 0 end tc from tgt),
 t3 as (select *, greatest(0,(tk-4*tp-4*tc)/9) tf from t2),
 slots as (select * from (values (0,'Πρωινό'),(1,'Σνακ πρωί'),(2,'Μεσημεριανό'),(3,'Απογευματινό'),(4,'Σνακ απόγευμα'),(5,'Βραδινό')) v(slot, slot_name))
-select line, slot_name, name, qty, kcal, prot, carb, fat from (
+-- ref (στις γραμμές «είδος»): το id της συνταγής/του τροφίμου, για το ταχυδρομείο (remove/done με {slot, ref}).
+select line, slot_name, name, qty, kcal, prot, carb, fat, ref from (
   -- κάθε τρόφιμο/συνταγή
   select slot*10 + 1 o, 'είδος' line, sl.slot_name,
          case when i.done then '✓ ' else '' end || i.name || case when i.only_done and not i.done then ' · χωρίς τικ, δεν μετράει' else '' end name, i.qty,
-         round(coalesce(k,0)*mul) kcal, round(coalesce(p,0)*mul,1) prot, round(coalesce(c,0)*mul) carb, round(coalesce(fa,0)*mul) fat
+         round(coalesce(k,0)*mul) kcal, round(coalesce(p,0)*mul,1) prot, round(coalesce(c,0)*mul) carb, round(coalesce(fa,0)*mul) fat, i.ref
   from item_c i join slots sl using (slot)
   union all
   -- υποσύνολο ανά θέση (για «χωρίς το βραδινό» αφαίρεσε αυτή τη γραμμή από το ΣΥΝΟΛΟ)
   select slot*10 + 5, 'θέση', sl.slot_name, 'υποσύνολο θέσης', null,
-         round(sum(coalesce(k,0)*cm)), round(sum(coalesce(p,0)*cm),1), round(sum(coalesce(c,0)*cm)), round(sum(coalesce(fa,0)*cm))
+         round(sum(coalesce(k,0)*cm)), round(sum(coalesce(p,0)*cm),1), round(sum(coalesce(c,0)*cm)), round(sum(coalesce(fa,0)*cm)), null
   from item_c i join slots sl using (slot) group by slot, sl.slot_name
   union all
   select 900, 'ΣΥΝΟΛΟ', null,
          case when (select only_done from ctx) then 'μετράνε μόνο τα τσεκαρισμένα (✓)'
               when (select logged from t3) then 'μέρα με αλλαγές + πρόγραμμα στις άλλες θέσεις' else 'όπως το πρόγραμμα (καμία αλλαγή)' end,
          (select case when train then 'μέρα προπόνησης · ' else 'μέρα ξεκούρασης · ' end || train_src from t3),
-         round(sum(coalesce(k,0)*cm)), round(sum(coalesce(p,0)*cm),1), round(sum(coalesce(c,0)*cm)), round(sum(coalesce(fa,0)*cm))
+         round(sum(coalesce(k,0)*cm)), round(sum(coalesce(p,0)*cm),1), round(sum(coalesce(c,0)*cm)), round(sum(coalesce(fa,0)*cm)), null
   from item_c
   union all
   -- ό,τι έχει τσεκάρει μέχρι τώρα (μόνο σήμερα/μέλλον· σε περασμένη μέρα με τικ αυτό είναι ήδη το ΣΥΝΟΛΟ)
   select 905, 'ΕΦΑΓΕ', null, 'τσεκαρισμένα ✓ μέχρι τώρα', count(*)::text || ' είδη',
-         round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul))
+         round(sum(coalesce(k,0)*mul)), round(sum(coalesce(p,0)*mul),1), round(sum(coalesce(c,0)*mul)), round(sum(coalesce(fa,0)*mul)), null
   from item_c where done and not only_done having count(*) > 0
   union all
-  select 910, 'ΣΤΟΧΟΣ', null, null, null, round(tk), round(tp,1), round(tc), round(tf) from t3
+  select 910, 'ΣΤΟΧΟΣ', null, null, null, round(tk), round(tp,1), round(tc), round(tf), null from t3
   union all
   select 920, 'ΜΕΝΕΙ', null, null, null,
          round(t3.tk - coalesce(sum(coalesce(k,0)*cm),0)), round(t3.tp - coalesce(sum(coalesce(p,0)*cm),0),1),
-         round(t3.tc - coalesce(sum(coalesce(c,0)*cm),0)), round(t3.tf - coalesce(sum(coalesce(fa,0)*cm),0))
+         round(t3.tc - coalesce(sum(coalesce(c,0)*cm),0)), round(t3.tf - coalesce(sum(coalesce(fa,0)*cm),0)), null
   from t3 left join item_c on true group by t3.tk, t3.tp, t3.tc, t3.tf
 ) x
 order by o, kcal desc;
