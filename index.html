@@ -332,7 +332,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v50",at:""};
+const APP_VER={v:"v51",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -658,6 +658,7 @@ function setSync(t){const el=byId("sync");if(el)el.textContent=t}
    = σχέδιο προπόνησης (pl) σήμερα ή αργότερα. Ποτέ σε προπόνηση που ξεκίνησε ή έχει σετ. Βάση: η ίδια μέρα αν έχει ήδη σχέδιο,
    αλλιώς το from, αλλιώς η τελευταία προπόνηση με τον ίδιο τίτλο (ίδια κιλά, κενές επαναλήψεις).
    swap:[{from, to}] = όπως «Διαγραφή → Αντικατάσταση παντού» στα Τρόφιμα (deleteFood): το from φεύγει, το to μπαίνει σε συνταγές, πρόγραμμα, μέρες.
+   meals:[{id, remove:true}] = όπως η «Διαγραφή» συνταγής (deleteMeal): φεύγει από πρόγραμμα και μέρες από σήμερα· οι περασμένες κρατάνε τα νούμερά τους.
    Κλειδί «inbox:…» = για κάθε έκδοση· «inboxNN:…» = θέλει έκδοση vNN ή νεότερη: η παλιότερη δεν το βλέπει ούτε το σβήνει (περνάει μετά την ενημέρωση). */
 const cloudInbox=()=>rest("GET","?key=like.inbox*&select=key,value");
 const VERN=parseInt(APP_VER.v.slice(1),10)||0;
@@ -733,7 +734,7 @@ async function applyInbox(rows){
   for(const r of rows){const v=r.value;seen.add(r.key);lsSet("inboxDone",[...seen]);if(!v||typeof v!=="object")continue;
     try{const mapF=Object.create(null),mapM=Object.create(null);let did=false,lib=false,plan=false,gch=false;
       for(const x of arrOf(v.foods)){const f=inFood(x);if(!f)continue;const ex=food(f.id);if(ex){if(ex.name===f.name)continue;mapF[f.id]=f.id=uid()}S.lib.foods.push(f);lib=true}
-      for(const x of arrOf(v.meals)){const m=inMeal(x,mapF);if(!m)continue;const ex=meal(m.id);if(ex){if(ex.name===m.name)continue;mapM[m.id]=m.id=uid()}S.lib.meals.push(m);lib=true}
+      for(const x of arrOf(v.meals)){if(x&&x.remove===true)continue;const m=inMeal(x,mapF);if(!m)continue;const ex=meal(m.id);if(ex){if(ex.name===m.name)continue;mapM[m.id]=m.id=uid()}S.lib.meals.push(m);lib=true}
       if(lib)saveLib();
       for(const op of arrOf(v.plan)){const d=+(op&&op.d);if(!Number.isInteger(d)||d<0||d>6)continue;const was=S.plan.days[d]||[],nw=opsOn(was,op,mapF,mapM,true);
         if(JSON.stringify(nw)!==JSON.stringify(was)){S.plan.days[d]=nw;plan=true}}
@@ -743,13 +744,14 @@ async function applyInbox(rows){
         const was=d===S.date?S.day.items:dayItems(d),nw=opsOn(was.map(x=>({...x})),op,mapF,mapM,false);
         if(JSON.stringify(nw)===JSON.stringify(was))continue;keep(d);did=true;
         if(d===S.date){S.day.items=nw;saveDay()}else{const doc=dayDocOf(d,nw,S.docs[d]);S.docs[d]=doc;save("day:"+d,doc)}}
-      // ένα τρόφιμο στη θέση άλλου παντού· για την «Αναίρεση» κρατάει όσες μέρες αλλάζουν
-      for(const x of arrOf(v.swap)){if(!x||typeof x!=="object")continue;const fr=String(x.from||""),to=mapF[x.to]||String(x.to||"");
-        if(!food(fr)||!food(to)||fr===to)continue;
-        if(!S.allLoaded)await loadAllDays();if(S.dayEdited)keep(S.date);
+      // αλλαγές «παντού» (τρόφιμο στη θέση άλλου, σβήσιμο συνταγής)· για την «Αναίρεση» κρατάει όσες μέρες αλλάζουν
+      const keepAll=async fn=>{if(!S.allLoaded)await loadAllDays();if(S.dayEdited)keep(S.date);
         const pre={};for(const [d,doc] of Object.entries(S.docs))if(doc&&d!==S.date&&!(d in snap.days))pre[d]=JSON.stringify(doc);
-        await deleteFood(fr,to);did=true;
-        for(const [d,js] of Object.entries(pre))if(JSON.stringify(S.docs[d])!==js)snap.days[d]=JSON.parse(js)}
+        await fn();did=true;
+        for(const [d,js] of Object.entries(pre))if(JSON.stringify(S.docs[d])!==js)snap.days[d]=JSON.parse(js)};
+      for(const x of arrOf(v.swap)){if(!x||typeof x!=="object")continue;const fr=String(x.from||""),to=mapF[x.to]||String(x.to||"");
+        if(food(fr)&&food(to)&&fr!==to)await keepAll(()=>deleteFood(fr,to))}
+      for(const x of arrOf(v.meals)){if(!x||x.remove!==true)continue;const id=String(x.id||"");if(meal(id))await keepAll(()=>deleteMeal(id))}
       for(const op of arrOf(v.gym)){if(!op||typeof op!=="object")continue;const d=String(op.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<todayISO())continue;
         const cur=S.gym[d];if(cur&&!cur.deleted&&(cur.t0||gymLogged(cur)))continue; // ποτέ προπόνηση που ξεκίνησε ή έχει σετ
         const free=cur&&!cur.deleted&&Array.isArray(cur.ex)&&cur.ex.length?cur:null;
