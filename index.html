@@ -332,7 +332,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v49",at:""};
+const APP_VER={v:"v50",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -656,8 +656,12 @@ function setSync(t){const el=byId("sync");if(el)el.textContent=t}
    remove / done: {id} ενός item, ή {slot, ref}, ή {slot} για όλη τη θέση. Ίδιο id με υπάρχον τρόφιμο/συνταγή και ίδιο όνομα = υπάρχει ήδη· άλλο όνομα = νέο id.
    gym:[{date, title?, from?, note?, scale?, ch?:[{n, w? | sets?, to?, m?, nt?, remove?, after?}], ex?:[ασκήσεις]} | {date, remove:true}]
    = σχέδιο προπόνησης (pl) σήμερα ή αργότερα. Ποτέ σε προπόνηση που ξεκίνησε ή έχει σετ. Βάση: η ίδια μέρα αν έχει ήδη σχέδιο,
-   αλλιώς το from, αλλιώς η τελευταία προπόνηση με τον ίδιο τίτλο (ίδια κιλά, κενές επαναλήψεις). */
-const cloudInbox=()=>rest("GET","?key=like.inbox:*&select=key,value");
+   αλλιώς το from, αλλιώς η τελευταία προπόνηση με τον ίδιο τίτλο (ίδια κιλά, κενές επαναλήψεις).
+   swap:[{from, to}] = όπως «Διαγραφή → Αντικατάσταση παντού» στα Τρόφιμα (deleteFood): το from φεύγει, το to μπαίνει σε συνταγές, πρόγραμμα, μέρες.
+   Κλειδί «inbox:…» = για κάθε έκδοση· «inboxNN:…» = θέλει έκδοση vNN ή νεότερη: η παλιότερη δεν το βλέπει ούτε το σβήνει (περνάει μετά την ενημέρωση). */
+const cloudInbox=()=>rest("GET","?key=like.inbox*&select=key,value");
+const VERN=parseInt(APP_VER.v.slice(1),10)||0;
+const inboxOk=k=>{const m=/^inbox(\d*):/.exec(k);return !!m&&(!m[1]||+m[1]<=VERN)};
 const cloudDel=key=>rest("DELETE","?key=eq."+encodeURIComponent(key));
 const arrOf=x=>Array.isArray(x)?x:[];
 const numOf=x=>{const n=+x;return Number.isFinite(n)&&n>0?n:0};
@@ -739,6 +743,13 @@ async function applyInbox(rows){
         const was=d===S.date?S.day.items:dayItems(d),nw=opsOn(was.map(x=>({...x})),op,mapF,mapM,false);
         if(JSON.stringify(nw)===JSON.stringify(was))continue;keep(d);did=true;
         if(d===S.date){S.day.items=nw;saveDay()}else{const doc=dayDocOf(d,nw,S.docs[d]);S.docs[d]=doc;save("day:"+d,doc)}}
+      // ένα τρόφιμο στη θέση άλλου παντού· για την «Αναίρεση» κρατάει όσες μέρες αλλάζουν
+      for(const x of arrOf(v.swap)){if(!x||typeof x!=="object")continue;const fr=String(x.from||""),to=mapF[x.to]||String(x.to||"");
+        if(!food(fr)||!food(to)||fr===to)continue;
+        if(!S.allLoaded)await loadAllDays();if(S.dayEdited)keep(S.date);
+        const pre={};for(const [d,doc] of Object.entries(S.docs))if(doc&&d!==S.date&&!(d in snap.days))pre[d]=JSON.stringify(doc);
+        await deleteFood(fr,to);did=true;
+        for(const [d,js] of Object.entries(pre))if(JSON.stringify(S.docs[d])!==js)snap.days[d]=JSON.parse(js)}
       for(const op of arrOf(v.gym)){if(!op||typeof op!=="object")continue;const d=String(op.date||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<todayISO())continue;
         const cur=S.gym[d];if(cur&&!cur.deleted&&(cur.t0||gymLogged(cur)))continue; // ποτέ προπόνηση που ξεκίνησε ή έχει σετ
         const free=cur&&!cur.deleted&&Array.isArray(cur.ex)&&cur.ex.length?cur:null;
@@ -761,7 +772,7 @@ async function applyInbox(rows){
 let inboxRun=null;
 function checkInbox(){if(!ST.db||!ST.ready||inboxRun)return;
   if(byId("scrim")){ST.inboxWait=true;return}  // ανοιχτό φύλλο: μόλις κλείσει
-  inboxRun=(async()=>{try{const rows=((await cloudInbox())||[]).filter(r=>r&&typeof r.key==="string"),seen=new Set(lsGet("inboxDone")||[]);
+  inboxRun=(async()=>{try{const rows=((await cloudInbox())||[]).filter(r=>r&&typeof r.key==="string"&&inboxOk(r.key)),seen=new Set(lsGet("inboxDone")||[]);
       const todo=rows.filter(r=>!seen.has(r.key)).sort((a,b)=>((a.value&&+a.value._t)||0)-((b.value&&+b.value._t)||0));
       if(todo.length)await applyInbox(todo);
       // σβήνεται από τη βάση· μένει στο inboxDone μέχρι να μη φαίνεται πια (αν αποτύχει το σβήσιμο, δεν ξαναπερνάει)
