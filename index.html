@@ -256,7 +256,7 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .stat .x small{font-size:14px;font-weight:650;color:var(--muted);letter-spacing:0}
 .chart svg{width:100%;height:auto;display:block}
 #nutriHist{display:flex;flex-direction:column;gap:12px}
-.tbl{overflow-x:auto}
+.tbl{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 .tbl table{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}
 .tbl th,.tbl td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 .tbl th{font-size:11.5px;color:var(--muted);font-weight:650}
@@ -397,7 +397,7 @@ p.gcoach{padding:0 3px}
 .gov .hd b{color:var(--ink)}
 .gov .pb{flex:1;height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
 .gov .pb i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .5s var(--ease)}
-.gov .xs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:16px}
+.gov .xs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:4px;margin-block:-4px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:16px}
 .gov .xs::-webkit-scrollbar{display:none}
 .gov .chip{flex:none;max-width:170px;min-height:32px;padding:5px 11px}
 .gov .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -443,7 +443,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v52",at:""};
+const APP_VER={v:"v53",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
