@@ -461,7 +461,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v56",at:""};
+const APP_VER={v:"v57",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -641,13 +641,26 @@ function swapSeg(g,a,sv,own){const D=a.f,R=a.to,q=a.tq;if(q<=0)return "";
     return (s0>=0&&num.index<s0?t.slice(0,num.index):lead)+ph}
   if(s0<0||own)return lead+(def?nm:phraseQ(R,q));
   return t.slice(0,s0)+(def?nm:phraseQ(R,q))+t.slice(s1)}
-function adjName(it,m){const ch=adjOn(it,m);if(!ch.length)return m.name;
-  const segs=splitName(m.name),sw=segs.map(g=>wordsOf(g.t)),sv=servOf(m),pairs=[];
+// ποιο κομμάτι του ονόματος («3 αυγά», «4 ασπράδια», «30 γρ. φέτα»…) μιλάει για κάθε υλικό της συνταγής
+function nameMap(m){const segs=splitName(m.name),sw=segs.map(g=>wordsOf(g.t)),pairs=[];
   for(const id of Object.keys(ingBase(m))){const f=food(id);if(!f)continue;const st=stemsOf(f);
     sw.forEach((ws,si)=>{let sc=0,first=99;for(const s of st){const k=ws.findIndex(w=>w.startsWith(s));if(k>=0){sc++;first=Math.min(first,k)}}if(sc)pairs.push({id,si,sc,first})})}
   const nS=si=>pairs.filter(p=>p.si===si).length,nF=id=>pairs.filter(p=>p.id===id).length;
   pairs.sort((a,b)=>b.sc-a.sc||nS(a.si)-nS(b.si)||a.first-b.first||nF(a.id)-nF(b.id));
   const at={},used=new Set();for(const p of pairs)if(!(p.id in at)&&!used.has(p.si)){at[p.id]=p;used.add(p.si)}
+  return{segs,at,nS}}
+/* Συνταγή που άλλαξαν οι ποσότητες των υλικών της (στα Τρόφιμα): αλλάζουν και οι ποσότητες που είναι γραμμένες
+   στο όνομα («3 αυγά + 4 ασπράδια» → «3 αυγά + 6 ασπράδια», «80 γρ. ρύζι» → «100 γρ. ρύζι», «1 φέτα ψωμί» → «2 φέτες ψωμί»).
+   Μόνο κομμάτια που έχουν ήδη νούμερο· υλικά που μπήκαν/βγήκαν, ονόματα χωρίς ποσότητες και αλλαγή μερίδων μένουν όπως είναι. */
+function partsName(m0,m1){if(!m0||!m0.name||servOf(m0)!==servOf(m1))return m0?m0.name:"";
+  const b0=ingBase(m0),b1=ingBase(m1),{segs,at}=nameMap(m0),sv=servOf(m0);let ch=false;
+  for(const [id,q] of Object.entries(b1)){const b=b0[id],p=at[id],f=food(id);
+    if(!f||!p||!(b>0)||!(q>0)||Math.abs(q-b)<1e-6)continue;
+    const g=segs[p.si];if(![...g.t.matchAll(NUMRE)].some(x=>!x[2]))continue;
+    const r=rewriteSeg(g,{f,b,q},sv,false);if(r){g.t=r;ch=true}}
+  return ch?segs.map(g=>g.t+g.sep).join(""):m0.name}
+function adjName(it,m){const ch=adjOn(it,m);if(!ch.length)return m.name;
+  const {segs,at,nS}=nameMap(m),sv=servOf(m);
   const extra=[],drop=new Map();
   for(const a of ch){if(a.of)continue; // το νέο υλικό μιας αντικατάστασης γράφεται στη θέση του παλιού
     const p=at[a.f.id],own=p&&segs.length>1&&p.first===0&&nS(p.si)===1;
@@ -1658,13 +1671,16 @@ function editFood(id,name0){
 
 function editMeal(id,name0){
   const m=id?JSON.parse(JSON.stringify(meal(id))):{id:uid(),name:name0||"",kcal:0,p:0,c:0,f:0,s:[],n:1,parts:[],ing:null};
+  // το όνομα ακολουθεί τις ποσότητες των υλικών (partsName), μέχρι να γράψεις κάτι στο όνομα με το χέρι
+  const m00=id?JSON.parse(JSON.stringify(meal(id))):null;let nameHand=false;
+  const autoName=()=>{if(m00&&!nameHand&&m00.parts&&m00.parts.length)m.name=partsName(m00,m)};
   // παλιές συνταγές με σταθερές τιμές: κρατάνε τις τιμές τους μέχρι να μπουν υλικά
   const legacy=!!id&&!(m.parts&&m.parts.length);if(!m.parts)m.parts=[];
   const fixed=()=>legacy&&!m.parts.length,list=()=>m.parts;
   // μονάδα εμφάνισης ανά υλικό (μόνο στην οθόνη, η αποθηκευμένη ποσότητα δεν αλλάζει)
   const PU=new WeakMap(),puOf=pt=>{const f=food(pt.food);if(!f)return"g";if(!hasSv(f))return f.u==="g"?"g":"sv";
     if(!PU.has(pt)){const n=f.u==="g"?pt.qty/svG(f):1;PU.set(pt,n>0&&Math.abs(n*2-Math.round(n*2))<.02?"sv":"g")}return PU.get(pt)};
-  const draw=()=>{
+  const draw=()=>{autoName();
     const n=fixed()?{k:+m.kcal||0,p:+m.p||0,c:+m.c||0,f:+m.f||0}:mealNutr({parts:m.parts,n:m.n});
     const rows=list();
     sheet(`<div class="row between"><h2>${id?"Επεξεργασία συνταγής":"Νέα συνταγή"}</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
@@ -1683,13 +1699,18 @@ function editMeal(id,name0){
   let m0=null;
   const bind=()=>{byId("x").onclick=leave;
     if(m0===null){grab();m0=JSON.stringify(m)}
+    byId("mn").oninput=()=>{nameHand=true};
     SG={dirty:()=>{grab();return JSON.stringify(m)!==m0},save:()=>byId("ok").click()};
-    byId("mserv").oninput=()=>{grab();if(!fixed()){const n=mealNutr({parts:m.parts,n:m.n});byId("mtot").innerHTML=(m.n>1?"Ανά μερίδα":"Σύνολο")+": "+nv(n)}};
-    document.querySelectorAll("[data-pq]").forEach(i=>i.onchange=()=>{grab();draw()});
+    // ποσότητες/μερίδες: σύνολο και όνομα αλλάζουν όσο γράφεις, χωρίς να ξαναφτιάχνεται η φόρμα
+    // (αλλιώς το πάτημα στην «Αποθήκευση» αμέσως μετά από μια ποσότητα χανόταν μαζί με το παλιό κουμπί)
+    const live=()=>{grab();autoName();const mn=byId("mn");if(mn.value!==m.name)mn.value=m.name;
+      if(!fixed()){const n=mealNutr({parts:m.parts,n:m.n});byId("mtot").innerHTML=(m.n>1?"Ανά μερίδα":"Σύνολο")+": "+nv(n)}};
+    byId("mserv").oninput=live;
+    document.querySelectorAll("[data-pq]").forEach(i=>i.oninput=i.onchange=live);
     document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{grab();list().splice(+b.dataset.pr,1);draw()});
     document.querySelectorAll("[data-pu]").forEach(b=>b.onclick=()=>{grab();const pt=list()[+b.dataset.pu];PU.set(pt,puOf(pt)==="sv"?"g":"sv");draw()});
     byId("addPart").onchange=e=>{grab();const f=food(e.target.value);if(f){const pt={food:f.id,qty:f.u==="g"?(hasSv(f)?svG(f):100):1};if(hasSv(f))PU.set(pt,"sv");list().push(pt);draw()}};
-    byId("ok").onclick=()=>{grab();if(!m.name.trim()){toast("Δώσε όνομα στη συνταγή");return}
+    byId("ok").onclick=()=>{grab();autoName();if(!m.name.trim()){toast("Δώσε όνομα στη συνταγή");return}
       if(!m.parts.length&&!legacy){toast("Πρόσθεσε τουλάχιστον ένα υλικό");return}
       const fin={id:m.id,name:m.name.trim(),s:m.s,parts:m.parts.length?m.parts:null,ing:fixed()&&m.ing&&m.ing.length?m.ing:null,n:m.n>1?m.n:undefined,kcal:m.kcal,p:m.p,c:m.c,f:m.f};
       if(fin.parts){const n=mealNutr(fin);Object.assign(fin,{kcal:r1(n.k),p:r1(n.p),c:r1(n.c),f:r1(n.f)})}
