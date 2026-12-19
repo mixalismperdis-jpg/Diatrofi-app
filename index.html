@@ -109,7 +109,8 @@ label.chip:has(>input:disabled){cursor:default}
 .seg button.on{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05)}
 
 /* header: υλικό (ημιδιάφανο με θόλωμα) πάνω από το περιεχόμενο */
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+/* κεφαλίδα: τα πρώτα 40px περνούν με διαβάθμιση από το χρώμα της μπάρας κατάστασης (--bg = theme-color) στο ημιδιάφανο --bar */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(var(--bg),var(--bar) 40px);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--hair);
   padding-block:8px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));margin-bottom:4px}
 header.top .wrap{gap:6px}
 header.top .row.between{flex-wrap:nowrap}
@@ -235,8 +236,8 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 
 /* plan / lists */
 /* μέρες του προγράμματος: κολλάνε κάτω από την κεφαλίδα· μαύρο = η μέρα που βλέπεις, περίγραμμα = σήμερα */
-.pjump{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:6;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
-  margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px))}
+.pjump{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+  margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .pjump .chip{justify-content:center;padding:6px 0}
 .pjump .chip.td:not(.sel){box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--ink)}
 .plan-grid{display:grid;grid-template-columns:86px 1fr;gap:4px 8px;align-items:center}
@@ -278,7 +279,7 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .prof .grow{display:flex;flex-direction:column;gap:2px}
 
 /* tabs: γεμάτα εικονίδια, χρώμα = επιλογή (όπως στο iOS) */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--hair);
   padding:5px max(10px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
 nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:720px;width:100%;gap:4px}
 nav.tabs button{white-space:nowrap;border:0;background:transparent;padding:3px 2px 4px;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:46px;transition:color .2s}
@@ -404,8 +405,8 @@ p.gcoach{padding:0 3px}
 .gfin .nm small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px}
 .gfin .chev{color:var(--line-2);font-size:20px}
 /* «Πού είμαι»: οι ασκήσεις της προπόνησης, κολλάνε κάτω από την κεφαλίδα */
-.gov{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:6;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px)) 8px;
-  display:flex;flex-direction:column;gap:6px}
+.gov{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px)) 8px;
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-direction:column;gap:6px}
 .gov .hd{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:650;color:var(--muted)}
 .gov .hd b{color:var(--ink)}
 .gov .pb{flex:1;height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
@@ -413,7 +414,7 @@ p.gcoach{padding:0 3px}
 .gov .xs,.fjump .xs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:4px;margin-block:-4px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:16px}
 .gov .xs::-webkit-scrollbar,.fjump .xs::-webkit-scrollbar{display:none}
 /* τρόφιμα: μία κάρτα ανά κατηγορία, και από πάνω οι κατηγορίες κολλάνε κάτω από την κεφαλίδα (μαύρο = αυτή που βλέπεις) */
-.fjump{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:6;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px))}
+.fjump{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .fjump .chip{flex:none;min-height:32px;white-space:nowrap}
 .fhead{padding:2px 2px 0}
 .gov .chip{flex:none;max-width:170px;min-height:32px;padding:5px 11px}
@@ -421,20 +422,8 @@ p.gcoach{padding:0 3px}
 .gov .chip.dn{color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 
 /* Υλικά (θόλωμα) μόνο όπου ο χρήστης το θέλει και ο browser το έχει· αλλιώς συμπαγές */
-/* Κεφαλίδα, κολλητές λωρίδες, καρτέλες: υλικό με διαβάθμιση. Το φόντο και το θάμπωμα είναι στο ::before (η μάσκα δεν
-   πιάνει το κείμενο). Πάνω η κεφαλίδα έχει ακριβώς το χρώμα της μπάρας κατάστασης (--bg = theme-color) και γίνεται
-   σιγά σιγά ημιδιάφανη· κάτω σβήνει μαλακά μέσα στο περιεχόμενο αντί για γραμμή. Οι καρτέλες το ίδιο ανάποδα. */
-header.top::before,.pjump::before,.gov::before,.fjump::before,nav.tabs::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-18px;z-index:-1;pointer-events:none;
-  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
-header.top::before{background:linear-gradient(var(--bg),var(--bar) 75%)}
-nav.tabs::before{top:-16px;bottom:0;background:linear-gradient(var(--bar) 40%,var(--bg));
-  -webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
-@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header.top::before,nav.tabs::before,.pjump::before,.gov::before,.fjump::before{background:var(--bar-solid)}}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  header.top::before,nav.tabs::before,.pjump::before,.gov::before,.fjump::before{top:0;bottom:0;-webkit-mask-image:none;mask-image:none}
-  header.top{box-shadow:0 .5px 0 var(--hair)} nav.tabs{box-shadow:0 -.5px 0 var(--hair)}}
-@media (prefers-reduced-transparency:reduce){header.top::before,nav.tabs::before,.pjump::before,.gov::before,.fjump::before{background:var(--bar-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header.top,nav.tabs,.pjump,.gov,.fjump{background:var(--bar-solid)}}
+@media (prefers-reduced-transparency:reduce){header.top,nav.tabs,.pjump,.gov,.fjump{background:var(--bar-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){
   :root{--line:#B9B9B2;--line-2:#8A8A83;--muted:#4C4C46;--hair:rgba(0,0,0,.35)}
   .card,.sg{box-shadow:0 0 0 1px var(--line)}
@@ -472,7 +461,7 @@ nav.tabs::before{top:-16px;bottom:0;background:linear-gradient(var(--bar) 40%,va
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v55",at:""};
+const APP_VER={v:"v56",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
