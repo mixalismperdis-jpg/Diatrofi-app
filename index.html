@@ -4,8 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Η Διατροφή μου</title>
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F2F2EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E0E0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<script>
+// Μπάρα κατάστασης του iPhone (ώρα, μπαταρία): ένα theme-color ίδιο με την κεφαλίδα (φωτεινό #F2F2EF, σκούρο #121211).
+// Το iOS δεν ξαναδιαλέγει πάντα το ζεύγος με media όταν αλλάζει το θέμα (π.χ. αυτόματο σκούρο το βράδυ με την
+// εφαρμογή ανοιχτή) και έμενε άσπρη πάνω από σκούρα εφαρμογή· γι' αυτό κρατάμε ένα μόνο meta και το ξαναγράφουμε
+// στην αλλαγή θέματος και όταν η εφαρμογή ξαναγυρνά στο προσκήνιο. Το manifest δεν έχει χρώματα (θα ήταν ένα για τα δύο).
+(()=>{const mq=matchMedia("(prefers-color-scheme: dark)");
+  const set=()=>{const m=document.createElement("meta");m.name="theme-color";m.content=mq.matches?"#121211":"#F2F2EF";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());document.head.appendChild(m)};
+  set();if(mq.addEventListener)mq.addEventListener("change",set);else if(mq.addListener)mq.addListener(set);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)set()});addEventListener("pageshow",set)})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:15px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:15px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: σαν εφαρμογή iOS· γκρι φόντο με κάρτες χωρίς περίγραμμα, γραμματοσειρά του συστήματος (SF στο iPhone),
    κεφαλίδα και καρτέλες ημιδιάφανες (μόνο αυτές, όχι το περιεχόμενο), ασπρόμαυρο με ένα πράσινο για πρωτεΐνη,
@@ -443,7 +455,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v53",at:""};
+const APP_VER={v:"v54",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
