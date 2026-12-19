@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Η Διατροφή μου</title>
-<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E0D" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,59 +13,71 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&display=swap">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:15px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
-/* Layout: phone-first compact app; quiet monochrome with one green for protein; hairline cards, thin rings, bottom tab bar */
+/* Layout: σαν εφαρμογή iOS· γκρι φόντο με κάρτες χωρίς περίγραμμα, γραμματοσειρά του συστήματος (SF στο iPhone),
+   κεφαλίδα και καρτέλες ημιδιάφανες (μόνο αυτές, όχι το περιεχόμενο), ασπρόμαυρο με ένα πράσινο για πρωτεΐνη,
+   κίτρινο για υδατάνθρακες, μπλε για λιπαρά. Κίνηση με ελατήρια μόνο στα φύλλα και στις χειρονομίες. */
 :root{
-  --bg:#FAFAF9; --surface:#FFFFFF; --surface-2:#F1F1EF; --line:#E4E4E1;
-  --ink:#1C1C1A; --muted:#6A6A64;
+  --bg:#F2F2EF; --surface:#FFFFFF; --surface-2:#EDEDEA; --field:#FFFFFF; --line:#E1E1DC; --line-2:#C4C4BE;
+  --ink:#1C1C1A; --muted:#66665F;
   --accent:#1C1C1A; --accent-ink:#FFFFFF;
-  --prot:#2F7A68; --prot-soft:#E5F0EC;
-  --warn:#C2412D; --warn-soft:#FBE9E5; --ok:#2F7A68;
-  --carb:#94600F; --fat:#4A6FA5;
-  --sheet:var(--bg);
-  --f-ui:"Commissioner",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --prot:#2B7362; --prot-soft:#E2EFEA;
+  --warn:#B93C28; --warn-soft:#FBE7E2; --ok:#2B7362;
+  --carb:#8A5A0E; --fat:#44679C;
+  --sheet:var(--surface); --seg-on:#FFFFFF;
+  --bar:rgba(242,242,239,.8); --bar-solid:#F2F2EF; --hair:rgba(0,0,0,.12); --dim:rgba(0,0,0,.3);
+  --shadow:0 1px 2px rgba(0,0,0,.035);
+  --ease:cubic-bezier(.32,.72,0,1);
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141413; --surface:#1C1C1B; --surface-2:#262624; --line:#30302D;
-  --ink:#EDEDEA; --muted:#9A9A93; --accent:#EDEDEA; --accent-ink:#141413;
-  --prot:#6CC3AC; --prot-soft:#1D2E29; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0; --sheet:var(--surface); color-scheme:dark}}
+  --bg:#0E0E0D; --surface:#1C1C1B; --surface-2:#2C2C2A; --field:#252523; --line:#343431; --line-2:#55554F;
+  --ink:#EDEDEA; --muted:#A3A39C; --accent:#EDEDEA; --accent-ink:#141413;
+  --prot:#6CC3AC; --prot-soft:#1B2E28; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0;
+  --sheet:#1C1C1B; --seg-on:#4A4A46; --bar:rgba(20,20,19,.76); --bar-solid:#141413; --hair:rgba(255,255,255,.12); --dim:rgba(0,0,0,.55); --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#141413; --surface:#1C1C1B; --surface-2:#262624; --line:#30302D;
-  --ink:#EDEDEA; --muted:#9A9A93; --accent:#EDEDEA; --accent-ink:#141413;
-  --prot:#6CC3AC; --prot-soft:#1D2E29; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0; --sheet:var(--surface); color-scheme:dark}
+  --bg:#0E0E0D; --surface:#1C1C1B; --surface-2:#2C2C2A; --field:#252523; --line:#343431; --line-2:#55554F;
+  --ink:#EDEDEA; --muted:#A3A39C; --accent:#EDEDEA; --accent-ink:#141413;
+  --prot:#6CC3AC; --prot-soft:#1B2E28; --warn:#F08672; --warn-soft:#3A201B; --ok:#6CC3AC; --carb:#E2B254; --fat:#8FB0E0;
+  --sheet:#1C1C1B; --seg-on:#4A4A46; --bar:rgba(20,20,19,.76); --bar-solid:#141413; --hair:rgba(255,255,255,.12); --dim:rgba(0,0,0,.55); --shadow:none; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-button,a,input,select,label{touch-action:manipulation}
-body{color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 84px}
+html,body{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,a,input,select,label,textarea{touch-action:manipulation}
+body{color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.42;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 88px}
 .wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em}
-h1{font-size:20px;font-weight:700} h2{font-size:16px;font-weight:700} h3{font-size:14px;font-weight:700}
+h1,h2,h3{margin:0;text-wrap:balance}
+/* μέγεθος με το δικό του διάστιχο: οι τίτλοι πιο σφιχτοί, το μικρό κείμενο ανοιχτό */
+h1{font-size:26px;font-weight:700;letter-spacing:-.022em;line-height:1.15} h2{font-size:19px;font-weight:700;letter-spacing:-.018em;line-height:1.25} h3{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
 .muted{color:var(--muted)} .small{font-size:13px} .pr{color:var(--prot)}
-.label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+.label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.ghost{border-color:transparent;padding:6px 8px}
+.btn{position:relative;border:0;background:var(--surface-2);border-radius:12px;padding:9px 15px;font-weight:650;font-size:14.5px;line-height:1.2;transition:transform .25s var(--ease),opacity .2s}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;padding:6px 8px}
 .btn.danger{color:var(--warn)}
 .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.acts>.danger:last-child{margin-left:auto}
-.btn.sm{padding:5px 10px;font-size:13px}
-.btn:disabled{opacity:.5}
-input,select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;width:100%}
-input:focus,select:focus{border-color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:10px}
+.btn.sm::after{content:"";position:absolute;inset:-6px -3px}
+.btn:disabled{opacity:.45}
+/* πάτημα: αντιδρά αμέσως (στο iPhone χρειάζεται touchstart για το :active) */
+.btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active{transform:scale(.96)}
+.ck:active i{transform:scale(.88)}
+input,select{background:var(--field);border:1px solid var(--line);border-radius:11px;padding:8px 11px;min-width:0;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(128,128,120,.18)}
+select{-webkit-appearance:none;appearance:none;padding-right:30px;background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238E8E88' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 input[type=checkbox]{width:auto;accent-color:var(--prot)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .grow{flex:1;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:0;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
 .note{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;background:var(--surface-2);color:var(--muted);border:0}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;border-radius:99px;padding:5px 11px;background:var(--surface-2);color:var(--muted);border:0;transition:transform .25s var(--ease),background-color .25s,color .25s,box-shadow .25s}
 /* επιλεγμένο = μαύρο παντού· το πράσινο μένει για ετικέτες κατάστασης (span.chip.on) */
 .chip.on,label.chip:has(>input:checked){background:var(--accent);color:var(--accent-ink)}
 span.chip.on{background:var(--prot-soft);color:var(--prot)}
@@ -78,18 +90,25 @@ label.chip:has(>input:focus-visible){outline:2px solid var(--accent);outline-off
 label.chip:has(>input:disabled){cursor:default}
 .svbox{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}.svt{align-self:flex-start;font-size:13px;padding:7px 12px}.svt.on,label.chip.svt:has(>input:checked){background:var(--accent);color:var(--accent-ink)}
 .cats{display:flex;flex-wrap:wrap;gap:6px}.chip.sel{background:var(--accent);color:var(--accent-ink)}
-.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;align-self:flex-start;min-height:36px}
-.seg button{position:relative;min-height:30px;border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:700;border-radius:8px;color:var(--muted)}
-.seg button::after{content:"";position:absolute;inset:-7px -1px}
-.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:11px;padding:2px;gap:2px;align-self:flex-start;min-height:36px}
+.seg button{position:relative;min-height:32px;border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:650;border-radius:9px;color:var(--muted);transition:background-color .3s var(--ease),color .3s,box-shadow .3s}
+.seg button::after{content:"";position:absolute;inset:-6px -1px}
+.seg button.on{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05)}
 
-/* header */
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+/* header: υλικό (ημιδιάφανο με θόλωμα) πάνω από το περιεχόμενο */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--hair);
   padding-block:8px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));margin-bottom:4px}
 header.top .wrap{gap:6px}
 header.top .row.between{flex-wrap:nowrap}
-header.top h1{white-space:nowrap}
-.sync{font-size:11.5px;color:var(--muted);text-align:right;line-height:1.25;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* τίτλος στο «Σήμερα»: πατάς και διαλέγεις μέρα */
+.ttl{position:relative;display:flex;align-items:center;gap:5px;min-width:0}
+.ttl svg{flex:none;width:13px;height:13px;color:var(--muted);margin-top:3px}
+.ttl input{position:absolute;inset:-6px -4px;width:calc(100% + 8px);height:calc(100% + 12px);opacity:0;padding:0;border:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.sync{font-size:12px;color:var(--muted);white-space:nowrap;line-height:1.2;display:inline-flex;align-items:center}
+.sync[data-st="warn"]{color:var(--warn);font-weight:600}
+.sync svg{width:20px;height:20px;color:var(--muted)}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .gear{border:0;background:transparent;color:inherit;padding:4px;width:32px;height:32px;display:grid;place-items:center} .gear svg{width:22px;height:22px}
 .gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .gauge{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
@@ -98,7 +117,7 @@ header.top h1{white-space:nowrap}
 .ring{position:relative;width:58px;height:58px;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.ring .c b{font-size:14px;font-weight:700}
+.ring .c b{font-size:14px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ring .c small{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
 .gtext{display:flex;flex-direction:column;gap:1px;min-width:0}
 .gtext .of{font-size:11px;color:var(--muted)}
@@ -113,33 +132,60 @@ header.top h1{white-space:nowrap}
 header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
 .macros b{color:var(--ink);font-weight:700}
 .macros .over b{color:var(--warn)}
-@media (prefers-reduced-motion:no-preference){.ring circle.fg{transition:stroke-dashoffset .5s ease}}
+@media (prefers-reduced-motion:no-preference){.ring circle.fg{transition:stroke-dashoffset .6s var(--ease),stroke .3s}}
 
-/* today */
-.daynav{display:flex;align-items:center;gap:6px;flex:1 1 210px;min-width:0}
-.daynav input{flex:1 1 auto;max-width:150px;padding:6px 8px}
-.daynav .btn{flex:none;width:32px;height:32px;padding:0}
-.card.day{padding:2px 12px;gap:0}
+/* today: λωρίδα εβδομάδας (κουκκίδα = διατροφή, παύλα = προπόνηση) */
+.wstrip{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;align-items:center;gap:2px;margin-inline:-8px}
+.wstrip .nv{position:relative;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;height:48px;padding:0 0 3px;border-radius:10px}
+.wstrip .nv::after{content:"";position:absolute;inset:0 -4px}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;touch-action:pan-y;will-change:transform}
+.wdy{position:relative;border:0;background:transparent;border-radius:13px;padding:4px 0 5px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);min-height:52px;transition:background-color .3s var(--ease),color .3s,transform .25s var(--ease),box-shadow .3s}
+.wdy small{font-size:11px;font-weight:600;color:var(--muted)}
+.wdy b{font-size:16.5px;font-weight:650;line-height:1.2;letter-spacing:-.01em}
+.wdy.today:not(.sel){box-shadow:inset 0 0 0 1.5px var(--line-2)} .wdy.today b{font-weight:800}
+.wdy.sel{background:var(--accent);color:var(--accent-ink)} .wdy.sel small{color:inherit;opacity:.72}
+.wdy .dots{display:flex;gap:3px;height:6px;align-items:center}
+.dt{display:block;width:6px;height:6px;border-radius:50%}
+.dt.hit{background:var(--prot)} .dt.over{background:var(--warn)} .dt.miss{background:var(--muted)} .dt.none{box-shadow:inset 0 0 0 1.3px var(--muted)}
+.dt.gy{width:9px;height:4px;border-radius:2px;background:var(--ink)} .dt.gy.pl{background:transparent;box-shadow:inset 0 0 0 1.3px var(--ink)}
+.wdy.sel .dt.gy{background:var(--accent-ink)} .wdy.sel .dt.gy.pl{background:transparent;box-shadow:inset 0 0 0 1.3px var(--accent-ink)}
+.wdy.sel .dt.none{box-shadow:inset 0 0 0 1.3px var(--accent-ink)} .wdy.sel .dt.miss{background:var(--accent-ink);opacity:.6}
+.trow{display:flex;gap:8px;align-items:center}
+.trow .seg{flex:none}
+/* διακόπτης (HIG: δυαδική επιλογή = switch) */
+.tsw{flex:none;position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 2px;border:0;background:none;font:inherit;font-size:14px;font-weight:650;color:var(--ink)}
+.tsw[aria-checked="false"]{color:var(--muted)}
+.tsw i{position:relative;width:46px;height:28px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .25s var(--ease)}
+.tsw i::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06);transition:transform .32s var(--ease)}
+.tsw[aria-checked="true"] i{background:var(--accent);box-shadow:none}
+.tsw[aria-checked="true"] i::after{transform:translateX(18px);background:var(--accent-ink)}
+.tsw:active i::after{width:28px}.tsw[aria-checked="true"]:active i::after{transform:translateX(14px)}
+/* η σημερινή προπόνηση μέσα στο «Σήμερα» */
+.gtd{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:36px;padding:6px 12px;transition:transform .25s var(--ease)}
+.gtd .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.gtd .a{flex:none;font-weight:750}
+span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline:4px}
+.card.day{padding:2px 14px;gap:0}
 .slot{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-block:6px}
 .slot:last-child{border-bottom:0}
 .slot-head{display:flex;align-items:center;gap:8px;min-height:30px}
 .slot-head .t{font-size:13px;font-weight:700;flex:1}
 .slot-head .s{font-size:12px;color:var(--muted)}
 .slot-head .s b{color:var(--prot);font-weight:600}
-.plus{position:relative;border:1px solid var(--line);background:transparent;width:26px;height:26px;border-radius:8px;font-size:16px;line-height:1;padding:0}
-.plus::after,.daynav .btn::after,.gear::after{content:"";position:absolute;inset:-8px}
-.plus::after{inset:-9px}
-.daynav .btn,.gear{position:relative}
-.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;border-radius:6px;padding:4px 0;background:transparent;text-align:left;width:100%}
-.item:hover{background:var(--surface-2)}
+.plus{position:relative;border:0;background:var(--surface-2);width:28px;height:28px;border-radius:9px;font-size:17px;line-height:1;padding:0;color:var(--ink);transition:transform .25s var(--ease)}
+.plus::after,.gear::after{content:"";position:absolute;inset:-8px}
+.gear{position:relative}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;border-radius:8px;padding:4px 0;background:transparent;text-align:left;width:100%;transition:background-color .2s,box-shadow .2s}
+.item:active,.li:active,.gli:active,.gpr:active,.opt:active,.gdone:active,.gfin:active{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}
+@media (hover:hover){.item:hover{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}}
 .item .n{min-width:0;font-size:13.5px;line-height:1.3}
 .item .q{font-size:12px;color:var(--muted)}
 .item .v{font-size:12.5px;white-space:nowrap}
 .item .v b{color:var(--prot);font-weight:600}
 /* ✓ «Το έφαγα» αριστερά από κάθε φαγητό */
 .irow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px}
-.ck{width:44px;min-height:36px;align-self:stretch;margin-left:-12px;border:0;background:transparent;padding:0;display:grid;place-items:center}
-.ck i{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:transparent}
+.ck{width:44px;min-height:36px;align-self:stretch;margin-left:-13px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.ck i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:transparent;transition:transform .3s var(--ease),background-color .25s,border-color .25s}
 .ck.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .irow.off .item .n,.irow.off .item .mx span{color:var(--muted)}
 .eaten{font-size:13px;padding:8px 0 6px;border-bottom:1px solid var(--line)}
@@ -147,26 +193,27 @@ header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
 .remind{gap:8px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
 .wd{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px}
-.wd .col{width:100%;max-width:30px;height:52px;background:var(--surface-2);border-radius:6px;position:relative;overflow:hidden}
-.wd .col i{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-radius:6px 6px 0 0}
+.wd .col{width:100%;max-width:30px;height:52px;background:var(--surface-2);border-radius:7px;position:relative;overflow:hidden}
+.wd .col i{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-radius:7px 7px 0 0}
 .wd .col i.over{background:var(--warn)}
 .wd .col i.plan{background:var(--muted);opacity:.45}
 .wd .col .tl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--prot)}
 .wd span{font-size:11px;color:var(--muted);font-weight:600}
 .wd.cur span{color:var(--ink);font-weight:800}
-.wd .tr{width:5px;height:5px;border-radius:9px;background:var(--prot)}
+.wd .tr{width:9px;height:4px;border-radius:2px;background:var(--ink)}
 .wd .tr.off{background:transparent}
 .wleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}
 .wleg span{display:inline-flex;align-items:center;gap:5px}
 .wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ink)}
 .wleg i.plan{background:var(--muted);opacity:.45} .wleg i.over{background:var(--warn)}
 .wleg i.tl{width:12px;height:0;border-radius:0;background:none;border-top:1.5px dashed var(--prot)}
-.wleg i.tr{width:5px;height:5px;border-radius:9px;background:var(--prot)}
+.wleg i.tr{width:9px;height:4px;border-radius:2px;background:var(--ink)}
+.wleg .dt{display:inline-block}
 /* ταξινόμηση κατά μακροθρεπτικό: τα κουμπιά στο χρώμα του καθενός, η τιμή που ταξινομεί πιο έντονη */
 .sortr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .sortr .so-p{color:var(--prot)}.sortr .so-c{color:var(--carb)}.sortr .so-f{color:var(--fat)}.sortr .chip.sel{color:var(--accent-ink)}
 .sk-p .mx .p,.sk-c .mx .c,.sk-f .mx .f{font-weight:800}
-.sugg .sg{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:8px 10px}
+.sugg .sg{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:var(--bg);border-radius:13px;padding:9px 11px}
 .sg .what{font-size:13px;font-weight:600;min-width:0}
 .sg .res{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .sg .res b{color:var(--ink)} .sg .res .pr,.sg .res b.pr{color:var(--prot)}
@@ -174,17 +221,19 @@ header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
 .mx .k{color:var(--ink)}.mx .p{color:var(--prot);font-weight:600}.mx .c{color:var(--carb)}.mx .f{color:var(--fat)}
 
 /* plan / lists */
-.pjump{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+/* μέρες του προγράμματος: κολλάνε κάτω από την κεφαλίδα· μαύρο = η μέρα που βλέπεις, περίγραμμα = σήμερα */
+.pjump{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+  margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .pjump .chip{justify-content:center;padding:6px 0}
+.pjump .chip.td:not(.sel){box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--ink)}
 .plan-grid{display:grid;grid-template-columns:86px 1fr;gap:4px 8px;align-items:center}
 .plan-grid .sl{font-size:12px;color:var(--muted);font-weight:700}
 .plan-grid select{padding:6px 8px;font-size:13px}
 .tot{font-size:13px;font-weight:600}
 .tot b{color:var(--prot);font-weight:600}
 .list{display:flex;flex-direction:column}
-.li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%;color:inherit}
-button.li:active{background:var(--surface-2)}
-.li .chev,.gli .chev{color:var(--muted);font-size:18px;line-height:1}
+.li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;color:inherit;transition:background-color .2s,box-shadow .2s}
+.li .chev,.gli .chev{color:var(--line-2);font-size:20px;line-height:1}
 .li:last-child{border-bottom:0}
 .li .n{min-width:0;font-size:14px;overflow-wrap:anywhere}
 .li .v{font-size:12px;text-align:right;white-space:nowrap}
@@ -192,7 +241,7 @@ button.li:active{background:var(--surface-2)}
 .tag{font-size:11px;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 4px;white-space:nowrap}
 .tag.est{border-style:dashed}
 .tag.bc{color:var(--ink)}
-.shop{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.shop{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .shop:last-child{border-bottom:0}
 .shop.done .n{text-decoration:line-through;color:var(--muted)}
 .shop .q{font-weight:700;white-space:nowrap}
@@ -200,41 +249,52 @@ button.li:active{background:var(--surface-2)}
 /* body */
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .field{display:flex;flex-direction:column;gap:4px}
-.field>span{font-size:12px;color:var(--muted);font-weight:700}
+.field>span{font-size:12px;color:var(--muted);font-weight:650}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .stat{display:flex;flex-direction:column;gap:2px}
-.stat .x{font-size:20px;font-weight:800}
+.stat .x{font-size:22px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
+.stat .x small{font-size:14px;font-weight:650;color:var(--muted);letter-spacing:0}
 .chart svg{width:100%;height:auto;display:block}
 #nutriHist{display:flex;flex-direction:column;gap:12px}
 .tbl{overflow-x:auto}
 .tbl table{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}
 .tbl th,.tbl td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:11.5px;color:var(--muted);font-weight:650}
 .days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days7 .chip{justify-content:center;padding:6px 0}
+.prof{display:flex;align-items:center;gap:10px}
+.prof .grow{display:flex;flex-direction:column;gap:2px}
 
-/* tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);
-  padding:4px max(10px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
+/* tabs: γεμάτα εικονίδια, χρώμα = επιλογή (όπως στο iOS) */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--hair);
+  padding:5px max(10px,env(safe-area-inset-right,0px)) calc(3px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
 nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:720px;width:100%;gap:4px}
-nav.tabs button{white-space:nowrap;border:0;background:transparent;padding:5px 2px;border-radius:10px;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav.tabs button svg{width:20px;height:20px}
+nav.tabs button{white-space:nowrap;border:0;background:transparent;padding:3px 2px 4px;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:46px;transition:color .2s}
+nav.tabs button svg{width:25px;height:25px;transition:transform .3s var(--ease)}
+nav.tabs button:active svg{transform:scale(.88)}
 nav.tabs button.on{color:var(--ink)}
 
-/* sheet */
-.scrim{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);background:rgba(10,10,9,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--sheet);width:100%;max-width:720px;max-height:88%;overflow:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);
-  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
+/* sheet: λαβή, έρχεται με ελατήριο, κλείνει και με σύρσιμο προς τα κάτω */
+.scrim{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:20;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+.scrim::before{content:"";position:absolute;inset:0;background:var(--dim);opacity:var(--p,1)}
+.sheet{position:relative;background:var(--sheet);width:100%;max-width:720px;max-height:90%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px 22px 0 0;box-shadow:0 -1px 0 var(--hair),0 -10px 40px rgba(0,0,0,.1);
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;will-change:transform}
+.grab{position:relative;flex:none;align-self:center;width:38px;height:5px;border-radius:3px;background:var(--line-2);margin:-9px 0 -1px;touch-action:none}
+.grab::after{content:"";position:absolute;inset:-14px -60px}
 .scrim.top{align-items:flex-start}
-.scrim.top .sheet{border-radius:0 0 16px 16px;border-top:0;border-bottom:1px solid var(--line);max-height:100%;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:16px}
+.scrim.top .sheet{border-radius:0 0 22px 22px;box-shadow:0 1px 0 var(--hair),0 10px 40px rgba(0,0,0,.1);max-height:100%;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px}
+.scrim.top .grab{margin:0 0 -3px}
+#ghosts{position:relative;z-index:19}
 .sheet .sq{position:sticky;top:-16px;z-index:1;background:var(--sheet);padding-block:4px}
 .sheet .preview{position:sticky;top:-16px;background:var(--sheet);padding-block:6px;z-index:1;font-size:13px}
-.opt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-align:left;width:100%}
-.opt:hover{border-color:var(--muted)}
+.opt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--field);text-align:left;width:100%;transition:background-color .2s,border-color .2s}
+@media (hover:hover){.opt:hover{border-color:var(--line-2)}}
 .opt>span:first-child{min-width:7em;overflow-wrap:break-word}
 .opt .v{font-size:12px;text-align:right}
 .opt .v b{color:var(--prot);font-weight:600}
+.opt.next{border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink)}
 .opts{display:flex;flex-direction:column;gap:6px}
 .stepper{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.stepper .btn{width:40px;height:40px;padding:0;font-size:18px}
+.stepper .btn{width:42px;height:42px;padding:0;font-size:19px}
 .stepper input{width:100px;text-align:center;font-size:17px;font-weight:700}
 .pitem{display:grid;grid-template-columns:1fr 64px auto auto;gap:6px;align-items:center;font-size:13px}
 .ingl{display:flex;flex-direction:column;border-top:1px solid var(--line);font-size:13.5px}
@@ -247,7 +307,9 @@ nav.tabs button.on{color:var(--ink)}
 .ingl.ed .inm .sw{color:var(--muted);font-size:12px;white-space:nowrap}
 .ingl.ed .ch .nm{font-weight:700}
 .ingl.ed .btn{padding:4px 0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:99px;font-size:13px;font-weight:700;z-index:30;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13.5px;font-weight:650;z-index:30;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);box-shadow:0 8px 28px rgba(0,0,0,.2);
+  transition:transform .45s var(--ease),opacity .3s var(--ease)}
+.toast.out{opacity:0;transform:translate(-50%,16px) scale(.96)}
 .toast>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{position:relative;flex:none;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:0}
 .toast button::after{content:"";position:absolute;inset:-13px -10px}
@@ -255,26 +317,31 @@ nav.tabs button.on{color:var(--ink)}
 .dirty{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));z-index:2;background:var(--sheet);border-top:1px solid var(--line);margin-inline:-4px;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* gym */
-.gli,.gpr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%}
+.gli,.gpr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;transition:background-color .2s,box-shadow .2s}
 .gpr{grid-template-columns:1fr 64px auto}
 .gli:last-child,.gpr:last-child{border-bottom:0}
 .gli .n,.gpr .n{min-width:0;font-size:14px;line-height:1.3}
 .gpr .v{font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
 .spark{width:64px;height:22px;display:block}
 .up{color:var(--ok)} .dn{color:var(--warn)}
-.gtitle{font-size:16px;font-weight:700;border-color:transparent;background:transparent;padding:4px 2px}
-.gtitle:focus{border-color:var(--line);background:var(--surface)}
-.card.gex{gap:5px;padding:8px 10px}
+.gtitle{font-size:19px;font-weight:700;letter-spacing:-.018em;border-color:transparent;background:transparent;padding:4px 2px}
+.gtitle:focus{border-color:var(--line);background:var(--field)}
+.card.gex{gap:6px;padding:9px 12px}
 .gx-h{display:flex;gap:6px;align-items:center}
-.gx-n{flex:1;min-width:0;touch-action:pan-y;overscroll-behavior:auto;font:inherit;font-weight:700;font-size:14.5px;line-height:1.3;color:inherit;border:1px solid transparent;border-radius:10px;background:transparent;padding:4px 2px;resize:none;overflow:hidden;display:block}
+.gx-n{flex:1;min-width:0;touch-action:pan-y;overscroll-behavior:auto;font:inherit;font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.3;color:inherit;border:1px solid transparent;border-radius:10px;background:transparent;padding:4px 2px;resize:none;overflow:hidden;display:block}
 .gx-n:focus{outline:0}
-.gx-g{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 2px;margin-left:-4px;color:var(--muted);touch-action:none;cursor:grab}
-.card.gex.drag{position:relative;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:.95}
+.gx-g{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 2px;margin-left:-4px;color:var(--line-2);touch-action:none;cursor:grab}
+.card.gex.drag{position:relative;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:.97}
 .gx-n:focus{border-color:var(--line)}
-.gx-h select{width:auto;padding:4px 6px;font-size:12px;color:var(--muted)}
+.gx-h select{width:auto;padding:4px 24px 4px 8px;background-position:right 8px center;font-size:12px;color:var(--muted)}
 .gprev{font-size:12px;color:var(--muted)}
 .gcoach{font-size:12px;color:var(--ink);margin:0}
 p.gcoach{padding:0 3px}
+/* πρόταση για σήμερα (κιλά × επαναλήψεις) και εύρος επαναλήψεων */
+.gsugr{display:flex;align-items:center;gap:8px;min-height:30px}
+.gsug{flex:1;min-width:0;font-size:13px;font-weight:650}
+.gsug .up{font-weight:750}
+.rgb{flex:none;color:var(--muted);font-size:12.5px}
 .gbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 0 6px}
 .gbar .gb-w{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:inherit;padding:4px 2px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
 .gbar .gb-w svg{width:16px;height:16px;color:var(--muted)}
@@ -283,33 +350,76 @@ p.gcoach{padding:0 3px}
 .gbar .gb-r small{font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .gbar .gb-r b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .gbar.rest .gb-r{color:var(--ink)} .gbar.done .gb-r{color:var(--ok)}
-.gbar .btn.sm{padding:5px 7px}
+.gbar .btn.sm{padding:6px 8px}
 .gbar .gb-s{padding:4px 5px;display:grid;place-items:center} .gbar .gb-s svg{width:18px;height:18px} .gbar .gb-s.off{color:var(--muted)}
 .gbar .gb-p{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:var(--ink);transition:width .25s linear}
 .gbar.done .gb-p{background:var(--ok)}
 .gbar.flash{animation:gflash 1.4s ease-out}
 @keyframes gflash{0%,40%{background:var(--prot-soft)}100%{background:transparent}}
-.gset{display:grid;grid-template-columns:18px minmax(0,78px) auto minmax(0,64px) auto auto;gap:6px;align-items:center;justify-content:start}
-.gset .sn{font-size:12px;color:var(--muted);font-weight:700;text-align:center;border:0;background:transparent;padding:0}
+/* σετ: κιλά · επαναλήψεις · ✓ (ένα πάτημα γράφει τον στόχο που φαίνεται αχνά). Γραμμένο σετ = μία γραμμή κειμένου */
+.gset{display:grid;grid-template-columns:22px minmax(0,80px) auto minmax(0,64px) auto 1fr 40px;gap:6px;align-items:center}
+.gset.bw{grid-template-columns:22px minmax(0,72px) auto auto 1fr 40px}
+.gset.t{grid-template-columns:22px minmax(0,80px) auto 1fr 40px}
+.gset .sn{font-size:12px;color:var(--muted);font-weight:700;text-align:center;border:0;background:transparent;padding:0;position:relative;min-height:30px}
+.gset button.sn::after{content:"";position:absolute;inset:-6px -2px}
 .gset.dr .sn{font-size:14px}
+.sok{position:relative;justify-self:end;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line-2);background:transparent;color:var(--muted);display:grid;place-items:center;padding:0;transition:transform .25s var(--ease),background-color .25s,border-color .25s,color .25s}
+.sok svg{width:17px;height:17px}
+.sok::after{content:"";position:absolute;inset:-4px}
+.sok.cur{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.gset.ok .sok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.gdone{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;border:0;border-radius:8px;background:transparent;padding:4px 0;min-height:38px;text-align:left;width:100%;color:var(--ink);transition:background-color .2s,box-shadow .2s}
+.gdone .sn{justify-self:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800}
+.gdone .tx{font-size:15px;font-weight:650}
+.gdone .ed{color:var(--muted);font-size:13px;padding-right:10px}
 /* σούπερ σετ: ενωμένες κάρτες με γραμμή αριστερά και A1/A2 */
 .ssb{flex:none;font-size:11px;font-weight:800;line-height:1;border-radius:6px;padding:3px 5px;background:var(--ink);color:var(--bg)}
-.card.gex.ssn,.card.gex.ssp{border-left:3px solid var(--ink);padding-left:8px}
-.card.gex.ssn{border-bottom-left-radius:4px;border-bottom-right-radius:4px}
-.card.gex.ssp{border-top-left-radius:4px;border-top-right-radius:4px;margin-top:-9px}
-.gx-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card.gex.ssn,.card.gex.ssp{border-left:3px solid var(--ink);padding-left:10px}
+.card.gex.ssn{border-bottom-left-radius:5px;border-bottom-right-radius:5px}
+.card.gex.ssp{border-top-left-radius:5px;border-top-right-radius:5px;margin-top:-9px}
+.gx-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:2px}
 .gx-f .ssbtn{margin-left:auto;display:inline-flex;align-items:center;gap:5px}.ssbtn svg{width:14px;height:14px}
-.ssbtn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ssbtn.on{background:var(--accent);color:var(--accent-ink)}
 .gset input{padding:6px 8px;text-align:center;font-weight:700;font-size:16px}
-.gset input::placeholder{color:var(--muted);opacity:.55;font-weight:500}
+.gset input::placeholder{color:var(--muted);opacity:.7;font-weight:500}
 .gset .x{font-size:12px;color:var(--muted)}
+/* ολοκληρωμένη άσκηση: μαζεμένη σε μία γραμμή (πάτα για να ανοίξει) */
+.card.gex.fin{gap:0;padding-block:6px}
+.gfin{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:8px;background:transparent;padding:4px 0;text-align:left;color:inherit;transition:background-color .2s,box-shadow .2s}
+.gfin .okc{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800}
+.gfin .nm{flex:1;min-width:0;font-weight:650;font-size:14.5px}
+.gfin .nm small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px}
+.gfin .chev{color:var(--line-2);font-size:20px}
+/* «Πού είμαι»: οι ασκήσεις της προπόνησης, κολλάνε κάτω από την κεφαλίδα */
+.gov{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px)) 8px;
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-direction:column;gap:6px}
+.gov .hd{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:650;color:var(--muted)}
+.gov .hd b{color:var(--ink)}
+.gov .pb{flex:1;height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+.gov .pb i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .5s var(--ease)}
+.gov .xs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:16px}
+.gov .xs::-webkit-scrollbar{display:none}
+.gov .chip{flex:none;max-width:170px;min-height:32px;padding:5px 11px}
+.gov .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gov .chip.dn{color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* Υλικά (θόλωμα) μόνο όπου ο χρήστης το θέλει και ο browser το έχει· αλλιώς συμπαγές */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header.top,nav.tabs,.pjump,.gov{background:var(--bar-solid)}}
+@media (prefers-reduced-transparency:reduce){header.top,nav.tabs,.pjump,.gov{background:var(--bar-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){
+  :root{--line:#B9B9B2;--line-2:#8A8A83;--muted:#4C4C46;--hair:rgba(0,0,0,.35)}
+  .card,.sg{box-shadow:0 0 0 1px var(--line)}
+  .seg button.on{box-shadow:0 0 0 1px var(--ink)}}
+@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line:#5C5C57;--line-2:#86867F;--muted:#C4C4BD;--hair:rgba(255,255,255,.35)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}}
 </style>
 
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="row between"><h1 id="hTitle">Σήμερα</h1><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="sync" id="sync">Σύνδεση…</span><button class="gear" id="gear" aria-label="Ρυθμίσεις"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
+    <div class="row between"><div class="ttl" id="ttl"><h1 id="hTitle">Σήμερα</h1><svg id="ttlDd" hidden viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg><input type="date" id="hDate" aria-label="Διάλεξε μέρα" hidden></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" id="goToday" hidden>Σήμερα</button><span class="sync" id="sync" role="status">Σύνδεση…</span><button class="gear" id="gear" aria-label="Ρυθμίσεις"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
     <div id="gaugeBox"><div class="gauges" id="gauges"></div><div class="gline" id="gline"></div><div class="macros" id="macros"></div></div>
     <div id="gymBar" class="gbar" hidden></div>
   </div>
@@ -318,13 +428,14 @@ p.gcoach{padding:0 3px}
 <main class="wrap" id="main"></main>
 
 <nav class="tabs" aria-label="Ενότητες"><div class="in">
-  <button id="tab-today" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Σήμερα</button>
-  <button id="tab-plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Διατροφή</button>
-  <button id="tab-foods" data-tab="foods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7.5c-1.5-1.3-3.2-1.6-4.7-1.1C4.5 7.3 3.4 10.4 4.3 14c.9 3.6 3.2 7 5.4 7 .9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.2 0 4.5-3.4 5.4-7 .9-3.6-.2-6.7-3-7.6-1.5-.5-3.2-.2-4.7 1.1z"/><path d="M12 7.5c0-2 .5-3.5 1.5-4.5"/><path d="M13.5 4.5c1.2-1.4 3-1.8 4.5-1.5-.3 1.6-1.6 2.8-3.5 3"/></svg>Τρόφιμα</button>
-  <button id="tab-gym" data-tab="gym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6v12M17.5 6v12M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Προπόνηση</button>
-  <button id="tab-body" data-tab="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><path d="M6 10h12M12 10v11M8 21l4-6 4 6"/></svg>Το σώμα μου</button>
+  <button id="tab-today" data-tab="today"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h.5A2.5 2.5 0 0 1 21 6.5V8.6H3V6.5A2.5 2.5 0 0 1 5.5 4H6V3a1 1 0 0 1 1-1zM3 10.2h18v8.3a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z"/></svg>Σήμερα</button>
+  <button id="tab-plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3zM7 7.6h10v1.8H7zm0 3.6h10V13H7zm0 3.6h6.5v1.8H7z"/></svg>Διατροφή</button>
+  <button id="tab-foods" data-tab="foods"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7.5c-1.5-1.3-3.2-1.6-4.7-1.1C4.5 7.3 3.4 10.4 4.3 14c.9 3.6 3.2 7 5.4 7 .9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.2 0 4.5-3.4 5.4-7 .9-3.6-.2-6.7-3-7.6-1.5-.5-3.2-.2-4.7 1.1z"/><path d="M12 7.5c0-2 .5-3.5 1.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 4.6c1.2-1.4 3-1.8 4.6-1.5-.3 1.7-1.7 2.9-3.6 3.1z"/></svg>Τρόφιμα</button>
+  <button id="tab-gym" data-tab="gym"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5.5" width="3.4" height="13" rx="1.3"/><rect x="15.6" y="5.5" width="3.4" height="13" rx="1.3"/><rect x="1.8" y="8.8" width="2.6" height="6.4" rx="1.1"/><rect x="19.6" y="8.8" width="2.6" height="6.4" rx="1.1"/><rect x="8" y="10.8" width="8" height="2.4" rx=".4"/></svg>Προπόνηση</button>
+  <button id="tab-body" data-tab="body"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.7" r="2.7"/><path d="M5.6 8.5h12.8a1.2 1.2 0 0 1 0 2.4h-3.8v3.4l2.2 6.2a1.25 1.25 0 0 1-2.3.9L12 15.6l-2.5 5.8a1.25 1.25 0 0 1-2.3-.9l2.2-6.2v-3.4H5.6a1.2 1.2 0 0 1 0-2.4z"/></svg>Σώμα</button>
 </div></nav>
 
+<div id="ghosts" aria-hidden="true"></div>
 <div id="sheetRoot"></div>
 <input type="file" id="restoreIn" accept="application/json,.json" hidden>
 
@@ -332,7 +443,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v51",at:""};
+const APP_VER={v:"v52",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -646,7 +757,11 @@ addEventListener("pagehide",flushAll);document.addEventListener("visibilitychang
   /* επιστροφή μετά από 10+ λεπτά (το κινητό κρατάει την εφαρμογή ανοιχτή): πάλι στο «Σήμερα» */
   if(hiddenAt&&Date.now()-hiddenAt>600000&&S.day&&!(S.tab==="gym"&&gymRunning())){closeSheet();S.tab="today";S.gymOpen=null;window.scrollTo(0,0);if(S.date!==todayISO()){S.date=todayISO();loadDay()}else render()}});
 addEventListener("online",()=>{pushDirty().then(()=>setSync(ST.db?"Συγχρονισμένο":"Στη συσκευή"))});
-function setSync(t){const el=byId("sync");if(el)el.textContent=t}
+// σύντομη ένδειξη δίπλα στο γρανάζι (το πλήρες κείμενο στο title και για αναγνώστες οθόνης)
+function setSync(t){const el=byId("sync");if(!el)return;ST.syncT=t;
+  const sh=/^Εκτός σύνδεσης/.test(t)?["Εκτός σύνδεσης",""]:/^Δεν αποθηκεύτηκε/.test(t)?["Δεν αποθηκεύτηκε","warn"]:/^Η σύνδεση έληξε/.test(t)?["Συνδέσου ξανά","warn"]
+    :/συσκευ/.test(t)?["Τοπικά",""]:/^Συγχρονισμός/.test(t)?["Συγχρονισμός…",""]:/^(Συγχρονισμένο|Αποθηκεύτηκε)$/.test(t)?["","ok"]:[t,""];
+  el.dataset.st=sh[1];el.title=t;el.innerHTML=(sh[1]==="ok"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.5 19H7a5 5 0 0 1-.9-9.92A6.5 6.5 0 0 1 18.6 8.6 5.25 5.25 0 0 1 17.5 19Zm-7.1-4.1 5.3-5.3-1.06-1.06-4.24 4.24-1.94-1.94-1.06 1.06Z"/></svg>':esc(sh[0]))+`<span class="vh">${esc(t)}</span>`}
 
 /* ---------- Ταχυδρομείο του coach (Claude) ----------
    Ο coach δεν γράφει ποτέ στα lib / plan / day / gym: αφήνει μια γραμμή «inbox:<id>» με
@@ -654,9 +769,10 @@ function setSync(t){const el=byId("sync");if(el)el.textContent=t}
    Η εφαρμογή την περνάει με τη δική της αποθήκευση (μετά τον συγχρονισμό στο άνοιγμα και όταν ξαναγυρνάς σε αυτήν),
    τη σβήνει και δείχνει «Αναίρεση». Έτσι ο συγχρονισμός (κερδίζει το νεότερο _t) δεν σβήνει ούτε δικές σου αλλαγές ούτε του coach.
    remove / done: {id} ενός item, ή {slot, ref}, ή {slot} για όλη τη θέση. Ίδιο id με υπάρχον τρόφιμο/συνταγή και ίδιο όνομα = υπάρχει ήδη· άλλο όνομα = νέο id.
-   gym:[{date, title?, from?, note?, scale?, ch?:[{n, w? | sets?, to?, m?, nt?, remove?, after?}], ex?:[ασκήσεις]} | {date, remove:true}]
+   gym:[{date, title?, from?, note?, scale?, ch?:[{n, w? | sets?, to?, m?, nt?, rg?, remove?, after?}], ex?:[ασκήσεις]} | {date, remove:true}]
    = σχέδιο προπόνησης (pl) σήμερα ή αργότερα. Ποτέ σε προπόνηση που ξεκίνησε ή έχει σετ. Βάση: η ίδια μέρα αν έχει ήδη σχέδιο,
-   αλλιώς το from, αλλιώς η τελευταία προπόνηση με τον ίδιο τίτλο (ίδια κιλά, κενές επαναλήψεις).
+   αλλιώς το from, αλλιώς η τελευταία προπόνηση με τον ίδιο τίτλο (κενές επαναλήψεις, κιλά με την πρόοδο της «+ Νέα»: exNext).
+   rg = [από, έως] εύρος επαναλήψεων (null = χωρίς).
    swap:[{from, to}] = όπως «Διαγραφή → Αντικατάσταση παντού» στα Τρόφιμα (deleteFood): το from φεύγει, το to μπαίνει σε συνταγές, πρόγραμμα, μέρες.
    meals:[{id, remove:true}] = όπως η «Διαγραφή» συνταγής (deleteMeal): φεύγει από πρόγραμμα και μέρες από σήμερα· οι περασμένες κρατάνε τα νούμερά τους.
    Κλειδί «inbox:…» = για κάθε έκδοση· «inboxNN:…» = θέλει έκδοση vNN ή νεότερη: η παλιότερη δεν το βλέπει ούτε το σβήνει (περνάει μετά την ενημέρωση). */
@@ -698,7 +814,7 @@ const txtOf=(x,n)=>String(x??"").replace(/\s+/g," ").trim().slice(0,n);
 function inSets(arr,m){return arrOf(arr).filter(x=>x&&typeof x==="object").slice(0,12).map((x,k)=>{const o={w:m==="w"?wOf(x.w):null,r:null,s:null};if(m==="w"&&k&&x.dr===true)o.dr=true;return o})}
 function inEx(x){if(!x||typeof x!=="object")return null;const n=txtOf(x.n,80);if(!n)return null;
   const m=MODES.includes(x.m)?x.m:"w",sets=inSets(x.sets,m);if(!sets.length)return null;
-  const o={n,m,sets},nt=txtOf(x.nt,140);if(x.ss===true)o.ss=true;if(nt)o.nt=nt;return o}
+  const o={n,m,sets},nt=txtOf(x.nt,140),rg=rgIn(x.rg);if(x.ss===true)o.ss=true;if(nt)o.nt=nt;if(rg&&m!=="t")o.rg=rg;return o}
 // νέα κιλά στα κανονικά σετ· τα drop ακολουθούν με την ίδια αναλογία
 function exW(e,fn){let po=null,pn=null;e.sets.forEach(st=>{if(st.w==null)return;
   if(st.dr){if(po>0&&pn!==po)st.w=wRnd(st.w*pn/po);return}po=st.w;st.w=fn(st.w);pn=st.w})}
@@ -710,7 +826,7 @@ function inGym(op,d,free){let title=txtOf(op.title,60),ex,base=null;
     else if(free&&(!title||exKey(free.title)===exKey(title)))bd=d;
     else{const tk=exKey(title);bd=tk?Object.keys(S.gym).filter(k=>k<d&&ok(k)&&gymLogged(S.gym[k])&&exKey(S.gym[k].title)===tk).sort().pop()||null:null}
     if(!bd)return null;base=S.gym[bd];if(!title||exKey(title)===exKey(base.title))title=base.title||title; // ο τίτλος όπως τον γράφει ο ίδιος
-    ex=gymLogged(base)?base.ex.map(e=>exCopy(e,true)):clone(base.ex)}
+    ex=gymLogged(base)?base.ex.map(e=>exNext(e,d)):clone(base.ex)} // όπως η «+ Νέα»: με την πρόοδο (πάνω όριο → +κιλά)
   const f=+op.scale;if(Number.isFinite(f)&&f>=.5&&f<=1.5&&f!==1)ex.forEach(e=>{if((e.m||"w")==="w")exW(e,w=>wRnd(w*f))});
   for(const c of arrOf(op.ch)){if(!c||typeof c!=="object")continue;const k=exKey(c.n);if(!k)continue;const i=ex.findIndex(e=>exKey(e.n)===k);
     if(i<0){if(c.remove===true)continue;const ne=inEx(c);if(!ne)continue;delete ne.ss;
@@ -722,7 +838,8 @@ function inGym(op,d,free){let title=txtOf(op.title,60),ex,base=null;
     if(MODES.includes(c.m)&&c.m!==(e.m||"w")){e.m=c.m;if(c.m!=="w")e.sets=e.sets.filter(st=>!st.dr).map(()=>({w:null,r:null,s:null}))}
     if(Array.isArray(c.sets)){const ns=inSets(c.sets,e.m||"w");if(ns.length)e.sets=ns}
     else if(c.w!=null&&(e.m||"w")==="w"){const w=wOf(c.w);if(w!=null)exW(e,()=>w)}
-    if(c.nt!=null){const nt=txtOf(c.nt,140);if(nt)e.nt=nt;else delete e.nt}}
+    if(c.nt!=null){const nt=txtOf(c.nt,140);if(nt)e.nt=nt;else delete e.nt}
+    if(c.rg!==undefined){const rg=rgIn(c.rg);if(rg&&(e.m||"w")!=="t")e.rg=rg;else delete e.rg}}
   ex=ex.filter(e=>e&&Array.isArray(e.sets)&&e.sets.length).slice(0,20);if(!ex.length)return null;
   const last=ex[ex.length-1];if(last.ss)delete last.ss;
   const nt=op.note!=null?txtOf(op.note,140):base&&base===free?free.nt||"":"";
@@ -795,7 +912,7 @@ function saveDay(markEdited=true){
 function toggleDone(id){const it=S.day.items.find(x=>x.id===id);if(!it)return;
   if(it.done){delete it.done;const s=it.slot;
     if(Array.isArray(S.day.own)&&!S.day.items.some(x=>x.slot===s&&x.done)&&slotKey(S.day.items,s)===slotKey(planItems(S.date),s))S.day.own=S.day.own.filter(x=>x!==s)}
-  else it.done=true;
+  else{it.done=true;hap()}
   saveDay();render()}
 async function loadDocs(dates){const need=dates.filter(d=>!(d in S.docs)&&d!==S.date);
   await Promise.all(need.map(async d=>{S.docs[d]=await load("day:"+d)}))}
@@ -912,12 +1029,21 @@ function suggest(Rk,Rp,slot){
 const main=byId("main");
 function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{const on=b.dataset.tab===S.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  byId("hTitle").textContent={today:dayTitle(),plan:S.sub==="shop"?"Λίστα για ψώνια":"Διατροφή",foods:"Τρόφιμα & συνταγές",body:"Το σώμα μου",gym:"Προπόνηση"}[S.tab];
+  byId("hTitle").textContent={today:dayTitle(),plan:S.sub==="shop"?"Ψώνια":"Διατροφή",foods:"Τρόφιμα",body:"Το σώμα μου",gym:"Προπόνηση"}[S.tab];
+  // «Σήμερα»: πατάς τον τίτλο για ημερολόγιο· «Σήμερα» πάνω δεξιά όταν βλέπεις άλλη μέρα
+  const td=S.tab==="today",hd=byId("hDate");hd.hidden=!td;byId("ttlDd").hidden=!td;if(td)hd.value=S.date;
+  byId("goToday").hidden=!(td&&S.date!==todayISO());
   renderGauges();gymBar();
-  ({today:renderToday,plan:renderPlan,foods:renderFoods,body:renderBody,gym:renderGym})[S.tab]();hdrFit()}
+  ({today:renderToday,plan:renderPlan,foods:renderFoods,body:renderBody,gym:renderGym})[S.tab]();hdrFit();planSpy()}
+byId("hDate").onchange=e=>{const v=e.target.value;if(v&&v!==S.date){S.date=v;loadDay()}};
+byId("hDate").onclick=e=>{try{e.target.showPicker()}catch(_){}};
+byId("goToday").onclick=()=>{S.date=todayISO();loadDay()};
+// ύψος κεφαλίδας: ό,τι κολλάει από κάτω της (μέρες προγράμματος, «πού είμαι» στην προπόνηση)
+(()=>{const h=document.querySelector("header.top"),set=()=>document.documentElement.style.setProperty("--hh",h.offsetHeight+"px");set();
+  if(window.ResizeObserver)new ResizeObserver(set).observe(h);else addEventListener("resize",set)})();
 
 // Τίτλος στο «Σήμερα»: η μέρα που βλέπεις (Χθες, Αύριο, ή μέρα και ημερομηνία)
-function dayTitle(){const t=todayISO();return S.date===t?"Σήμερα":S.date===addDays(t,-1)?"Χθες":S.date===addDays(t,1)?"Αύριο":DAYS[wd(S.date)]+" "+fmtD(S.date)}
+function dayTitle(){const t=todayISO();return S.date===t?"Σήμερα":S.date===addDays(t,-1)?"Χθες":S.date===addDays(t,1)?"Αύριο":DSH[wd(S.date)]+" "+fmtD(S.date)}
 function renderGauges(){
   const box=byId("gaugeBox");
   if(S.tab!=="today"){box.hidden=true;return}box.hidden=false;
@@ -943,6 +1069,7 @@ let HD=0;
 function hdrFit(){const h=document.querySelector("header.top");h.classList.remove("compact");h.style.marginBottom="";HD=0;
   if(S.tab!=="today"||byId("gaugeBox").hidden)return;const a=h.offsetHeight;h.classList.add("compact");HD=a-h.offsetHeight;
   if(scrollY>HD&&HD>0)h.style.marginBottom=(4+HD)+"px";else h.classList.remove("compact")}
+let spyRaf=0;addEventListener("scroll",()=>{if(S.tab==="plan"&&!spyRaf)spyRaf=requestAnimationFrame(()=>{spyRaf=0;planSpy()})},{passive:true});
 addEventListener("scroll",()=>{if(S.tab!=="today"||HD<=0)return;const h=document.querySelector("header.top"),on=scrollY>HD;
   if(on!==h.classList.contains("compact")){h.classList.toggle("compact",on);h.style.marginBottom=on?(4+HD)+"px":""}},{passive:true});
 
@@ -957,22 +1084,72 @@ function weekHTML(){
     return `<button class="wd ${d===S.date?"cur":""}" data-go="${d}" aria-label="${DAYS[wd(d)]} ${r0(s.k)} kcal"><div class="col"><i class="${cls}" style="height:${h}%"></i><div class="tl" style="top:${tl}%"></div></div><span>${DSH[wd(d)]}</span><div class="tr ${isTrain(d)?"":"off"}"></div></button>`}).join("");
   let line;
   if(restN>0){const needK=(tK-doneK)/restN,needP=(tP-doneP)/restN,baseK=(tK-doneTK)/restN,dk=needK-baseK;
-    line=Math.abs(dk)<40?`Η εβδομάδα πάει σύμφωνα με τον στόχο. Οι επόμενες ${restN} μέρες όπως το πρόγραμμα.`
-      :`Για να βγει η εβδομάδα: τις επόμενες ${restN} μέρες <b>${r0(needK)} kcal</b>/μέρα (${dk>0?"+":""}${r0(dk)} από τον στόχο)${needP>0?` και <b class="pr">${r0(needP)} γρ.</b> πρωτεΐνη`:""}.`}
+    line=Math.abs(dk)<40?`Η εβδομάδα πάει σύμφωνα με τον στόχο. ${restN===1?"Αύριο":`Οι επόμενες ${restN} μέρες`} όπως το πρόγραμμα.`
+      :`Για να βγει η εβδομάδα: ${restN===1?"αύριο":`τις επόμενες ${restN} μέρες`} <b>${r0(needK)} kcal</b>/μέρα (${dk>0?"+":""}${r0(dk)} από τον στόχο)${needP>0?` και <b class="pr">${r0(needP)} γρ.</b> πρωτεΐνη`:""}.`}
   else line=`Μέσος όρος εβδομάδας: <b>${r0(sumK/7)} kcal</b> και <b class="pr">${r1(sumP/7)} γρ.</b> τη μέρα (στόχος ${r0(tK/7)} / ${r0(tP/7)}).`;
   const anyOver=dates.some(d=>dayTotal(d).k>target(d).k+150);
-  const leg=`<div class="wleg" aria-hidden="true"><span><i></i>καταγραφή</span><span><i class="plan"></i>πρόγραμμα</span>${anyOver?`<span><i class="over"></i>πάνω από στόχο</span>`:""}<span><i class="tl"></i>στόχος</span><span><i class="tr"></i>προπόνηση</span></div>`;
-  return `<section class="card"><div class="row between"><h3>Εβδομάδα</h3><span class="small muted">${r0(sumK)} / ${r0(tK)} kcal</span></div><div class="week">${cols}</div>${leg}<p class="note">${line}</p></section>`}
+  const leg=`<div class="wleg" aria-hidden="true"><span><i></i>καταγραφή</span><span><i class="plan"></i>πρόγραμμα</span>${anyOver?`<span><i class="over"></i>πάνω από στόχο</span>`:""}<span><i class="tl"></i>στόχος</span><span><i class="tr"></i>μέρα προπόνησης</span></div>`;
+  // υπόμνημα της λωρίδας πάνω: κουκκίδα = διατροφή της μέρας, παύλα = προπόνηση
+  const leg2=`<div class="wleg" aria-hidden="true"><span><em class="dt hit"></em>στον στόχο</span><span><em class="dt over"></em>πάνω</span><span><em class="dt miss"></em>κάτω</span><span><em class="dt none"></em>χωρίς καταγραφή</span><span>(τελίτσες στη λωρίδα πάνω)</span></div>`;
+  const sk=S.allLoaded?streakDays():0;
+  return `<section class="card"><div class="row between"><h3>Εβδομάδα</h3><span class="small muted">${r0(sumK)} / ${r0(tK)} kcal</span></div>${sk>=2?`<span class="chip on" style="align-self:flex-start">${sk} μέρες στη σειρά στον στόχο</span>`:""}<div class="week">${cols}</div>${leg}${leg2}<p class="note">${line}</p></section>`}
+// στον στόχο = θερμίδες ±10% και πρωτεΐνη τουλάχιστον 95% (όπως η «Πορεία διατροφής»)
+const hitOf=(s,t)=>Math.abs(s.k-t.k)<=t.k*.1&&s.p>=t.p*.95;
+// μέρες στη σειρά στον στόχο ως χθες· μετράνε μόνο μέρες με καταγραφή (σε μέρες με τικ, τα τσεκαρισμένα)
+function streakDays(){let n=0;for(let d=addDays(todayISO(),-1),k=0;k<400;k++,d=addDays(d,-1)){if(dayLogged(d)&&hitOf(dayTotal(d),target(d)))n++;else break}return n}
+// κουκκίδα στη λωρίδα: hit / over / miss / none (χωρίς καταγραφή)· σήμερα μόνο όταν τα τσεκαρισμένα έφτασαν τον στόχο
+function dayDot(d){const t=todayISO();if(d>t)return "";
+  if(d===t){const dn=dayItems(d).filter(x=>x.done);return dn.length&&hitOf(sumItems(dn),target(d))?"hit":""}
+  if(!dayLogged(d))return "none";const s=dayTotal(d),tg=target(d);return hitOf(s,tg)?"hit":s.k>tg.k*1.1?"over":"miss"}
+// παύλα: gy = έγινε (ή τρέχει) προπόνηση, pl = στο πρόγραμμα (σήμερα και μετά)
+function gymMark(d){const g=S.gym[d];if(gymOn(d)&&(gymLogged(g)||g.t0))return "gy";return d>=todayISO()&&(gymOn(d)||isTrain(d))?"pl":""}
+function stripHTML(){const ws=weekStart(S.date),t=todayISO();
+  return `<div class="wstrip"><button class="nv" id="wPrev" aria-label="Προηγούμενη εβδομάδα">‹</button><div class="wdays" id="wdays">${[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i),dd=dayDot(d),gy=gymMark(d);
+    const lab=`${DAYS[i]} ${fmtD(d)}${d===t?", σήμερα":""}${{hit:", στον στόχο",over:", πάνω από τον στόχο",miss:", κάτω από τον στόχο",none:", χωρίς καταγραφή"}[dd]||""}${gy==="gy"?", προπόνηση":gy==="pl"?", μέρα προπόνησης":""}`;
+    return `<button class="wdy${d===S.date?" sel":""}${d===t?" today":""}" data-go="${d}" aria-label="${lab}"${d===S.date?' aria-current="date"':""}><small>${DSH[i]}</small><b>${+d.slice(8)}</b><span class="dots" aria-hidden="true">${dd?`<i class="dt ${dd}"></i>`:""}${gy?`<i class="dt gy${gy==="pl"?" pl":""}"></i>`:""}</span></button>`}).join("")}</div><button class="nv" id="wNext" aria-label="Επόμενη εβδομάδα">›</button></div>`}
+// σύρσιμο στη λωρίδα: άλλη εβδομάδα (ίδια μέρα της εβδομάδας)· ακολουθεί το δάχτυλο, γυρνάει με ελατήριο αν δεν φτάσει
+function bindStrip(){const el=byId("wdays");if(!el)return;
+  const wk=dir=>{ST.stripIn={dir,t:performance.now()};S.date=addDays(S.date,7*dir);loadDay()};
+  byId("wPrev").onclick=()=>wk(-1);byId("wNext").onclick=()=>wk(1);
+  const si=ST.stripIn,age=si?performance.now()-si.t:1e9;
+  if(age<400&&!RM()){const a=el.animate([{transform:`translate3d(${si.dir*40}px,0,0)`,opacity:.15},{transform:"none",opacity:1}],{duration:400,easing:"cubic-bezier(.32,.72,0,1)"});a.currentTime=age}
+  let st=null;
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){st=null;return}const t=e.touches[0];st={x:t.clientX,y:t.clientY,dec:null,pts:[],dx:0}},{passive:true});
+  el.addEventListener("touchmove",e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+    if(st.dec==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;st.dec=Math.abs(dx)>Math.abs(dy)?"h":"v"}
+    if(st.dec!=="h")return;if(e.cancelable)e.preventDefault();st.dx=dx;const now=performance.now();st.pts.push([now,dx]);while(st.pts.length>2&&now-st.pts[0][0]>90)st.pts.shift();
+    el.style.transform=`translate3d(${dx}px,0,0)`},{passive:false});
+  const end=()=>{const s=st;st=null;if(!s||s.dec!=="h")return;const p=s.pts,a=p[0],b=p[p.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,W=el.offsetWidth;
+    const go=Math.abs(s.dx+project(v)*.4)>W*.3?(s.dx+v*.1<0?1:-1):0;
+    if(!go||RM()){if(go)wk(go);else spring(s.dx,0,{response:.35,damping:.85,v,onUpdate:x=>{el.style.transform=Math.abs(x)>.3?`translate3d(${x}px,0,0)`:""}});return}
+    el.animate([{transform:`translate3d(${s.dx}px,0,0)`,opacity:1},{transform:`translate3d(${-go*W*.5}px,0,0)`,opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).onfinish=()=>wk(go)};
+  el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
+// η προπόνηση της μέρας μέσα στο «Σήμερα»: συνέχεια / έγινε / ξεκίνα (σχέδιο coach ή η επόμενη στη σειρά σε μέρα προπόνησης)
+function gymToday(){const d=S.date,t=todayISO(),g=S.gym[d],has=!!(g&&!g.deleted&&Array.isArray(g.ex)&&g.ex.length);
+  if(has&&!(d<t&&gymPlan(g))){const nm=esc(g.title||"Προπόνηση"),n=g.ex.length;
+    if(g.t0&&!g.t1)return{h:`<span class="t">${nm} · τώρα</span><span class="a">Συνέχεια ›</span>`,act:"open",pri:true};
+    if(gymLogged(g))return{h:`<span class="t">✓ ${nm}</span><span class="a muted">${g.t0&&g.t1>g.t0?durTxt(g.t1-g.t0):n+" ασκ."} ›</span>`,act:"open"};
+    if(d===t)return{h:`<span class="t">${nm} · ${n} ασκ.</span><span class="a">▶ Ξεκίνα</span>`,act:"start",pri:true};
+    return{h:`<span class="t">${nm}${gymPlan(g)?" · coach":""} · ${n} ασκ.</span><span class="a muted">›</span>`,act:"open"}}
+  if(d<t)return null;
+  // μέρα ξεκούρασης σήμερα: μόνο ποια είναι η επόμενη στη σειρά (και πότε, αν είναι σχέδιο του coach)
+  if(!isTrain(d)){if(d!==t)return null;const tp=gymNext(d);
+    return tp?{h:`<span class="t">Επόμενη: ${esc(S.gym[tp].title||"Προπόνηση")}${tp>d?" · "+DSH[wd(tp)]+" "+fmtD(tp):""}</span>`,act:null}:null}
+  const tp=gymNext(d);
+  if(!tp)return d===t?{h:`<span class="t">Προπόνηση</span><span class="a">▶ Νέα</span>`,act:"new",pri:true}:null;
+  const lb=`${esc(S.gym[tp].title||"Προπόνηση")} · ${S.gym[tp].ex.length} ασκ.`;
+  return d===t?{h:`<span class="t">${lb}</span><span class="a">▶ Ξεκίνα</span>`,act:"tpl:"+tp,pri:true}:{h:`<span class="t">Επόμενη: ${lb}</span>`,act:null}}
 
 function renderToday(){
   const today=todayISO(),t=target(),s=sumItems(countItems(S.date,S.day.items)),Rk=t.k-s.k,Rp=t.p-s.p;
   const ck=S.date<=today,dn=S.day.items.filter(x=>x.done),past=S.date<today&&dn.length>0;
   const y=addDays(today,-1),yd=S.date===today?S.docs[y]:null,yRest=yd&&yd.edited&&Array.isArray(yd.items)&&!yd.ack&&yd.items.some(x=>x.done)?yd.items.filter(x=>!x.done):[];
   const nowH=new Date().getHours(), defSlot=S.suggSlot??(nowH<10?0:nowH<12?2:nowH<17?3:nowH<20?4:5);
-  let h=`<div class="row between" style="gap:6px">
-    <div class="daynav"><button class="btn sm" id="prevDay" aria-label="Προηγούμενη μέρα">‹</button>
-    <input type="date" id="dateIn" value="${S.date}"><button class="btn sm" id="nextDay" aria-label="Επόμενη μέρα">›</button></div>
-    <div class="seg" id="trainTg" role="group" aria-label="Τύπος μέρας" title="Αλλάζει μόνο για αυτή τη μέρα"><button data-tr="0" class="${t.train?"":"on"}" aria-pressed="${!t.train}">Ξεκούραση</button><button data-tr="1" class="${t.train?"on":""}" aria-pressed="${!!t.train}">Προπόνηση</button></div></div>
+  const gt=gymToday();
+  if(!S.allLoaded&&!ST.allP)ST.allP=loadAllDays().then(()=>{ST.allP=null;if(S.tab==="today")render()}).catch(()=>{ST.allP=null}); // για το σερί
+  let h=stripHTML()+`<div class="trow">
+    <button class="tsw" id="trainTg" role="switch" aria-checked="${!!t.train}" aria-label="Μέρα προπόνησης (μόνο για αυτή τη μέρα)"><span>Προπόνηση</span><i aria-hidden="true"></i></button>
+    ${gt?gt.act?`<button class="btn sm gtd${gt.pri?" primary":""}" id="gToday" data-act="${gt.act}">${gt.h}</button>`:`<span class="gtd">${gt.h}</span>`:""}</div>
     ${yRest.length?`<section class="card remind"><p class="note">Χθες έμειναν <b>${yRest.length}</b> ${yRest.length===1?"φαγητό":"φαγητά"} χωρίς τικ (${r0(sumItems(yRest).k)} kcal) και δεν μετράνε. Τα έφαγες;</p>
       <div class="row"><button class="btn sm primary" id="rmYes">Ναι, όλα</button><button class="btn sm" id="rmSee">Να τα δω</button><button class="btn sm ghost" id="rmNo">Όχι</button></div></section>`:""}
     <section class="card day">`;
@@ -990,7 +1167,7 @@ function renderToday(){
   h+=`<section class="card sugg"><h3>Για να κλείσεις τη μέρα</h3>`;
   if(Rk<=50&&Rp<=4){h+=`<p class="note">${Rk<-150?"Έχεις ξεπεράσει τις θερμίδες κατά "+r0(-Rk)+" kcal. Αν θες, μίκρυνε μια μερίδα πατώντας πάνω της.":"Η μέρα είναι στον στόχο."}</p>`;S._sugg=[]}
   else{const sg=suggest(Rk,Rp,defSlot);
-    h+=`<div class="row"><span class="small muted">${Rk<0?"Οι θερμίδες πέρασαν, προτιμώ άπαχη πρωτεΐνη. ":""}Στο</span><select id="suggSlot" style="width:auto;padding:5px 8px">${SLOTS.map((x,i)=>`<option value="${i}" ${i===defSlot?"selected":""}>${x.n}${x.t?" ("+x.t+")":""}</option>`).join("")}</select></div>`;
+    h+=`<div class="row"><span class="small muted">${Rk<0?"Οι θερμίδες πέρασαν, προτιμώ άπαχη πρωτεΐνη. ":""}Στο</span><select id="suggSlot" style="width:auto;padding:5px 28px 5px 9px">${SLOTS.map((x,i)=>`<option value="${i}" ${i===defSlot?"selected":""}>${x.n}${x.t?" ("+x.t+")":""}</option>`).join("")}</select></div>`;
     if(!sg.length)h+=`<p class="note">Δεν βρήκα συνδυασμό που να ταιριάζει. Πρόσθεσε τρόφιμα στη λίστα σου.</p>`;
     const fq=x=>`${esc(qtyTxt(x.f,x.q))} ${esc(x.f.name)}`;
     sg.forEach((o,ix)=>{const what=o.meal?esc(o.meal.name)+(o.s!==1?` <span class="muted">×${o.s}</span>`:"")+(o.extra?` <span class="muted">+</span> ${fq(o.extra)}`:""):o.parts.map(fq).join(" + ");
@@ -1000,9 +1177,12 @@ function renderToday(){
   h+=`</section>`+weekHTML();
   main.innerHTML=h;
   const go=iso=>{S.date=iso;loadDay()};
-  byId("prevDay").onclick=()=>go(addDays(S.date,-1));byId("nextDay").onclick=()=>go(addDays(S.date,1));
-  byId("dateIn").onchange=e=>{if(e.target.value)go(e.target.value)};
-  main.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const v=b.dataset.tr==="1";if(v===!!t.train)return;S.day.train=v;saveDay(false);render();toast(v?"Μέρα προπόνησης: +"+r0(+S.body.train.extra||0)+" kcal":"Μέρα ξεκούρασης")});
+  bindStrip();
+  const gT=byId("gToday");if(gT)gT.onclick=()=>{const a=gT.dataset.act,d=S.date;
+    if(a==="new"){S.tab="gym";S.gymOpen=null;window.scrollTo(0,0);render();openNewGym(d);return}
+    if(a==="start"){unlockAudio();gymStart(d)}else if(a.startsWith("tpl:")){unlockAudio();gymNew(d,a.slice(4))}
+    S.tab="gym";S.gymOpen=d;window.scrollTo(0,0);render()};
+  byId("trainTg").onclick=()=>{const v=!t.train;S.day.train=v;hap();saveDay(false);render();toast(v?"Μέρα προπόνησης: +"+r0(+S.body.train.extra||0)+" kcal":"Μέρα ξεκούρασης")};
   main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   main.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{TG=dayTG();openItemSheet(b.dataset.edit)});
   main.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>toggleDone(b.dataset.done));
@@ -1020,7 +1200,7 @@ function renderToday(){
 function openSettings(){
   sheet(`<div class="row between"><h2>Ρυθμίσεις</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
     <h3>Λογαριασμός & αντίγραφα</h3>
-    <p class="note">${AUTH.s?"Συνδεδεμένος ως <b>"+esc(AUTH.s.user&&AUTH.s.user.email||"")+"</b>. Τα δεδομένα συγχρονίζονται με τη βάση.":"Χωρίς λογαριασμό: τα δεδομένα είναι μόνο σε αυτή τη συσκευή."}</p>
+    <p class="note">${AUTH.s?"Συνδεδεμένος ως <b>"+esc(AUTH.s.user&&AUTH.s.user.email||"")+"</b>. Τα δεδομένα συγχρονίζονται με τη βάση.":"Χωρίς λογαριασμό: τα δεδομένα είναι μόνο σε αυτή τη συσκευή."}${ST.syncT?` <span class="muted">Κατάσταση: ${esc(ST.syncT)}.</span>`:""}</p>
     <div class="row">${AUTH.s?'<button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}<button class="btn sm" id="bkDown">Λήψη αντιγράφου</button><button class="btn sm" id="bkUp">Επαναφορά από αρχείο</button></div>
     <p class="note muted small">Έκδοση ${APP_VER.v}<span id="verAt">${APP_VER.at?" · "+APP_VER.at:""}</span></p>`,()=>{
     byId("x").onclick=closeSheet;loadVerTime();
@@ -1035,11 +1215,73 @@ function pinTop(el){const h=document.querySelector("header.top")?.offsetHeight||
 
 /* ---------- Sheets ---------- */
 // SG: φύλλο με φόρμα, {dirty(), save()}· αν έχει αλλαγές, το κλείσιμο (έξω, Κλείσιμο, Esc) ρωτάει πρώτα
-let SG=null;
-function closeSheet(){SG=null;byId("sheetRoot").innerHTML="";if(ST.inboxWait){ST.inboxWait=false;inboxSoon()}}
-function sheet(html,bind,top){SG=null;
-  byId("sheetRoot").innerHTML=`<div class="scrim${top?" top":""}" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  byId("scrim").onclick=e=>{if(e.target.id==="scrim")leave()};bind&&bind()}
+let SG=null,SX=null; // SX: τι κλείνει μαζί με το φύλλο (π.χ. η κάμερα)
+/* Κίνηση: ελατήρια όπως στο iOS (response = χρόνος ενός κύκλου σε δευτ., damping 1 = χωρίς αναπήδηση).
+   Διακόπτονται στη μέση και συνεχίζουν με την ταχύτητα που είχαν (π.χ. το δάχτυλο πιάνει φύλλο που ακόμα ανεβαίνει). */
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spring(from,to,{response=.35,damping=1,v=0,onUpdate,onDone}){
+  const k=(2*Math.PI/response)**2,c=4*Math.PI*damping/response;let x=from,vel=Number.isFinite(v)?v:0,last=performance.now(),raf=0,on=true;
+  const step=now=>{if(!on)return;let dt=Math.min(.05,(now-last)/1000);last=now;
+    while(dt>1e-6){const h=Math.min(dt,1/240);vel+=(-k*(x-to)-c*vel)*h;x+=vel*h;dt-=h}
+    if(Math.abs(x-to)<.4&&Math.abs(vel)<8){on=false;onUpdate(to);onDone&&onDone();return}
+    onUpdate(x);raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+  return{stop(){on=false;cancelAnimationFrame(raf);return{x,v:vel}}}}
+// πόσο θα πήγαινε ακόμα με αυτή την ταχύτητα (px/δευτ.) αν το άφηνες να γλιστρήσει (όπως η κύλιση του iOS)
+const project=v=>v/1000*.998/(1-.998);
+const rubber=(o,dim)=>o*dim*.55/(dim+.55*Math.abs(o)); // αντίσταση όταν τραβάς προς τη λάθος μεριά
+// Δόνηση μόνο σε στιγμές που μετράνε (σετ, «το έφαγα»): στο iPhone με τον διακόπτη του iOS 18, αλλού με vibrate
+const hap=(()=>{let lb=null;return()=>{try{
+  if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){navigator.vibrate&&navigator.vibrate(10);return}
+  if(!lb){lb=document.createElement("label");lb.setAttribute("aria-hidden","true");lb.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0";
+    const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;lb.appendChild(i);document.body.appendChild(lb)}
+  lb.click()}catch(e){}}})();
+document.addEventListener("touchstart",()=>{},{passive:true}); // για να δουλεύει το :active (πάτημα) στο iPhone
+// θέση του φύλλου: y px από τη θέση του (θετικό = προς τα έξω), το σκοτείνιασμα ακολουθεί
+function shY(sc,sh,y){sh._y=y;sh.style.transform=y?`translate3d(0,${(sc.classList.contains("top")?-1:1)*y}px,0)`:"";sc.style.setProperty("--p",Math.max(0,Math.min(1,1-y/(sh.offsetHeight||400))))}
+function shAnim(sc,sh,to,opt={}){if(sh._a){const s=sh._a.stop();if(opt.v==null)opt.v=s.v}
+  sh._a=spring(sh._y||0,to,{response:.38,damping:1,...opt,onUpdate:y=>shY(sc,sh,y),onDone:()=>{sh._a=null;opt.done&&opt.done()}})}
+function sheetIn(sc,sh){if(RM()){sc.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"});return}
+  shY(sc,sh,sh.offsetHeight+24);shAnim(sc,sh,0,{response:.42,damping:1})}
+// το φύλλο που κλείνει φεύγει σε άλλο κουτί (χωρίς id), ώστε ένα νέο να ανοίγει αμέσως από πάνω
+function ghostOut(sc,v=0){if(!sc)return;sc.removeAttribute("id");sc.onclick=null;sc.style.pointerEvents="none";sc.setAttribute("inert","");
+  sc.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));byId("ghosts").appendChild(sc);
+  const sh=sc.querySelector(".sheet");if(!sh||RM()){const a=sc.animate([{opacity:1},{opacity:0}],{duration:RM()?150:200,easing:"ease-out"});a.onfinish=()=>sc.remove();return}
+  shAnim(sc,sh,sh.offsetHeight+40,{response:.32,damping:1,...(v?{v}:{}),done:()=>sc.remove()})}
+function closeSheet(v){if(!Number.isFinite(v))v=0;SG=null; // και ως onclick: το v είναι τότε το συμβάν, όχι ταχύτητα
+  const fx=SX;SX=null;if(fx)try{fx()}catch(e){}
+  const sc=byId("scrim");if(sc){if(document.activeElement&&sc.contains(document.activeElement))document.activeElement.blur();ghostOut(sc,v)}
+  byId("sheetRoot").innerHTML="";if(ST.inboxWait){ST.inboxWait=false;inboxSoon()}}
+const GRAB='<div class="grab" aria-hidden="true"></div>';
+function sheet(html,bind,top){SG=null;SX=null;top=!!top;
+  let sc=byId("scrim"),sh=sc&&sc.querySelector(".sheet");
+  const key=html.slice(0,90),body=top?html+GRAB:GRAB+html;
+  if(sc&&sc.classList.contains("top")===top){ // ίδιο φύλλο με νέο περιεχόμενο: χωρίς κίνηση (ίδια οθόνη: μένει και η κύλιση)
+    const keep=sh.dataset.k===key?sh.scrollTop:0;sh.innerHTML=body;sh.dataset.k=key;sh.scrollTop=keep}
+  else{if(sc)ghostOut(sc);
+    byId("sheetRoot").innerHTML=`<div class="scrim${top?" top":""}" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+    sc=byId("scrim");sh=sc.querySelector(".sheet");sh.dataset.k=key;sheetDrag(sc,sh);sheetIn(sc,sh)}
+  sc.onclick=e=>{if(e.target===sc)leave()};bind&&bind()}
+/* Σύρσιμο: από τη λαβή πάντα, από το περιεχόμενο όταν είναι στην αρχή της κύλισης (όχι μέσα σε πεδίο).
+   Ακολουθεί το δάχτυλο 1:1· στο άφημα, με ταχύτητα ή πάνω από τη μέση, κλείνει· αλλιώς γυρνάει με ελατήριο.
+   Φύλλο με αλλαγές: γυρνάει και ρωτάει «Να κρατήσω τις αλλαγές;». */
+function sheetDrag(sc,sh){let st=null;const top=sc.classList.contains("top");
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1){st=null;return}const t=e.touches[0];
+    st={x:t.clientX,y:t.clientY,dec:null,grab:!!e.target.closest(".grab"),field:!!e.target.closest("input,textarea,select,.xs,.tbl"),pts:[]}},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(!st||!sc.isConnected||!sc.id)return;const t=e.touches[0],dx=t.clientX-st.x,dy=(t.clientY-st.y)*(top?-1:1);
+    if(st.dec==null){if(Math.abs(dx)<2&&Math.abs(dy)<2)return;
+      const atEdge=top?sh.scrollTop+sh.clientHeight>=sh.scrollHeight-1:sh.scrollTop<=0;
+      st.dec=Math.abs(dy)>Math.abs(dx)&&(st.grab||(dy>0&&atEdge&&!st.field&&!top))?"drag":"no";
+      if(st.dec==="drag"){if(sh._a){sh._a.stop();sh._a=null}st.y0=sh._y||0;st.y=t.clientY;const a=document.activeElement;if(a&&sh.contains(a)&&a.blur)a.blur()}}
+    if(st.dec!=="drag")return;if(e.cancelable)e.preventDefault();
+    let y=st.y0+(t.clientY-st.y)*(top?-1:1);if(y<0)y=-rubber(-y,sh.offsetHeight);
+    shY(sc,sh,y);const now=performance.now();st.pts.push([now,y]);while(st.pts.length>2&&now-st.pts[0][0]>90)st.pts.shift()},{passive:false});
+  const end=()=>{const s=st;st=null;if(!s||s.dec!=="drag"||!sc.id)return;
+    const p=s.pts,a=p[0],b=p[p.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,y=sh._y||0,H=sh.offsetHeight;
+    if(y>0&&(y+project(v)>H*.5||v>900)){if(SG&&SG.dirty()){shAnim(sc,sh,0,{response:.35,damping:.82,v:-Math.abs(v)*.2});leave()}
+      else closeSheet(v)}
+    else shAnim(sc,sh,0,{response:.35,damping:.82,v})};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)}
 function leave(){if(!SG||!SG.dirty())return closeSheet();
   const sh=document.querySelector("#sheetRoot .sheet");if(!sh)return closeSheet();
   if(!byId("dirtyQ")){const q=document.createElement("div");q.id="dirtyQ";q.className="dirty";q.setAttribute("role","alertdialog");q.setAttribute("aria-labelledby","dqT");
@@ -1194,8 +1436,8 @@ function startScan(slot,replaceId){
     <video id="cam" playsinline muted autoplay style="width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover"></video>
     <p class="note" id="scanMsg">Άνοιγμα κάμερας… Στόχευσε το barcode της συσκευασίας.</p>
     <div class="row"><input id="bcIn" inputmode="numeric" placeholder="ή γράψε τον αριθμό" class="grow" style="width:auto"><button class="btn primary" id="bcGo">Αναζήτηση</button></div>`,()=>{
-    byId("x").onclick=()=>{stop();closeSheet()};
-    byId("scrim").onclick=e=>{if(e.target.id==="scrim"){stop();closeSheet()}};
+    SX=stop;byId("x").onclick=()=>closeSheet();
+    byId("scrim").onclick=e=>{if(e.target.id==="scrim")closeSheet()};
     byId("bcGo").onclick=()=>{const v=byId("bcIn").value.replace(/\D/g,"");if(v.length>=6)found(v)};
     const msg=t=>{const m=byId("scanMsg");if(m)m.textContent=t};
     (async()=>{
@@ -1256,7 +1498,8 @@ function renderPlan(){
   let h=`<div class="seg"><button id="sub-plan" class="${S.sub==="plan"?"on":""}">Πρόγραμμα</button><button id="sub-shop" class="${S.sub==="shop"?"on":""}">Λίστα για ψώνια</button></div>`;
   if(S.sub==="shop"){main.innerHTML=h+shopHTML();bindPlanSeg();bindShop();return}
   h+=`<p class="note">Κάθε μέρα ξεκινά από εδώ. Πάτα «+» για να βάλεις συνταγή ή υλικό, ή πάτα κάτι για να αλλάξεις ποσότητα. Τις αλλαγές μιας συγκεκριμένης μέρας τις κάνεις στο «Σήμερα».</p>`;
-  h+=`<div class="pjump">${DSH.map((dn,d)=>`<button class="chip${d===wd(todayISO())?" sel":""}" data-pj="${d}" aria-label="${DAYS[d]}">${dn}</button>`).join("")}</div>`;
+  // περίγραμμα = σήμερα, μαύρο = η μέρα που βλέπεις τώρα (αλλάζει όσο κυλάς)
+  h+=`<div class="pjump" role="navigation" aria-label="Μέρες">${DSH.map((dn,d)=>`<button class="chip${d===wd(todayISO())?" td":""}${d===0?" sel":""}" data-pj="${d}" aria-label="${DAYS[d]}${d===wd(todayISO())?" (σήμερα)":""}">${dn}</button>`).join("")}</div>`;
   const sg=x=>(x>=0?"+":"−")+Math.abs(x);
   DAYS.forEach((dn,d)=>{const row=S.plan.days[d].filter(validItem),s=sumItems(row),t=targetFor(!!S.body.train.days[d]),dk=s.k-t.k,dp=s.p-t.p;
     h+=`<section class="card day" id="pd-${d}"><div class="row between" style="padding-top:8px"><h3>${dn}${S.body.train.days[d]?' <span class="chip on" style="padding:2px 8px">Προπόνηση</span>':""}</h3>
@@ -1269,9 +1512,16 @@ function renderPlan(){
       h+=`</div>`});
     h+=`</section>`});
   main.innerHTML=h;bindPlanSeg();
-  main.querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{const el=byId("pd-"+b.dataset.pj),hh=document.querySelector("header.top")?.offsetHeight||0;scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-hh-8),behavior:"smooth"})});
+  main.querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{const el=byId("pd-"+b.dataset.pj),pj=main.querySelector(".pjump"),hh=(document.querySelector("header.top")?.offsetHeight||0)+(pj?pj.offsetHeight:0);
+    scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-hh-8),behavior:RM()?"auto":"smooth"})});
   main.querySelectorAll("[data-padd]").forEach(b=>b.onclick=()=>{const [d,i]=b.dataset.padd.split(":").map(Number);TG=planTG(d);openAddSheet(i)});
   main.querySelectorAll("[data-pedit]").forEach(b=>b.onclick=()=>{const [d,id]=b.dataset.pedit.split(":");TG=planTG(+d);openItemSheet(id)})}
+// ποια μέρα του προγράμματος φαίνεται κάτω από τις μέρες που κολλάνε πάνω
+function planSpy(){if(S.tab!=="plan"||S.sub!=="plan")return;const pj=main.querySelector(".pjump");if(!pj)return;
+  const lim=pj.getBoundingClientRect().bottom+Math.min(140,innerHeight*.2);let cur=0;
+  for(let d=0;d<7;d++){const el=byId("pd-"+d);if(el&&el.getBoundingClientRect().top<=lim)cur=d}
+  if(scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=6;
+  pj.querySelectorAll("[data-pj]").forEach(b=>{const on=+b.dataset.pj===cur;b.classList.toggle("sel",on);if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})}
 function bindPlanSeg(){byId("sub-plan").onclick=()=>{S.sub="plan";render()};byId("sub-shop").onclick=async()=>{S.sub="shop";render();
   const ws=weekStart(todayISO());await loadDocs([0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>addDays(ws,i)));if(S.tab==="plan"&&S.sub==="shop")render()}}
 function shopDates(){const t=todayISO(),ws=weekStart(t);
@@ -1461,27 +1711,47 @@ async function deleteMeal(id){
   syncPlan()}
 
 /* ---------- Το σώμα μου ---------- */
+const ACT=[["1.2","Καθιστική, χωρίς γυμναστική","Καθιστική"],["1.375","Ελαφριά: 1–3 προπονήσεις/εβδ.","Ελαφριά δραστηριότητα"],["1.55","Μέτρια: 3–5 προπονήσεις/εβδ.","Μέτρια δραστηριότητα"],["1.725","Υψηλή: 6–7 προπονήσεις/εβδ. ή όρθια δουλειά + γυμναστική","Υψηλή δραστηριότητα"],["1.9","Πολύ υψηλή: βαριά σωματική δουλειά + καθημερινή προπόνηση","Πολύ υψηλή δραστηριότητα"]];
+// μέτρηση της μέρας: βάρος και μεζούρα· ενημερώνει και τα στοιχεία (ίδια λογική με την παλιά «Καταγραφή σημερινής μέτρησης»)
+function openMeas(){const pr=S.body.profile,F=[["weight","Βάρος (κιλά)","0.1"],["waist","Μέση (αφαλός)","0.5"],["neck","Λαιμός","0.5"],...(pr.sex==="f"?[["hip","Γοφοί","0.5"]]:[]),["chest","Στήθος","0.5"],["arm","Μπράτσο","0.5"],["thigh","Μηρός","0.5"]];
+  sheet(`<div class="row between"><h2>Νέα μέτρηση · ${fmtD(todayISO())}</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
+    <div class="form">${F.map(([k,l,st])=>`<label class="field"><span>${l}</span><input data-mf="${k}" type="number" inputmode="decimal" step="${st}" value="${esc(pr[k])}"></label>`).join("")}</div>
+    <p class="note">Ξεκινά από τις τελευταίες τιμές σου (εκ. για τη μεζούρα). Λαιμός: κάτω από το καρύδι. Μέση: στο ύψος του αφαλού, χαλαρή κοιλιά, μετά την εκπνοή. Μέτρα το πρωί πριν το φαγητό.</p>
+    <div class="row"><button class="btn primary" id="ok">Καταγραφή</button></div>`,()=>{
+    byId("x").onclick=leave;const f0=formSnap();SG={dirty:()=>formSnap()!==f0,save:()=>byId("ok").click()};
+    byId("ok").onclick=()=>{const v={};document.querySelectorAll("#sheetRoot [data-mf]").forEach(i=>v[i.dataset.mf]=i.value.trim());if(!(+v.weight)){toast("Βάλε βάρος");return}
+      Object.assign(pr,v);const c2=bodyCalc(),hist=S.body.history;
+      const e={date:todayISO(),weight:+pr.weight||null,waist:+pr.waist||null,neck:+pr.neck||null,chest:+pr.chest||null,arm:+pr.arm||null,thigh:+pr.thigh||null,bf:c2.bf?r1(c2.bf):null};
+      const ix=hist.findIndex(x=>x.date===e.date);if(ix>=0)hist[ix]=e;else hist.push(e);hist.sort((a,b)=>a.date<b.date?-1:1);saveBody();closeSheet();render();toast("Η μέτρηση καταγράφηκε")}})}
+/* Πρώτα η πορεία (σώμα, αποτελέσματα, διατροφή), μετά ο στόχος· τα στοιχεία μαζεύονται σε μία γραμμή όταν είναι συμπληρωμένα */
 function renderBody(){
-  const pr=S.body.profile,c=bodyCalc();
+  const pr=S.body.profile,c=bodyCalc(),filled=+pr.age>0&&+pr.height>0&&+pr.weight>0,open=!filled||S.bodyEd;
   const fld=(k,label,extra="")=>`<label class="field"><span>${label}</span><input id="b-${k}" data-b="${k}" type="number" inputmode="decimal" value="${esc(pr[k])}" ${extra}></label>`;
-  let h=`<section class="card"><h3>Στοιχεία</h3>
+  const form=`<section class="card" id="bForm"><div class="row between"><h3>Στοιχεία</h3>${filled?'<button class="btn sm" id="bDone">Τέλος</button>':""}</div>
    <div class="form">
     <label class="field"><span>Φύλο</span><select id="b-sex" data-b="sex"><option value="m" ${pr.sex!=="f"?"selected":""}>Άνδρας</option><option value="f" ${pr.sex==="f"?"selected":""}>Γυναίκα</option></select></label>
     ${fld("age","Ηλικία")}${fld("height","Ύψος (εκ.)")}${fld("weight","Βάρος (κιλά)",'step="0.1"')}</div>
    <label class="field"><span>Δραστηριότητα</span><select id="b-activity" data-b="activity">
-    ${[["1.2","Καθιστική, χωρίς γυμναστική"],["1.375","Ελαφριά: 1–3 προπονήσεις/εβδ."],["1.55","Μέτρια: 3–5 προπονήσεις/εβδ."],["1.725","Υψηλή: 6–7 προπονήσεις/εβδ. ή όρθια δουλειά + γυμναστική"],["1.9","Πολύ υψηλή: βαριά σωματική δουλειά + καθημερινή προπόνηση"]]
-     .map(([v,l])=>`<option value="${v}" ${pr.activity===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    ${ACT.map(([v,l])=>`<option value="${v}" ${pr.activity===v?"selected":""}>${l}</option>`).join("")}</select></label>
    <span class="label">Μετρήσεις με μεζούρα (εκ.)</span>
    <div class="form">${fld("neck","Λαιμός",'step="0.5"')}${fld("waist","Μέση (αφαλός)",'step="0.5"')}${pr.sex==="f"?fld("hip","Γοφοί",'step="0.5"'):""}${fld("chest","Στήθος",'step="0.5"')}${fld("arm","Μπράτσο",'step="0.5"')}${fld("thigh","Μηρός",'step="0.5"')}</div>
-   <p class="note">Λαιμός: κάτω από το καρύδι. Μέση: στο ύψος του αφαλού, χαλαρή κοιλιά, μετά την εκπνοή. Μέτρα το πρωί πριν το φαγητό.</p>
-   <button class="btn primary" id="logMeas" style="align-self:flex-start">Καταγραφή σημερινής μέτρησης</button></section>`;
-  if(!c.ok)h+=`<section class="card"><p class="note">Συμπλήρωσε ηλικία, ύψος και βάρος για να δεις λίπος σώματος, μεταβολισμό και θερμίδες συντήρησης.</p></section>`;
-  else h+=`<section class="card"><h3>Αποτελέσματα</h3><div class="stats">
+   <p class="note">${filled?"Οι αλλαγές εδώ δεν γράφονται στην πορεία· για αυτό είναι η «Νέα μέτρηση».":"Συμπλήρωσε ηλικία, ύψος και βάρος για να δεις λίπος σώματος, μεταβολισμό και θερμίδες συντήρησης."}</p></section>`;
+  const actS=(ACT.find(a=>a[0]===pr.activity)||[])[2]||"";
+  const line=`<section class="card"><div class="prof"><div class="grow"><h3>Στοιχεία</h3><span class="small muted">${pr.sex==="f"?"Γυναίκα":"Άνδρας"} · ${esc(pr.age)} ετών · ${esc(pr.height)} εκ.${actS?" · "+actS:""}</span></div><button class="btn sm" id="bEdit">Αλλαγή</button></div></section>`;
+  const hist=S.body.history;
+  const top=!filled||S.bodyEd==="top";let h=top?form:"";
+  h+=`<section class="card"><div class="row between"><h3>Πορεία σώματος</h3><button class="btn sm primary" id="newMeas">Νέα μέτρηση</button></div>`;
+  if(!hist.length)h+=`<p class="note">Δεν έχεις καταγράψει μέτρηση ακόμα. Κάνε μία την εβδομάδα, ίδια μέρα και ώρα.</p>`;
+  else h+=weightChart(hist)+`<div class="tbl"><table><thead><tr>${["Ημ/νία","Βάρος","Μέση","Λαιμός","Λίπος","Στήθος","Μπράτσο","Μηρός",""].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
+    ${hist.slice().reverse().map((e,i)=>`<tr>${[e.date.split("-").reverse().join("/"),e.weight||"—",e.waist||"—",e.neck||"—",e.bf?r1(e.bf)+"%":"—",e.chest||"—",e.arm||"—",e.thigh||"—"].map(x=>`<td>${x}</td>`).join("")}<td><button class="btn ghost sm" data-hd="${hist.length-1-i}" aria-label="Διαγραφή μέτρησης ${fmtD(e.date)}">×</button></td></tr>`).join("")}</tbody></table></div>`;
+  h+=`</section>`;
+  if(c.ok)h+=`<section class="card"><h3>Αποτελέσματα</h3><div class="stats">
      <div class="stat"><span class="label">Λίπος σώματος</span><span class="x">${c.bf?r1(c.bf)+"%":"—"}</span><span class="small muted">${c.bf?"μέθοδος US Navy":"βάλε λαιμό & μέση"}</span></div>
      <div class="stat"><span class="label">Άλιπη μάζα</span><span class="x">${c.lbm?r1(c.lbm)+" κ.":"—"}</span><span class="small muted">${c.fat?"λίπος "+r1(c.fat)+" κ.":""}</span></div>
      <div class="stat"><span class="label">Μεταβολισμός</span><span class="x">${r0(c.bmr)}</span><span class="small muted">kcal σε ηρεμία</span></div>
      <div class="stat"><span class="label">ΔΜΣ</span><span class="x">${r1(c.bmi)}</span><span class="small muted">${c.whtr?"μέση/ύψος "+c.whtr.toFixed(2):""}</span></div></div>
      <p class="note">Θερμίδες συντήρησης περίπου <b>${r0(c.tdee/10)*10} kcal</b> τη μέρα. Εκτίμηση${c.katch?" (μέσος όρος Mifflin-St Jeor και Katch-McArdle)":" (Mifflin-St Jeor)"}. Μετά από 2–3 εβδομάδες κοίτα την πορεία του βάρους: αν μένει σταθερό ενώ θες γράμμωση, κατέβασε 150–200 kcal.</p></section>`;
+  h+=`<section class="card"><h3>Πορεία διατροφής</h3><div id="nutriHist"><p class="note">Φόρτωση…</p></div></section>`;
   const tr=S.body.train,mn=S.body.manual;
   const fatLine=(k,p,c)=>{const f=fatOf(k,p,c);return f<0?`<span style="color:var(--warn)">Πρωτεΐνη και υδατάνθρακες ξεπερνούν τις θερμίδες κατά ${r0(-f*9)} kcal.</span>`
     :`Λιπαρά: <b style="color:var(--fat)">${r0(f)} γρ.</b> <span class="muted">(${k>0?r0(f*900/k):0}% των θερμίδων, ό,τι μένει)</span>`};
@@ -1492,25 +1762,21 @@ function renderBody(){
     <label class="field"><span>Μέρα προπόνησης: + kcal</span><input id="tex" type="number" inputmode="decimal" step="50" value="${tr.extra}"></label></div>
     <span class="small" id="fatLine">${fatLine(+mn.kcal||0,+mn.p||0,+mn.c||0)}</span>
     <div class="field"><span>Συνήθεις μέρες προπόνησης</span><div class="days7">${DSH.map((d,i)=>`<label class="chip ${tr.days[i]?"on":""}"><input type="checkbox" id="td-${i}" data-td="${i}" ${tr.days[i]?"checked":""}> ${d}</label>`).join("")}</div></div>
-    <p class="note">Στις μέρες προπόνησης ο στόχος ανεβαίνει κατά ${r0(+tr.extra||0)} kcal, που πάνε στους υδατάνθρακες (+${r0((+tr.extra||0)/4)} γρ.). Αλλάζεις μια συγκεκριμένη μέρα από το κουμπί στο «Σήμερα».</p></section>`;
-  h+=`<section class="card"><h3>Πορεία διατροφής</h3><div id="nutriHist"><p class="note">Φόρτωση…</p></div></section>`;
-  const hist=S.body.history;
-  h+=`<section class="card"><h3>Πορεία σώματος</h3>`;
-  if(!hist.length)h+=`<p class="note">Δεν έχεις καταγράψει μέτρηση ακόμα. Κάνε μία την εβδομάδα, ίδια μέρα και ώρα.</p>`;
-  else h+=weightChart(hist)+`<div class="tbl"><table><thead><tr>${["Ημ/νία","Βάρος","Μέση","Λαιμός","Λίπος","Στήθος","Μπράτσο","Μηρός",""].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
-    ${hist.slice().reverse().map((e,i)=>`<tr>${[e.date.split("-").reverse().join("/"),e.weight||"—",e.waist||"—",e.neck||"—",e.bf?r1(e.bf)+"%":"—",e.chest||"—",e.arm||"—",e.thigh||"—"].map(x=>`<td>${x}</td>`).join("")}<td><button class="btn ghost sm" data-hd="${hist.length-1-i}" aria-label="Διαγραφή">×</button></td></tr>`).join("")}</tbody></table></div>`;
-  h+=`</section>`;
+    <p class="note">Στις μέρες προπόνησης ο στόχος ανεβαίνει κατά ${r0(+tr.extra||0)} kcal, που πάνε στους υδατάνθρακες (+${r0((+tr.extra||0)/4)} γρ.). Αλλάζεις μια συγκεκριμένη μέρα από το κουμπί στο «Σήμερα». Από αυτές βγαίνει και το «Εβδομάδα 2 / ${tr.days.filter(Boolean).length||"…"}» στην Προπόνηση.</p></section>`;
+  if(!top)h+=open?form:line;
   main.innerHTML=h;
-  main.querySelectorAll("[data-b]").forEach(el=>el.onchange=()=>{pr[el.dataset.b]=el.value;saveBody();render()});
+  // πρώτη συμπλήρωση: η φόρμα μένει πάνω και ανοιχτή μέχρι το «Τέλος»
+  main.querySelectorAll("[data-b]").forEach(el=>el.onchange=()=>{pr[el.dataset.b]=el.value;if(!filled)S.bodyEd="top";saveBody();render()});
   [["mk2","kcal"],["mp2","p"],["mc2","c"]].forEach(([i,k])=>{const el=byId(i);
     el.oninput=()=>{byId("fatLine").innerHTML=fatLine(num(byId("mk2").value),num(byId("mp2").value),num(byId("mc2").value))};
     el.onchange=()=>{S.body.manual[k]=num(el.value);saveBody()}});
   byId("tex").onchange=e=>{S.body.train.extra=num(e.target.value);saveBody();render()};
   main.querySelectorAll("[data-td]").forEach(c=>c.onchange=()=>{S.body.train.days[+c.dataset.td]=c.checked;saveBody();render()});
-  byId("logMeas").onclick=()=>{const c2=bodyCalc();if(!(+pr.weight)){toast("Βάλε πρώτα βάρος");return}
-    const e={date:todayISO(),weight:+pr.weight||null,waist:+pr.waist||null,neck:+pr.neck||null,chest:+pr.chest||null,arm:+pr.arm||null,thigh:+pr.thigh||null,bf:c2.bf?r1(c2.bf):null};
-    const ix=hist.findIndex(x=>x.date===e.date);if(ix>=0)hist[ix]=e;else hist.push(e);hist.sort((a,b)=>a.date<b.date?-1:1);saveBody();render();toast("Η μέτρηση καταγράφηκε")};
-  main.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{hist.splice(+b.dataset.hd,1);saveBody();render()});
+  byId("newMeas").onclick=()=>{if(!filled){toast("Συμπλήρωσε πρώτα ηλικία, ύψος και βάρος");byId("b-age").focus();return}openMeas()};
+  const be=byId("bEdit");if(be)be.onclick=()=>{S.bodyEd=true;render();const f=byId("bForm");if(f)scrollTo({top:Math.max(0,f.getBoundingClientRect().top+scrollY-(document.querySelector("header.top")?.offsetHeight||0)-8),behavior:RM()?"auto":"smooth"})};
+  const bd=byId("bDone");if(bd)bd.onclick=()=>{S.bodyEd=false;render()};
+  main.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{const ix=+b.dataset.hd,e=hist[ix];hist.splice(ix,1);saveBody();render();
+    toast("Η μέτρηση "+fmtD(e.date)+" διαγράφηκε",{label:"Αναίρεση",fn:()=>{if(hist.some(x=>x.date===e.date))return;hist.push(e);hist.sort((a,b)=>a.date<b.date?-1:1);saveBody();render()}})});
   (S.allLoaded?Promise.resolve():loadAllDays()).then(()=>{const el=byId("nutriHist");if(el&&S.tab==="body")el.innerHTML=nutriHistHTML()})}
 
 function nutriHistHTML(){
@@ -1561,7 +1827,8 @@ function weightChart(hist){
   </svg></div>`}
 
 /* ---------- Προπόνηση ---------- */
-/* έγγραφο gym:YYYY-MM-DD = {title, ex:[{n, m:"w"|"bw"|"t", sets:[{w,r,s,dr?}], ss?, nt?}], t0?, t1?, ta?, pl?, nt?} · r αριθμός ή "max" · διαγραφή = {deleted:true}
+/* έγγραφο gym:YYYY-MM-DD = {title, ex:[{n, m:"w"|"bw"|"t", sets:[{w,r,s,dr?}], ss?, nt?, rg?}], t0?, t1?, ta?, pl?, nt?} · r αριθμός ή "max" · διαγραφή = {deleted:true}
+   rg = [από, έως] εύρος επαναλήψεων της άσκησης (π.χ. [8,10]), από το οποίο βγαίνει η πρόταση κιλών για την επόμενη φορά
    t0/t1 = έναρξη/τέλος (ms), ta = τελευταία καταγραφή σετ · pl = σχέδιο του coach (από το ταχυδρομείο), nt = σημείωση του coach
    Σχέδιο που δεν έγινε (pl, χωρίς σετ, χωρίς χρονόμετρο) σε μέρα που πέρασε: δεν μετράει πουθενά, μένει μόνο ως «Όπως …» στη «+ Νέα». */
 const GDAYS=["ΔΕΥΤΕΡΑ","ΤΡΙΤΗ","ΤΕΤΑΡΤΗ","ΠΕΜΠΤΗ","ΠΑΡΑΣΚΕΥΗ","ΣΑΒΒΑΤΟ","ΚΥΡΙΑΚΗ"];
@@ -1585,8 +1852,8 @@ function setTxt(st,m){if(m==="t")return st.s!=null?st.s+"″":"—";const r=st.r
 const setsTxt=e=>e.sets.map((s,k)=>(k?(s.dr?" ↓":" · "):"")+setTxt(s,e.m||"w")).join("");
 const mainSets=e=>e.sets.filter(s=>!s.dr).length; // τα drop δεν μετράνε ως ξεχωριστά σετ
 const dropW=w=>w==null?null:Math.max(0,Math.round(w*.8/2.5)*2.5); // drop: ~20% λιγότερα κιλά, στρογγυλά στα 2,5
-// αντίγραφο άσκησης για νέα προπόνηση: ίδια κιλά, κενές επαναλήψεις, κρατάει drop και σούπερ σετ
-const exCopy=(e,link)=>({n:e.n,m:e.m||"w",...(link&&e.ss?{ss:true}:{}),sets:e.sets.map(x=>({w:x.w,r:null,s:null,...(x.dr?{dr:true}:{})}))});
+// αντίγραφο άσκησης για νέα προπόνηση: ίδια κιλά, κενές επαναλήψεις, κρατάει drop, σούπερ σετ και εύρος (και αυτό της σημείωσης του coach)
+const exCopy=(e,link)=>{const rg=rgOf(e);return{n:e.n,m:e.m||"w",...(rg?{rg}:{}),...(link&&e.ss?{ss:true}:{}),sets:e.sets.map(x=>({w:x.w,r:null,s:null,...(x.dr?{dr:true}:{})}))}};
 function exStat(e){const m=e.m||"w",ok=e.sets.filter(s=>m==="t"?s.s!=null:s.r!=null);if(!ok.length)return null;
   if(m==="t"){const v=Math.max(...ok.map(s=>s.s));return{m,v,cmp:v,txt:v+"″",unit:"δευτ."}}
   const ws=ok.filter(s=>s.w!=null);
@@ -1595,6 +1862,66 @@ function exStat(e){const m=e.m||"w",ok=e.sets.filter(s=>m==="t"?s.s!=null:s.r!=n
   return{m,v:top,cmp:Math.max(...ws.map(s=>s.w*(1+repN(s.r)/30))),vol:ws.reduce((a,s)=>a+s.w*repN(s.r),0),txt:kg(top)+" kg × "+(reps||"max"),unit:"kg"}}
 function exHistory(key){const out=[];gymDates().reverse().forEach(d=>(S.gym[d].ex||[]).forEach(e=>{if(exKey(e.n)===key){const st=exStat(e);if(st)out.push({d,e,st})}}));return out}
 function prevEx(key,before){for(const d of gymDates()){if(d>=before)continue;const e=(S.gym[d].ex||[]).find(x=>exKey(x.n)===key&&exStat(x));if(e)return{d,e}}return null}
+/* Εύρος επαναλήψεων e.rg=[από, έως] (ή από τη σημείωση του coach, π.χ. «3×6–10») και διπλή πρόοδος:
+   όλα τα κανονικά σετ της προηγούμενης φοράς στο πάνω όριο → +κιλά (τα επόμενα που έχεις ήδη σηκώσει σε αυτή την άσκηση, ως +15%,
+   αλλιώς +2,5 · κάτω από 10 κιλά +1) και στόχος το κάτω όριο· αλλιώς ίδια κιλά και +1 επανάληψη ανά σετ (ως το πάνω όριο).
+   Χωρίς εύρος: ίδια κιλά, +1 επανάληψη. Σχέδιο του coach (pl): τα κιλά του μένουν, η εφαρμογή δείχνει μόνο τον στόχο επαναλήψεων.
+   Ίδιοι κανόνες στο .claude/skills/diatrofi-coach/queries/gym_next.sql. */
+const rgIn=x=>Array.isArray(x)&&x.length===2&&Number.isInteger(+x[0])&&Number.isInteger(+x[1])&&+x[0]>=1&&+x[1]>+x[0]&&+x[1]<=50?[+x[0],+x[1]]:null;
+function rgOf(e){if(!e)return null;const r=rgIn(e.rg);if(r)return r;const t=String(e.nt||"");
+  const m=t.match(/[×x]\s*(\d{1,2})(?!\d)\s*[–—\-−]\s*(\d{1,2})(?!\d)(?!\s*(?:[΄'′"″]|λεπτ|δευτ|min|sec))/i)||t.match(/(\d{1,2})(?!\d)\s*[–—\-−]\s*(\d{1,2})(?!\d)\s*(?:επαν|reps?)/i);
+  return m?rgIn([+m[1],+m[2]]):null}
+const rgTxt=r=>r?r[0]+"–"+r[1]:"";
+const isLog=(st,m)=>m==="t"?st.s!=null:st.r!=null;
+const exDone=e=>e.sets.length>0&&e.sets.every(st=>isLog(st,e.m||"w"));
+function nextW(k,top){let b=null;exHistory(k).forEach(o=>o.e.sets.forEach(x=>{if(x.w!=null&&!x.dr&&x.w>top+.01&&x.w<=top*1.15+.01&&(b==null||x.w<b))b=x.w}));
+  return b!=null?b:Math.round((top+(top<10?1:2.5))*100)/100}
+// πρόταση από την τελευταία φορά πριν από τη μέρα d: {rg, pv, top: κορυφαία κιλά τότε, w: κιλά τώρα, up, r: επαναλήψεις-στόχος}
+function sugOf(e,d){const m=e.m||"w";if(m==="t")return null;const pv=prevEx(exKey(e.n),d);if(!pv||(pv.e.m||"w")!==m)return null;
+  const rg=rgOf(e)||rgOf(pv.e),ps=pv.e.sets.filter(x=>!x.dr),dn=ps.filter(x=>typeof x.r==="number");if(!dn.length)return null;
+  const cl=r=>rg?Math.min(rg[1],Math.max(rg[0],r)):r;
+  if(m==="bw")return{m,rg,pv,top:null,w:null,up:false,r:cl(Math.min(...dn.map(x=>x.r))+1)};
+  const ws=dn.filter(x=>x.w!=null);if(!ws.length)return null;
+  const top=Math.max(...ws.map(x=>x.w)),up=!!rg&&ps.every(x=>typeof x.r==="number"&&x.r>=rg[1]);
+  return{m,rg,pv,top,up,w:up?nextW(exKey(e.n),top):top,r:up?rg[0]:cl(Math.min(...ws.filter(x=>x.w===top).map(x=>x.r))+1)}}
+// επαναλήψεις-στόχος για το σετ j, από τα κιλά που έχει τώρα: βαρύτερα → κάτω όριο, ίδια → +1, ελαφρύτερα → πάνω όριο
+function tgtR(e,j,sg){if(!sg)return null;const st=e.sets[j],p=sg.pv.e.sets[j],rg=sg.rg,cl=r=>rg?Math.min(rg[1],Math.max(rg[0],r)):r;
+  const pr=p&&typeof p.r==="number"?p.r:null;
+  if(st.dr)return p&&p.dr&&pr!=null?pr:null;
+  if(pr==null||p.dr)return sg.r;
+  if(sg.m==="bw")return cl(pr+1);
+  const w=st.w,pw=p.w;if(w==null||pw==null)return sg.r;
+  if(w>pw+.01)return rg?rg[0]:pr;
+  if(w<pw-.01)return rg?rg[1]:pr+1;
+  return cl(pr+1)}
+// αντίγραφο για νέα προπόνηση με την πρόοδο: τα σετ με τα κορυφαία κιλά της προηγούμενης φοράς παίρνουν τα νέα κιλά (τα drop ακολουθούν)
+function exNext(e,d,link=true){const c=exCopy(e,link),sg=(c.m||"w")==="w"?sugOf(c,d):null;
+  if(sg&&sg.up)exW(c,w=>Math.abs(w-sg.top)<.01?sg.w:w);return c}
+// «Σήμερα: 75 kg × 8–10 (+2,5)» ή «Σήμερα: 72,5 kg × 9 · εύρος 8–10»
+function sugLine(e,sg,now){if(!sg)return "";const rg=sg.rg,lb=now?"Σήμερα":"Στόχος";
+  if(sg.m==="bw")return `${lb}: <b>${sg.r} επαν.</b>`;
+  const ms=e.sets.map((x,j)=>({x,j})).filter(o=>!o.x.dr&&o.x.w!=null);if(!ms.length)return "";
+  const top=Math.max(...ms.map(o=>o.x.w)),j=ms.find(o=>o.x.w===top).j,dw=Math.round((top-sg.top)*100)/100,tr=tgtR(e,j,sg);
+  const reps=rg&&dw>0?rgTxt(rg):tr!=null?String(tr):rgTxt(rg);
+  return `${lb}: <b>${kg(top)} kg × ${reps}</b>${dw>0?` <span class="up">(+${kg(dw)})</span>`:dw<0?` <span class="muted">(${kg(dw)})</span>`:""}${rg&&!(dw>0)?` <span class="muted">· εύρος ${rgTxt(rg)}</span>`:""}`}
+/* Επόμενη στη σειρά (όχι κατά μέρα της εβδομάδας): σχέδιο coach για αυτή τη μέρα → σχέδιο που δεν έγινε (ως 10 μέρες πίσω)
+   → το επόμενο σχέδιο (ως 7 μέρες μπροστά) → ό,τι ακολούθησε την προηγούμενη φορά την τελευταία σου προπόνηση (Push → Pull …).
+   Επιστρέφει τη μέρα της προπόνησης που γίνεται πρότυπο, ή null. */
+function gymNext(d){const plans=Object.keys(S.gym).filter(k=>gymPlan(S.gym[k])).sort();
+  if(plans.includes(d))return d;
+  const past=plans.filter(k=>k<d&&k>=addDays(d,-10));if(past.length)return past[0];
+  const fut=plans.filter(k=>k>d&&k<=addDays(d,7));if(fut.length)return fut[0];
+  const done=Object.keys(S.gym).filter(k=>k<d&&gymOn(k)&&gymLogged(S.gym[k])).sort();if(!done.length)return null;
+  const seq=done.map(k=>exKey(S.gym[k].title)),last=seq[seq.length-1];let nk=null;
+  for(let i=seq.length-2;i>=0;i--)if(seq[i]===last&&seq[i+1]!==last){nk=seq[i+1];break}
+  if(nk==null){const at={};done.forEach((k,i)=>{at[seq[i]]=k});
+    nk=Object.keys(at).filter(t=>t!==last&&at[t]>=addDays(d,-42)).sort((a,b)=>at[a]<at[b]?-1:1)[0]??last}
+  for(let i=done.length-1;i>=0;i--)if(seq[i]===nk)return done[i];return null}
+// νέα προπόνηση τη μέρα d από πρότυπο (σχέδιο coach: όπως είναι και φεύγει από την παλιά μέρα· αλλιώς ασκήσεις με την πρόοδο)
+function gymNew(d,tpl){const src=tpl&&S.gym[tpl],mv=src&&gymPlan(src)&&tpl!==d;
+  S.gym[d]=mv?{title:src.title,ex:clone(src.ex),pl:true,...(src.nt?{nt:src.nt}:{})}:{title:src?src.title:"",ex:src?src.ex.map(e=>exNext(e,d)):[]};
+  if(mv){S.gym[tpl]={deleted:true};saveGym(tpl)}
+  if(d===todayISO())gymStart(d);else saveGym(d)}
 function allExercises(){const map={};gymDates().forEach(d=>(S.gym[d].ex||[]).forEach(e=>{const k=exKey(e.n);if(k&&!map[k])map[k]={k,n:e.n.trim(),last:d}}));return Object.values(map)}
 
 /* εισαγωγή από σημειώσεις κινητού */
@@ -1629,9 +1956,13 @@ function parseNotes(txt){ // μία ή περισσότερες προπονήσ
   return outs.map(w=>({...w,ex:w.ex.filter(e=>e.sets.length).map(e=>({n:e.n,m:e.sets.some(s=>s.s!=null)?"t":e.sets.every(s=>s.w==null)?"bw":"w",sets:e.sets}))})).filter(w=>w.ex.length)}
 
 /* προβολές */
-function gymStatsHTML(){const t=todayISO(),ws=weekStart(t),ds=gymDates().filter(d=>!gymPlan(S.gym[d]));
-  const w=ds.filter(d=>d>=ws&&d<=t).length,m=ds.filter(d=>d.startsWith(t.slice(0,7))).length;
-  return `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><span class="label">Εβδομάδα</span><span class="x">${w}</span></div><div class="stat"><span class="label">Μήνας</span><span class="x">${m}</span></div><div class="stat"><span class="label">Σύνολο</span><span class="x">${ds.length}</span></div></div>`}
+/* συνέπεια: εβδομάδα «2 / 4» (από τις συνήθεις μέρες προπόνησης στο «Σώμα»), εβδομάδες στη σειρά που έγιναν όλες, σύνολο */
+function gymStatsHTML(){const t=todayISO(),ws=weekStart(t),ds=gymDates().filter(d=>!gymPlan(S.gym[d])&&d<=t);
+  const N=S.body.train.days.filter(Boolean).length,need=Math.max(1,N),inW=w=>ds.filter(d=>d>=w&&d<addDays(w,7)).length,w=inW(ws),m=ds.filter(d=>d.startsWith(t.slice(0,7))).length;
+  let st=0;for(let k=w>=need?0:1;k<160;k++){if(inW(addDays(ws,-7*k))>=need)st++;else break}
+  return `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><span class="label">Εβδομάδα</span><span class="x">${w}${N?`<small> / ${N}</small>`:""}</span><span class="small muted">${!N?"προπονήσεις":w>=N?"✓ έγιναν όλες":"έμειν"+(N-w===1?"ε 1":"αν "+(N-w))}</span></div>
+    <div class="stat"><span class="label">Σερί</span><span class="x">${st}<small> εβδ.</small></span><span class="small muted">${N?"με "+N+" την εβδομάδα":"με προπόνηση"}</span></div>
+    <div class="stat"><span class="label">Σύνολο</span><span class="x">${ds.length}</span><span class="small muted">${m} αυτόν τον μήνα</span></div></div>`}
 function renderGym(){
   if(S.gymOpen&&gymOn(S.gymOpen)||S.gymOpen&&S.gym[S.gymOpen]&&!S.gym[S.gymOpen].deleted)return renderGymEdit();
   S.gymOpen=null;
@@ -1648,12 +1979,12 @@ function renderGym(){
       <p class="note">↑ ↓ σε σχέση με την προηγούμενη φορά. Για ασκήσεις με κιλά μετράει το καλύτερο σετ (κιλά και επαναλήψεις μαζί), οπότε και 1 επανάληψη παραπάνω στα ίδια κιλά είναι πρόοδος.</p></section>`}
   else{
     h+=`<section class="card">${gymStatsHTML()}</section>`;
-    if(!ds.length)h+=`<section class="card"><p class="note">Δεν υπάρχει προπόνηση ακόμα. Πάτα «+ Νέα» για να γράψεις τη σημερινή, ή «Από σημειώσεις» για να επικολλήσεις όσα κρατάς στο κινητό.</p></section>`;
+    if(!ds.length)h+=`<section class="card"><p class="note">Δεν υπάρχει προπόνηση ακόμα. Πάτα «+ Νέα» για να γράψεις τη σημερινή, ή «Επικόλληση» για να περάσεις όσα κρατάς στις σημειώσεις του κινητού.</p></section>`;
     else h+=`<section class="card" style="gap:0;padding-block:4px"><div class="list">${ds.map(d=>{const g=S.gym[d],n=g.ex.reduce((a,e)=>a+mainSets(e),0);
       return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${gymPlan(g)?" · πρόταση coach":g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`}
   main.innerHTML=h;
   byId("gs-list").onclick=()=>{S.gymSub="list";render()};byId("gs-prog").onclick=()=>{S.gymSub="prog";render()};
-  byId("gNew").onclick=openNewGym;byId("gImp").onclick=openImport;
+  byId("gNew").onclick=()=>openNewGym();byId("gImp").onclick=openImport;
   main.querySelectorAll("[data-gopen]").forEach(b=>b.onclick=()=>{S.gymOpen=b.dataset.gopen;window.scrollTo(0,0);render()});
   main.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>openExSheet(b.dataset.ex))}
 function spark(vs){vs=vs.filter(v=>v!=null).slice(-10);if(vs.length<2)return `<span></span>`;
@@ -1681,22 +2012,21 @@ function openExSheet(k){const hs=exHistory(k);if(!hs.length)return;const last=hs
    <button class="btn" id="exClose" style="align-self:flex-start">Κλείσιμο</button>`;
   sheet(h,()=>{byId("exClose").onclick=closeSheet})}
 
-function openNewGym(){
+function openNewGym(d0){
   // σχέδιο του coach (και σε μέρα που πέρασε χωρίς να γίνει): μπαίνει πρώτο για τον τίτλο του και «μετακομίζει» στη νέα μέρα
   const plans=Object.keys(S.gym).filter(d=>gymPlan(S.gym[d])).sort().reverse();
   const tpls=[];const seen=new Set();[...plans,...gymDates().filter(d=>!gymPlan(S.gym[d]))].forEach(d=>{const t=exKey(S.gym[d].title)||"#"+d;if(!seen.has(t)){seen.add(t);tpls.push(d)}});
-  const list=d=>{const sorted=tpls.slice(0,12).sort((a,b)=>(wd(b)===wd(d))-(wd(a)===wd(d)));
-    return sorted.map(t=>`<button class="opt" data-tpl="${t}"><span>Όπως ${esc(S.gym[t].title||"την προπόνηση")} <span class="muted small">${gymPlan(S.gym[t])?"πρόταση coach · ":""}${DSH[wd(t)]} ${fmtD(t)}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`).join("")};
-  sheet(`<h2>Νέα προπόνηση</h2><label class="field"><span>Ημερομηνία</span><input type="date" id="ngD" value="${todayISO()}"></label>
-    ${tpls.length?`<span class="label">Ξεκίνα από προηγούμενη</span><div class="opts" id="ngT">${list(todayISO())}</div><p class="note">Παίρνει τις ίδιες ασκήσεις και κιλά. Τις επαναλήψεις της προηγούμενης φοράς τις βλέπεις αχνά για να τις ξεπεράσεις.</p>`:""}
+  // πρώτη η επόμενη στη σειρά (κύκλος Push → Pull → …, ή το σχέδιο του coach)· μετά οι άλλες, πιο πρόσφατη πρώτη
+  const list=d=>{const nx=gymNext(d),nk=nx&&exKey(S.gym[nx].title),rest=tpls.filter(t=>t!==nx&&(!nx||exKey(S.gym[t].title)!==nk)).slice(0,11);
+    const o=(t,nxt)=>`<button class="opt${nxt?" next":""}" data-tpl="${t}"><span>${nxt?"":"Όπως "}<b>${esc(S.gym[t].title||"την προπόνηση")}</b> <span class="muted small">${gymPlan(S.gym[t])?"πρόταση coach · ":""}${DSH[wd(t)]} ${fmtD(t)}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`;
+    return (nx?`<span class="label">Επόμενη στη σειρά</span>`+o(nx,true):"")+(rest.length?`<span class="label"${nx?' style="margin-top:6px"':""}>${nx?"Ή όπως άλλη":"Ξεκίνα από προηγούμενη"}</span>`+rest.map(t=>o(t,false)).join(""):"")};
+  sheet(`<div class="row between"><h2>Νέα προπόνηση</h2><button class="btn ghost" id="x">Κλείσιμο</button></div><label class="field"><span>Ημερομηνία</span><input type="date" id="ngD" value="${d0||todayISO()}"></label>
+    ${tpls.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">Ίδιες ασκήσεις. Όπου την προηγούμενη φορά έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά και τις γράφεις με το ✓.</p>`:""}
     <button class="btn" id="ngE" style="align-self:flex-start">Κενή προπόνηση</button>`,()=>{
+    byId("x").onclick=closeSheet;
     const go=tpl=>{const d=byId("ngD").value||todayISO();
       if(gymOn(d)){closeSheet();S.gymOpen=d;render();toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
-      const src=tpl&&S.gym[tpl],mv=src&&gymPlan(src)&&tpl!==d;
-      // σχέδιο coach: παίρνεται όπως είναι (κιλά, σημειώσεις) και φεύγει από την παλιά μέρα, για να μη μείνει διπλό
-      S.gym[d]=mv?{title:src.title,ex:clone(src.ex),pl:true,...(src.nt?{nt:src.nt}:{})}:{title:src?src.title:"",ex:src?src.ex.map(e=>exCopy(e,true)):[]};
-      if(mv){S.gym[tpl]={deleted:true};saveGym(tpl)}
-      if(d===todayISO())gymStart(d);else saveGym(d);S.gymOpen=d;closeSheet();window.scrollTo(0,0);render()};
+      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render()};
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
     byId("ngE").onclick=()=>go(null)})}
@@ -1789,8 +2119,30 @@ function gymBar(){const el=byId("gymBar");if(!el)return;const d=gymRunning();
   byId("gbRt").textContent=!r?clk(restSec()*1000):done?"+"+clk(-left):clk(left+999);
   byId("gbPr").style.width=r&&!done?Math.max(0,Math.min(100,left/(r.dur*10)))+"%":done?"100%":"0"}
 
+const GE={d:null,eds:new WeakSet(),exo:new WeakSet(),le:null}; // σετ που ξανάνοιξες για αλλαγή · ολοκληρωμένες ασκήσεις που άνοιξες · άσκηση που δουλεύεις
+/* τρέχον σετ (το ✓ του είναι μαύρο): συνεχίζει στην άσκηση που δουλεύεις (GE.le), μετά στην επόμενη που δεν τελείωσε.
+   Σε σούπερ σετ εναλλάξ: η άσκηση της ομάδας με τα λιγότερα σετ, από την επόμενη και μετά. */
+function gymCur(g){const n=g.ex.length,free=i=>g.ex[i].sets.findIndex(x=>!isLog(x,g.ex[i].m||"w"));if(!n)return null;
+  let a=g.ex.indexOf(GE.le);if(a<0){for(let i=0;i<n;i++){const j=free(i);if(j>=0)return{i,j}}return null}
+  let s0=a,s1=a;while(s0>0&&g.ex[s0-1].ss)s0--;while(s1<n-1&&g.ex[s1].ss)s1++;
+  if(s1>s0){let best=null;for(let k=1;k<=s1-s0+1;k++){const i=s0+(a-s0+k)%(s1-s0+1),j=free(i);if(j<0)continue;
+      const c=g.ex[i].sets.filter(x=>isLog(x,g.ex[i].m||"w")).length;if(!best||c<best.c)best={i,j,c}}
+    if(best)return{i:best.i,j:best.j};a=s1}
+  else{const j=free(a);if(j>=0)return{i:a,j}}
+  for(let k=1;k<=n;k++){const i=(a+k)%n,j=free(i);if(j>=0)return{i,j}}return null}
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const setLine=(st,m)=>m==="t"?st.s+"″":st.r==="max"?(m==="w"&&st.w!=null?kg(st.w)+" kg × max":"max"):m==="bw"||st.w==null?st.r+" επαν.":kg(st.w)+" kg × "+st.r;
+// εύρος επαναλήψεων μιας άσκησης (από αυτό βγαίνουν τα κιλά της επόμενης φοράς)
+function openRange(e){const cur=rgOf(e),R=[[4,6],[5,8],[6,8],[6,10],[8,10],[8,12],[10,12],[10,15],[12,15],[15,20]];
+  sheet(`<div class="row between"><h2>Εύρος επαναλήψεων</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
+    <p class="note"><b>${esc(e.n)}</b>. Όταν φτάσεις το πάνω όριο σε όλα τα σετ, την επόμενη φορά η εφαρμογή βάζει περισσότερα κιλά και ξεκινάς από το κάτω όριο. Μέχρι τότε: ίδια κιλά, μία επανάληψη παραπάνω.</p>
+    <div class="cats">${R.map(r=>`<button class="chip${cur&&cur[0]===r[0]&&cur[1]===r[1]?" sel":""}" data-rgv="${r[0]}-${r[1]}" aria-pressed="${!!cur&&cur[0]===r[0]&&cur[1]===r[1]}">${r[0]}–${r[1]}</button>`).join("")}${e.rg?'<button class="chip" data-rgv="">Χωρίς εύρος</button>':""}</div>`,()=>{
+    byId("x").onclick=closeSheet;
+    document.querySelectorAll("#sheetRoot [data-rgv]").forEach(b=>b.onclick=()=>{const v=b.dataset.rgv;if(v)e.rg=v.split("-").map(Number);else delete e.rg;saveGym(S.gymOpen);closeSheet();render()})})}
+function scrollToEx(i,smooth=true){const c=main.querySelector(`.gex[data-gi="${i}"]`);if(!c)return;const gv=byId("gov"),hh=(document.querySelector("header.top")?.offsetHeight||0)+(gv?gv.offsetHeight:0)+8;
+  scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-hh),behavior:smooth&&!RM()?"smooth":"auto"})}
 function renderGymEdit(){
-  const d=S.gymOpen,g=S.gym[d];
+  const d=S.gymOpen,g=S.gym[d];if(GE.d!==d){GE.d=d;GE.eds=new WeakSet();GE.exo=new WeakSet();GE.le=null}
   const known=allExercises();
   const today=d===todayISO(),run=g.t0&&!g.t1;
   const tm=run?"":g.t0&&g.t1>g.t0?`<span class="small muted">Διάρκεια ${durTxt(g.t1-g.t0)}</span>${today?'<button class="btn ghost sm" id="gGo">Συνέχεια</button>':""}`
@@ -1800,26 +2152,40 @@ function renderGymEdit(){
   // σούπερ σετ: ex.ss = ενωμένη με την επόμενη άσκηση. Ομάδες A, B, … και θέση 1, 2, …
   const lk=i=>!!(g.ex[i]&&g.ex[i].ss&&g.ex[i+1]),grp=[];let gl=-1,gp=0;
   g.ex.forEach((e,i)=>{if(lk(i-1))grp[i]=String.fromCharCode(65+gl)+(++gp);else if(lk(i)){gl++;gp=1;grp[i]=String.fromCharCode(65+gl)+"1"}else grp[i]=""});
-  g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e);
+  const cur=gymCur(g);
+  // «Πού είμαι»: όλες οι ασκήσεις με ✓, πόσα σετ έγιναν· πατάς για να πας
+  if(g.ex.length>1){const nd=g.ex.filter(exDone).length,ns=g.ex.reduce((a,e)=>a+e.sets.length,0),nl=g.ex.reduce((a,e)=>a+e.sets.filter(x=>isLog(x,e.m||"w")).length,0);
+    h+=`<div class="gov" id="gov"><div class="hd"><span><b>${nd}/${g.ex.length}</b> ασκήσεις</span><span class="pb" aria-hidden="true"><i style="width:${ns?Math.round(nl/ns*100):0}%"></i></span><span>${nl}/${ns} σετ</span></div>
+      <div class="xs" id="govx">${g.ex.map((e,i)=>{const dn=exDone(e),c=!dn&&cur&&cur.i===i;return `<button class="chip${dn?" dn":c?" sel":""}" data-gj="${i}"${c?' aria-current="step"':""} aria-label="${esc(e.n)}${dn?": έγινε":""}">${dn?"✓ ":""}<span>${esc(e.n)}</span></button>`}).join("")}</div></div>`}
+  const GRIP=i=>`<span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}`;
+  g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e),sg=sugOf(e,d),rg=rgOf(e)||(pv?rgOf(pv.e):null);
     const best=exHistory(exKey(e.n)).filter(o=>o.d<d).reduce((a,o)=>Math.max(a,o.st.cmp),0),pr=st&&best>0&&st.cmp>best+.01;
-    h+=`<section class="card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}" data-gi="${i}"><div class="gx-h"><span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
+    const cls=`card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}`;
+    // ολοκληρωμένη άσκηση: μία γραμμή με τα σετ της
+    if(exDone(e)&&!GE.exo.has(e)){h+=`<section class="${cls} fin" data-gi="${i}"><div class="gx-h">${GRIP(i)}<button class="gfin" data-xo="${i}" aria-expanded="false" aria-label="${esc(e.n)}: έγινε, ${esc(setsTxt(e))}. Πάτα για να ανοίξει"><span class="okc" aria-hidden="true">✓</span><span class="nm">${esc(e.n)}<small>${esc(setsTxt(e))}</small></span>${pr?'<span class="chip on">ρεκόρ</span>':""}<span class="chev" aria-hidden="true">›</span></button></div></section>`;return}
+    h+=`<section class="${cls}" data-gi="${i}"><div class="gx-h">${GRIP(i)}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
       ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
       <button class="btn ghost sm" data-xdel="${i}" aria-label="Διαγραφή άσκησης" title="Διαγραφή άσκησης"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
-      ${pv?`<div class="gprev">Προηγ. ${fmtD(pv.d)}: ${esc(setsTxt(pv.e))}</div>`:""}${e.nt?`<div class="gprev gcoach">Coach: ${esc(e.nt)}</div>`:""}`;
+      ${pv?`<div class="gprev">Προηγ. ${fmtD(pv.d)}: ${esc(setsTxt(pv.e))}</div>`:""}${e.nt?`<div class="gprev gcoach">Coach: ${esc(e.nt)}</div>`:""}
+      ${m!=="t"?`<div class="gsugr"><span class="gsug">${sugLine(e,sg,today)}</span><button class="btn ghost sm rgb" data-xrg="${i}" aria-label="Εύρος επαναλήψεων${rg?" "+rgTxt(rg):""}">${rg?rgTxt(rg)+" επαν. ▾":"Εύρος ▾"}</button></div>`:""}`;
     let no=0;
     e.sets.forEach((s,j)=>{const p=ps[j]||{},k=i+"."+j,dr=!!s.dr&&j>0;if(!dr)no++;
       // πάτα τον αριθμό του σετ (από το 2ο και μετά) για να γίνει drop του προηγούμενου, και ξανά για να γυρίσει
       const sn=dr?"↓":no;
-      h+=`<div class="gset${dr?" dr":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
-      if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):"kg"}"><span class="x">kg ×</span>`;
-      if(m==="t")h+=`<input data-ss="${k}" inputmode="numeric" value="${s.s??""}" placeholder="${p.s??"δευτ."}"><span class="x">δευτ.</span>`;
-      else h+=`<input data-sr="${k}" inputmode="numeric" value="${s.r??""}" placeholder="${p.r??""}"><span class="x">επαν.</span>${m==="bw"?`<button class="btn ghost sm" data-smax="${k}">max</button>`:dr?'<span class="tag">drop</span>':""}`;
-      h+=`</div>`});
-    h+=`<div class="gx-f"><button class="btn sm" data-sadd="${i}">+ Σετ</button>${e.sets.length?`<button class="btn sm" data-sdel="${i}">− Σετ</button>`:""}${m==="w"&&e.sets.length?`<button class="btn sm" data-sdrop="${i}" title="Συνέχεια του τελευταίου σετ με λιγότερα κιλά">+ Drop</button>`:""}${i<g.ex.length-1?`<button class="btn sm ssbtn${lk(i)?" on":""}" data-xss="${i}" aria-pressed="${lk(i)}" title="Σούπερ σετ με την επόμενη άσκηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Σούπερ σετ</button>`:""}</div></section>`});
-  h+=`<section class="card"><div class="row"><input id="gxNew" list="gxList" placeholder="Νέα άσκηση" class="grow" autocomplete="off"><button class="btn sm primary" id="gxAdd">+ Άσκηση</button></div>
+      // γραμμένο σετ: μία γραμμή κειμένου, πατάς για αλλαγή
+      if(isLog(s,m)&&!GE.eds.has(s)){h+=`<button class="gdone${dr?" dr":""}" data-sed="${k}" aria-label="Σετ ${sn}: ${esc(setLine(s,m))}. Πάτα για αλλαγή"><span class="sn" aria-hidden="true">${sn}</span><span class="tx">${esc(setLine(s,m))}</span><span class="ed" aria-hidden="true">✎</span></button>`;return}
+      const tr=m==="t"?null:tgtR(e,j,sg),rph=tr!=null?tr:p.r??"",isCur=!!cur&&cur.i===i&&cur.j===j;
+      h+=`<div class="gset${m==="w"?"":" "+m}${dr?" dr":""}${isLog(s,m)?" ok":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
+      if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):""}" aria-label="Κιλά, σετ ${sn}"><span class="x">kg ×</span>`;
+      if(m==="t")h+=`<input data-ss="${k}" inputmode="numeric" value="${s.s??""}" placeholder="${p.s??""}" aria-label="Δευτερόλεπτα, σετ ${sn}"><span class="x">δευτ.</span><span></span>`;
+      else h+=`<input data-sr="${k}" inputmode="numeric" value="${s.r??""}" placeholder="${rph}" aria-label="Επαναλήψεις, σετ ${sn}"><span class="x">επαν.</span>${m==="bw"?`<button class="btn ghost sm" data-smax="${k}">max</button><span></span>`:dr?'<span class="tag">drop</span>':"<span></span>"}`;
+      h+=`<button class="sok${isCur?" cur":""}" data-sok="${k}" aria-label="Έγινε το σετ ${sn}">${CHK}</button></div>`});
+    h+=`<div class="gx-f"><button class="btn sm" data-sadd="${i}">+ Σετ</button>${e.sets.length?`<button class="btn sm" data-sdel="${i}">− Σετ</button>`:""}${m==="w"&&e.sets.length?`<button class="btn sm" data-sdrop="${i}" title="Συνέχεια του τελευταίου σετ με λιγότερα κιλά">+ Drop</button>`:""}${exDone(e)?`<button class="btn sm ghost" data-xc="${i}">Σύμπτυξη</button>`:""}${i<g.ex.length-1?`<button class="btn sm ssbtn${lk(i)?" on":""}" data-xss="${i}" aria-pressed="${lk(i)}" title="Σούπερ σετ με την επόμενη άσκηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Σούπερ σετ</button>`:""}</div></section>`});
+  h+=`<section class="card"><div class="row"><input id="gxNew" list="gxList" placeholder="Νέα άσκηση" class="grow" autocomplete="off"><button class="btn sm" id="gxAdd">+ Άσκηση</button></div>
     <datalist id="gxList">${[...known].sort(byName).map(x=>`<option value="${esc(x.n)}">`).join("")}</datalist></section>
     <button class="btn danger sm" id="gDel" style="align-self:flex-start">Διαγραφή προπόνησης</button>`;
   main.innerHTML=h;
+  const gx=byId("govx"),cc=gx&&gx.querySelector(".chip.sel");if(cc)gx.scrollLeft=Math.max(0,cc.offsetLeft-gx.clientWidth/2+cc.offsetWidth/2);
   const sv=()=>saveGym(d),ij=a=>a.split(".").map(Number);
   // Καταγραφή σετ σήμερα: ξεκινάει το χρονόμετρο (αν δεν τρέχει ήδη) και το διάλειμμα. Όχι μετά το «Τέλος» ή σε άλλη μέρα.
   const setDone=(v,i,j)=>{if(!today||v==null||v===""||g.t1)return;
@@ -1856,6 +2222,23 @@ function renderGymEdit(){
       if(ord.some((v,k)=>v!==k)){const nx=new Map(g.ex.map((x,k)=>[x,g.ex[k+1]]));g.ex=ord.map(k=>g.ex[k]);
         g.ex.forEach((x,k)=>{if(x.ss&&g.ex[k+1]!==nx.get(x))delete x.ss});sv()}render()};
     addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end)});
+  main.querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const i=+b.dataset.gj;if(!exDone(g.ex[i])&&GE.le!==g.ex[i]){GE.le=g.ex[i];render()}scrollToEx(i)});
+  main.querySelectorAll("[data-xo]").forEach(b=>b.onclick=()=>{GE.exo.add(g.ex[+b.dataset.xo]);render()});
+  main.querySelectorAll("[data-xc]").forEach(b=>b.onclick=()=>{GE.exo.delete(g.ex[+b.dataset.xc]);render()});
+  main.querySelectorAll("[data-xrg]").forEach(b=>b.onclick=()=>openRange(g.ex[+b.dataset.xrg]));
+  // γραμμένο σετ → ξανά πεδία, με το πληκτρολόγιο στις επαναλήψεις (ή στα δευτερόλεπτα)
+  main.querySelectorAll("[data-sed]").forEach(b=>b.onclick=()=>{const k=b.dataset.sed,[i,j]=ij(k);GE.eds.add(g.ex[i].sets[j]);render();
+    const el=main.querySelector(`[data-sr="${k}"],[data-ss="${k}"]`);if(el){el.focus();el.select&&el.select()}});
+  /* ✓: γράφει ό,τι λένε τα πεδία, αλλιώς τον στόχο που φαίνεται αχνά (κιλά και επαναλήψεις), ξεκινά το διάλειμμα και μαζεύει το σετ.
+     Χωρίς στόχο ανοίγει το πληκτρολόγιο. */
+  main.querySelectorAll("[data-sok]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.sok),e=g.ex[i],m=e.m||"w",st=e.sets[j],row=b.closest(".gset"),was=isLog(st,m),fin=exDone(e);
+    const val=sel=>{const el=row.querySelector(sel);return !el?"":el.value.trim()||el.placeholder};
+    if(m==="t"){const n=pnum(val("[data-ss]"));if(n==null){row.querySelector("[data-ss]").focus();return}st.s=Math.round(n)}
+    else{const rv=val("[data-sr]").toLowerCase(),n=rv==="max"?"max":pnum(rv);if(n==null){row.querySelector("[data-sr]").focus();return}st.r=n==="max"?"max":Math.round(n);
+      if(m==="w"&&st.w==null){const w=pnum(val("[data-sw]"));if(w!=null)st.w=w}}
+    GE.eds.delete(st);GE.le=e;sv();if(!was){hap();setDone(m==="t"?st.s:st.r,i,j)}render();
+    // η άσκηση τελείωσε: πας στην επόμενη (στη σειρά, όχι στην πρώτη της λίστας)
+    if(!fin&&exDone(e)){const c=gymCur(g);if(c&&c.i!==i)setTimeout(()=>scrollToEx(c.i),60)}});
   main.querySelectorAll("[data-xm]").forEach(el=>el.oninput=()=>{g.ex[+el.dataset.xm].m=el.value;sv();render()});
   main.querySelectorAll("[data-xdel]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.xdel];if(e.sets.some(s=>s.r!=null||s.s!=null)&&!confirm("Διαγραφή της άσκησης «"+e.n+"»;"))return;
     const ix=+b.dataset.xdel,pe=g.ex[ix-1];if(pe&&pe.ss&&!e.ss)delete pe.ss;g.ex.splice(ix,1);sv();render()});
@@ -1863,23 +2246,26 @@ function renderGymEdit(){
   main.querySelectorAll("[data-sdr]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.sdr),st=g.ex[i].sets[j];if(st.dr)delete st.dr;else st.dr=true;sv();render()});
   main.querySelectorAll("[data-sdrop]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sdrop],l=e.sets[e.sets.length-1];e.sets.push({w:dropW(l&&l.w),r:null,s:null,dr:true});sv();render()});
   main.querySelectorAll("[data-sw]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sw);g.ex[i].sets[j].w=pnum(el.value);sv()});
-  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v);g.ex[i].sets[j].r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(g.ex[i].sets[j].r,i,j)});
-  main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value);g.ex[i].sets[j].s=n==null?null:Math.round(n);sv();setDone(g.ex[i].sets[j].s,i,j)});
-  main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";sv();setDone("max",i,j);render()});
+  // επαναλήψεις με το πληκτρολόγιο: γράφονται χωρίς να ξαναζωγραφιστεί η οθόνη (μένει ανοιχτό το πληκτρολόγιο)
+  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);el.closest(".gset").classList.toggle("ok",st.r!=null)});
+  main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value),st=g.ex[i].sets[j];st.s=n==null?null:Math.round(n);sv();setDone(st.s,i,j);el.closest(".gset").classList.toggle("ok",st.s!=null)});
+  main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.eds.delete(g.ex[i].sets[j]);sv();hap();setDone("max",i,j);render()});
   main.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{g.ex[+b.dataset.sdel].sets.pop();sv();render()});
-  main.querySelectorAll("[data-sadd]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sadd],l=[...e.sets].reverse().find(x=>!x.dr);e.sets.push({w:l?l.w:null,r:null,s:null});sv();render()});
+  main.querySelectorAll("[data-sadd]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sadd],l=[...e.sets].reverse().find(x=>!x.dr);e.sets.push({w:l?l.w:null,r:null,s:null});GE.exo.add(e);sv();render()});
   byId("gxAdd").onclick=()=>{const n=byId("gxNew").value.trim();if(!n)return;const pv=prevEx(exKey(n),d);
-    g.ex.push(pv?exCopy(pv.e,false):{n,m:"w",sets:[{w:null,r:null,s:null},{w:null,r:null,s:null},{w:null,r:null,s:null}]});sv();render()};
+    g.ex.push(pv?exNext(pv.e,d,false):{n,m:"w",sets:[{w:null,r:null,s:null},{w:null,r:null,s:null},{w:null,r:null,s:null}]});sv();render()};
   byId("gxNew").onkeydown=e=>{if(e.key==="Enter")byId("gxAdd").click()};
   byId("gDel").onclick=()=>{if(!confirm("Διαγραφή της προπόνησης της "+fmtD(d)+";"))return;S.gym[d]={deleted:true};sv();S.gymOpen=null;render();toast("Η προπόνηση διαγράφηκε")}}
 
 /* ---------- misc ---------- */
 // act: {label, fn} για κουμπί μέσα στο μήνυμα (π.χ. «Αναίρεση»), που μένει περισσότερο
-let tt;function toast(m,act){clearTimeout(tt);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}
+// μπαίνει από κάτω και σβήνει (χωρίς κίνηση αν το ζητάει το σύστημα)
+let tt,tt2;function toast(m,act){clearTimeout(tt);clearTimeout(tt2);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast out";el.setAttribute("role","status");el.hidden=true;document.body.appendChild(el)}
   el.textContent="";const sp=document.createElement("span");sp.textContent=m;el.appendChild(sp);
-  if(act){const b=document.createElement("button");b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);el.hidden=true;act.fn()};el.appendChild(b)}
-  el.hidden=false;tt=setTimeout(()=>el.hidden=true,act?5000:1800)}
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="gym"&&S.tab==="gym")S.gymOpen=null;S.tab=b.dataset.tab;closeSheet();window.scrollTo(0,0);render()});
+  const hide=()=>{el.classList.add("out");tt2=setTimeout(()=>{if(el.classList.contains("out"))el.hidden=true},450)};
+  if(act){const b=document.createElement("button");b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);hide();act.fn()};el.appendChild(b)}
+  if(el.hidden){el.hidden=false;void el.offsetWidth}el.classList.remove("out");tt=setTimeout(hide,act?5000:1800)}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="gym"&&S.tab==="gym")S.gymOpen=null;if(b.dataset.tab!==S.tab)S.bodyEd=false;S.tab=b.dataset.tab;closeSheet();window.scrollTo(0,0);render()});
 byId("gear").onclick=openSettings;
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!byId("scrim"))return;
   const q=byId("dirtyQ");if(q){q.remove();return} // Esc στην ερώτηση: πίσω στην επεξεργασία
