@@ -503,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v71",at:""};
+const APP_VER={v:"v72",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -2178,11 +2178,12 @@ function gymNext(d){const plans=Object.keys(S.gym).filter(k=>gymPlan(S.gym[k])).
   if(nk==null){const at={};done.forEach((k,i)=>{at[seq[i]]=k});
     nk=Object.keys(at).filter(t=>t!==last&&at[t]>=addDays(d,-42)).sort((a,b)=>at[a]<at[b]?-1:1)[0]??last}
   for(let i=done.length-1;i>=0;i--)if(seq[i]===nk)return done[i];return null}
-// νέα προπόνηση τη μέρα d από πρότυπο (σχέδιο coach: όπως είναι και φεύγει από την παλιά μέρα· αλλιώς ασκήσεις με την πρόοδο)
-function gymNew(d,tpl){const src=tpl&&S.gym[tpl],mv=src&&gymPlan(src)&&tpl!==d;
-  S.gym[d]=mv?{title:src.title,ex:clone(src.ex),pl:true,...(src.nt?{nt:src.nt}:{})}:{title:src?src.title:"",ex:src?src.ex.map(e=>exNext(e,d)):[]};
+// νέα προπόνηση τη μέρα d από πρότυπο (σχέδιο coach: όπως είναι και φεύγει από την παλιά μέρα· αλλιώς ασκήσεις με την πρόοδο).
+// nw = «νέα, ακόμα χωρίς σετ»: η μέρα από την οποία ήρθε η πρόταση του coach, ή true για νέα σήμερα (βλ. gymClose)
+function gymNew(d,tpl){const src=tpl&&S.gym[tpl],mv=src&&gymPlan(src)&&tpl!==d,now=d===todayISO();
+  S.gym[d]=mv?{title:src.title,ex:clone(src.ex),pl:true,...(src.nt?{nt:src.nt}:{}),nw:tpl}:{title:src?src.title:"",ex:src?src.ex.map(e=>exNext(e,d)):[],...(now?{nw:true}:{})};
   if(mv){S.gym[tpl]={deleted:true};saveGym(tpl)}
-  if(d===todayISO())gymStart(d);else saveGym(d)}
+  if(now)gymStart(d);else saveGym(d)}
 function allExercises(){const map={};gymDates().forEach(d=>(S.gym[d].ex||[]).forEach(e=>{const k=exKey(e.n);if(k&&!map[k])map[k]={k,n:e.n.trim(),last:d}}));return Object.values(map)}
 
 /* προβολές */
@@ -2257,13 +2258,17 @@ function openNewGym(d0){
     const nk=nx&&exKey(S.gym[nx].title),rest=past.filter(t=>t!==nx&&(!nx||exKey(S.gym[t].title)!==nk)).slice(0,11);
     return (nx?lab("Επόμενη στη σειρά",true)+o(nx,true,true):"")+(rest.length?lab(nx?"Ή όπως άλλη":"Ξεκίνα από προηγούμενη",!nx)+rest.map(t=>o(t,false,false)).join(""):"")};
   sheet(`<div class="row between"><h2>Νέα προπόνηση</h2><button class="btn ghost" id="x">Κλείσιμο</button></div><label class="field"><span>Ημερομηνία</span><input type="date" id="ngD" value="${d0||todayISO()}"></label>
-    ${plans.length||past.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">${plans.length?"Η πρόταση του coach μπαίνει στην ημερομηνία που διάλεξες, με τα κιλά του. ":""}Στις προηγούμενες, όπου έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά. Σήμερα το χρονόμετρο ξεκινά μόλις τη διαλέξεις.</p>`:""}
+    ${plans.length||past.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">${plans.length?"Η πρόταση του coach μπαίνει στην ημερομηνία που διάλεξες, με τα κιλά του. ":""}Στις προηγούμενες, όπου έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά. Σήμερα το χρονόμετρο ξεκινά μόλις τη διαλέξεις· αν δεν γράψεις κανένα σετ, δεν κρατιέται (η πρόταση γυρνάει στη μέρα της).</p>`:""}
     <button class="btn" id="ngE" style="align-self:flex-start">Κενή προπόνηση</button>`,()=>{
     byId("x").onclick=closeSheet;
-    const go=tpl=>{const d=byId("ngD").value||todayISO();
+    const go=tpl=>{const d=byId("ngD").value||todayISO(),x=S.gym[d];
+      // νέα που άνοιξες και δεν έγραψες σετ (άλλαξες γνώμη): δίνει τη θέση της (η πρόταση γυρνάει στη μέρα της), με «Αναίρεση»
+      const o=x&&!x.deleted&&!gymLogged(x)&&x.nw,free=o===true||typeof o==="string"&&o!==d&&x.pl&&!(S.gym[o]&&!S.gym[o].deleted);
+      let sn=null,m="";if(free&&tpl!==d){const nm=x.title||"Προπόνηση";sn=gymSnap(d,o,tpl);gymClose(d,Date.now());m=o===true?"Η "+nm+" δεν κρατήθηκε":nm+": πίσω στην "+dayTxt(o)}
       // υπάρχει ήδη (π.χ. το σχέδιο του coach για σήμερα, που φαίνεται πρώτο): ανοίγει και, σήμερα, ξεκινά το χρονόμετρο
       if(gymOn(d)){gymEnter(d);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1);if(tpl!==d)toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
-      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1)}; // σήμερα το gymNew ξεκινά και το χρονόμετρο
+      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1); // σήμερα το gymNew ξεκινά και το χρονόμετρο
+      if(sn)toast(m,gymUndo(sn))};
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
     byId("ngE").onclick=()=>go(null)})}
@@ -2281,12 +2286,30 @@ const clk=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Ma
 const durTxt=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+"΄":Math.floor(m/60)+" ώρ."+(m%60?" "+m%60+"΄":"")};
 function gymRunning(){let run=null;
   for(const [d,g] of Object.entries(S.gym)){if(!g||g.deleted||!g.t0||g.t1)continue;
-    if(Date.now()-(g.ta||g.t0)>IDLE){gymClose(d,g.ta||g.t0);continue} // κλείνει στο τελευταίο σετ
+    if(Date.now()-(g.ta||g.t0)>IDLE){const m=gymClose(d,g.ta||g.t0);if(m)toast(m);continue} // κλείνει στο τελευταίο σετ
     if(!run||d>run)run=d}
   return run}
-/* Κλείσιμο προπόνησης («Τέλος», 2 ώρες χωρίς σετ, ξεκίνησε άλλη). Χωρίς κανένα γραμμένο σετ δεν μετράει ως προπόνηση:
-   γυρνάει σε «δεν ξεκίνησε» (το σχέδιο του coach ξαναγίνεται σχέδιο), ώστε να ξεκινήσει από την αρχή όταν ξαναμπείς. */
-function gymClose(d,at){const g=S.gym[d];if(!g)return;if(gymLogged(g))g.t1=at;else{delete g.t0;delete g.t1;delete g.ta}saveGym(d)}
+/* Κλείσιμο προπόνησης («Τέλος», 2 ώρες χωρίς σετ, ξεκίνησε άλλη). Με σετ: γράφεται η ώρα τέλους.
+   Χωρίς κανένα γραμμένο σετ δεν κρατιέται ως προπόνηση: πρόταση του coach που διάλεξες από άλλη μέρα γυρνάει εκεί (gymReturn),
+   νέα που άνοιξες σήμερα (nw:true) φεύγει, και όποια υπήρχε ήδη γυρνάει σε «δεν ξεκίνησε» (το σχέδιο του coach ξαναγίνεται σχέδιο),
+   ώστε να ξεκινήσει από την αρχή όταν ξαναμπείς. Επιστρέφει το μήνυμα για τον χρήστη ("" όταν κράτησε σετ). */
+function gymClose(d,at){const g=S.gym[d];if(!g||g.deleted)return "";
+  if(gymLogged(g)){g.t1=at;delete g.nw;saveGym(d);return ""}
+  const o=gymReturn(d);if(o)return "Χωρίς σετ: πίσω στην "+dayTxt(o); // σύντομα: το μήνυμα είναι μία γραμμή
+  delete g.t0;delete g.t1;delete g.ta;
+  if(g.nw===true){S.gym[d]={deleted:true};saveGym(d);return "Χωρίς σετ: δεν κρατήθηκε"}
+  delete g.nw;saveGym(d);return g.pl?"Χωρίς σετ: έμεινε πρόταση":"Το χρονόμετρο σταμάτησε"}
+const dayTxt=d=>DSH[wd(d)]+" "+fmtD(d);
+// πρόταση του coach που διάλεξες από άλλη μέρα (nw = εκείνη η μέρα), χωρίς σετ: γυρνάει εκεί, αν είναι ελεύθερη. Επιστρέφει τη μέρα ή null.
+function gymReturn(d){const g=S.gym[d],o=g&&g.nw,x=typeof o==="string"&&S.gym[o];
+  if(typeof o!=="string"||o===d||!g.pl||gymLogged(g)||x&&!x.deleted)return null;
+  delete g.t0;delete g.t1;delete g.ta;delete g.nw;S.gym[o]=g;S.gym[d]={deleted:true};saveGym(o);saveGym(d);return o}
+/* «Αναίρεση» για ό,τι αλλάζει μέρες προπόνησης (κλείσιμο χωρίς σετ, διαγραφή, αλλαγή νέας): gymSnap πριν, gymUndo μετά.
+   Ξαναφέρνει τις μέρες όπως ήταν, μόνο αν δεν άλλαξαν στο μεταξύ. */
+function gymSnap(...ks){const b={};ks.forEach(k=>{if(typeof k==="string"&&k&&!(k in b))b[k]=clone(S.gym[k])||{deleted:true}});return b}
+function gymUndo(b,then){const a={};for(const k in b)a[k]=JSON.stringify(S.gym[k]||null);
+  return{label:"Αναίρεση",fn:()=>{for(const k in b)if(JSON.stringify(S.gym[k]||null)!==a[k]){toast("Άλλαξε στο μεταξύ· δεν γίνεται αναίρεση");return}
+    for(const k in b){S.gym[k]=clone(b[k]);saveGym(k)}then?then():render()}}}
 /* Μπαίνεις στη σημερινή προπόνηση (από τη λίστα ή τη «+ Νέα» της καρτέλας Προπόνηση): ξεκινά το χρονόμετρο.
    Όχι αν τρέχει ήδη ή αν έχει ήδη σετ (τελειωμένη → «Συνέχεια», περασμένη από σημειώσεις → «▶ Χρονόμετρο»). */
 function gymEnter(d){const g=S.gym[d];if(d!==todayISO()||!g||g.deleted||(g.t0&&!g.t1)||gymLogged(g))return;
@@ -2294,7 +2317,11 @@ function gymEnter(d){const g=S.gym[d];if(d!==todayISO()||!g||g.deleted||(g.t0&&!
 function gymStart(d){const now=Date.now();
   for(const [k,x] of Object.entries(S.gym))if(k!==d&&x&&!x.deleted&&x.t0&&!x.t1)gymClose(k,x.ta||now);
   const g=S.gym[d];if(!g.t0)g.t0=now;delete g.t1;g.ta=now;saveGym(d)}
-function gymEnd(d){const g=S.gym[d];if(!g||!g.t0)return;const t0=g.t0;gymClose(d,Date.now());restStop();toast(g.t1?"Διάρκεια "+durTxt(g.t1-t0):"Χωρίς σετ: το χρονόμετρο σταμάτησε")}
+// «Τέλος»: με σετ δείχνει τη διάρκεια· χωρίς σετ λέει τι έγινε (gymClose), με «Αναίρεση». Επιστρέφει true αν έφυγε η ανοιχτή προπόνηση.
+function gymEnd(d){const g=S.gym[d];if(!g||!g.t0)return false;const t0=g.t0,sn=gymSnap(d,g.nw),op=S.gymOpen===d,m=gymClose(d,Date.now());restStop();
+  if(!m){toast("Διάρκεια "+durTxt(S.gym[d].t1-t0));return false}
+  const gone=op&&S.gym[d].deleted;if(gone)S.gymOpen=null;
+  toast(m,gymUndo(sn,()=>{if(gone&&S.tab==="gym"&&!S.gymOpen){S.gymListY=scrollY;S.gymOpen=d;scrollTo(0,0);render();pushIn(1)}else render()}));return gone}
 function restStart(){const sec=restSec();TM.rest={end:Date.now()+sec*1000,dur:sec};TM.beeped=false;lsSet("tmr:rest",TM.rest);unlockAudio();wakeOn();gymBar()}
 function restStop(){TM.rest=null;lsSet("tmr:rest",null);gymBar()}
 function restAdj(ds){lsSet("tmr:sec",Math.min(600,Math.max(15,restSec()+ds)));
@@ -2339,7 +2366,7 @@ function gymBar(){const el=byId("gymBar");if(!el)return;const d=gymRunning();
     byId("gbW").onclick=()=>{if(S.tab==="gym"&&S.gymOpen===d)return;closeSheet();S.tab="gym";S.gymOpen=d;window.scrollTo(0,0);render()};
     byId("gbR").onclick=()=>{unlockAudio();TM.rest?restStop():restStart()};
     byId("gbM").onclick=()=>restAdj(-15);byId("gbP").onclick=()=>restAdj(15);
-    byId("gbE").onclick=()=>{gymEnd(d);render()}}
+    byId("gbE").onclick=()=>{const gone=gymEnd(d);render();if(gone){scrollTo(0,S.gymListY||0);S.gymListY=0;pushIn(-1)}}}
   el.classList.toggle("rest",!!r&&!done);el.classList.toggle("done",!!done);
   byId("gbWt").textContent=clk(now-g.t0);
   byId("gbRl").textContent=!r?"Διάλειμμα":done?"Ώρα για σετ":"Διάλειμμα";
@@ -2491,10 +2518,11 @@ function renderGymEdit(){
   byId("gxAdd").onclick=()=>{const n=byId("gxNew").value.trim();if(!n)return;const pv=prevEx(exKey(n),d);
     g.ex.push(pv?exNext(pv.e,d,false):{n,m:"w",sets:[{w:null,r:null,s:null},{w:null,r:null,s:null},{w:null,r:null,s:null}]});sv();render()};
   byId("gxNew").onkeydown=e=>{if(e.key==="Enter")byId("gxAdd").click()};
-  // διαγραφή χωρίς ερώτηση: πίσω στη λίστα, με «Αναίρεση» που την ξαναφέρνει και την ανοίγει
-  byId("gDel").onclick=()=>{S.gym[d]={deleted:true};sv();back();
-    toast("Η προπόνηση της "+fmtD(d)+" διαγράφηκε",{label:"Αναίρεση",fn:()=>{const x=S.gym[d];if(x&&!x.deleted)return;S.gym[d]=g;saveGym(d);
-      if(S.tab==="gym"&&!S.gymOpen){S.gymListY=scrollY;S.gymOpen=d;scrollTo(0,0);render();pushIn(1)}else render()}})}}
+  // διαγραφή χωρίς ερώτηση: πίσω στη λίστα, με «Αναίρεση» που την ξαναφέρνει και την ανοίγει.
+  // Πρόταση του coach που διάλεξες από άλλη μέρα, χωρίς σετ: δεν χάνεται, γυρνάει στη μέρα της (gymReturn).
+  byId("gDel").onclick=()=>{const sn=gymSnap(d,g.nw),o=gymReturn(d);if(!o){S.gym[d]={deleted:true};sv()}back();
+    toast(o?"Η πρόταση γύρισε στην "+dayTxt(o):"Η προπόνηση της "+fmtD(d)+" διαγράφηκε",gymUndo(sn,()=>{
+      if(S.tab==="gym"&&!S.gymOpen){S.gymListY=scrollY;S.gymOpen=d;scrollTo(0,0);render();pushIn(1)}else render()}))}}
 
 /* ---------- misc ---------- */
 // πεδίο που λείπει ή είναι λάθος: σημειώνεται εκεί που είναι (κόκκινο περίγραμμα, εστίαση) και καθαρίζει μόλις γράψεις
