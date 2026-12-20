@@ -503,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v70",at:""};
+const APP_VER={v:"v71",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -2185,37 +2185,6 @@ function gymNew(d,tpl){const src=tpl&&S.gym[tpl],mv=src&&gymPlan(src)&&tpl!==d;
   if(d===todayISO())gymStart(d);else saveGym(d)}
 function allExercises(){const map={};gymDates().forEach(d=>(S.gym[d].ex||[]).forEach(e=>{const k=exKey(e.n);if(k&&!map[k])map[k]={k,n:e.n.trim(),last:d}}));return Object.values(map)}
 
-/* εισαγωγή από σημειώσεις κινητού */
-function parseSpec(s){let w=null,sec=null;s=s.replace(/(\d),(\d)/g,"$1.$2");
-  s=s.replace(/(\d+(?:\.\d+)?)\s*(?:kg|κιλ[άα]?|κ\.?)(?=[\sxχ×*]|$)/i,(_,v)=>{w=+v;return " "});
-  s=s.replace(/(\d+(?:\.\d+)?)\s*(?:λεπτ[άαό]?|min)\S*/i,(_,v)=>{sec=Math.round(v*60);return " "});
-  s=s.replace(/(\d+)\s*(?:δευτ\S*|sec\S*|s(?=\s|$)|''|"|″)/i,(_,v)=>{sec=+v;return " "});
-  return{w,sec,toks:(s.match(/\d+(?:\.\d+)?|max/gi)||[]).map(t=>/max/i.test(t)?"max":Math.round(+t))}}
-function parseNotes(txt){ // μία ή περισσότερες προπονήσεις· νέα προπόνηση σε κάθε γραμμή με μέρα της εβδομάδας
-  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),hasNum=l=>/\d|max/i.test(l);
-  const SET=/^\d+\s*\S{0,2}\s*σετ\s*[:.\-]?\s*(.*)$/i,noPar=s=>s.replace(/\([^)]*\)/g," ");
-  const dayOf=l=>{const up=deacc(l).toUpperCase();return GDAYS.findIndex(x=>up.includes(x))};
-  const isTitle=(l,i)=>!hasNum(l)&&(dayOf(l)>=0||(i===0&&lines[1]&&!hasNum(lines[1])&&!SET.test(lines[2]||"")));
-  const outs=[];let W=null,cur=null;
-  const start=l=>{const di=dayOf(l);let t=l.replace(/^[^\p{L}\p{N}]+/u,"");
-    if(di>=0&&deacc(t).toUpperCase().startsWith(GDAYS[di]))t=t.slice(GDAYS[di].length);
-    W={title:t.replace(/^[\s–—\-:·|]+/,"").trim(),dow:di>=0?di:null,ex:[]};outs.push(W);cur=null};
-  lines.forEach((l,i)=>{
-    if(isTitle(l,i)){start(l);return}
-    if(!W)start("");
-    const sm=l.match(SET);
-    if(sm||(cur&&hasNum(l)&&!SET.test(lines[i+1]||"")&&!/^[^\d]*\p{L}{2}/u.test(l))){ // γραμμή σετ
-      if(!cur)return;const sp=parseSpec(noPar(sm?sm[1]:l)),r=sp.toks.length?sp.toks[sp.toks.length-1]:null;
-      cur.sets.push({w:sp.w,r:sp.sec!=null&&!sp.toks.length?null:r,s:sp.sec});return}
-    if(!hasNum(l)||SET.test(lines[i+1]||"")){cur={n:l.replace(/[:\-–]+$/,"").trim(),sets:[]};W.ex.push(cur);return} // όνομα άσκησης
-    const at=l.search(/\d|max/i),name=l.slice(0,at).replace(/[:\-–(]+\s*$/,"").trim(),sp=parseSpec(noPar(l.slice(at)));
-    let n=1,st;
-    if(sp.sec!=null){n=typeof sp.toks[0]==="number"?sp.toks[0]:1;st={w:sp.w,r:null,s:sp.sec}}
-    else if(sp.toks.length>=2){n=typeof sp.toks[0]==="number"?sp.toks[0]:1;st={w:sp.w,r:sp.toks[1],s:null};if(sp.w==null&&typeof sp.toks[2]==="number")st.w=sp.toks[2]}
-    else st={w:sp.w,r:sp.toks[0]??null,s:null};
-    n=Math.min(Math.max(1,n),10);cur={n:name||"Άσκηση",sets:Array.from({length:n},()=>({...st}))};W.ex.push(cur)});
-  return outs.map(w=>({...w,ex:w.ex.filter(e=>e.sets.length).map(e=>({n:e.n,m:e.sets.some(s=>s.s!=null)?"t":e.sets.every(s=>s.w==null)?"bw":"w",sets:e.sets}))})).filter(w=>w.ex.length)}
-
 /* προβολές */
 /* συνέπεια: εβδομάδα «2 / 4» (από τις συνήθεις μέρες προπόνησης στο «Σώμα»), εβδομάδες στη σειρά που έγιναν όλες, σύνολο */
 function gymStatsHTML(){const t=todayISO(),ws=weekStart(t),ds=gymDates().filter(d=>!gymPlan(S.gym[d])&&d<=t);
@@ -2228,8 +2197,8 @@ function renderGym(){
   if(S.gymOpen&&gymOn(S.gymOpen)||S.gymOpen&&S.gym[S.gymOpen]&&!S.gym[S.gymOpen].deleted)return renderGymEdit();
   S.gymOpen=null;
   let h=`<div class="row between"><div class="seg"><button id="gs-list" class="${S.gymSub!=="prog"?"on":""}">Προπονήσεις</button><button id="gs-prog" class="${S.gymSub==="prog"?"on":""}">Πρόοδος</button></div>
-    <div class="row"><button class="btn sm" id="gImp">Επικόλληση</button><button class="btn sm primary" id="gNew">+ Νέα</button></div></div>`;
-  const ds=gymDates();
+    <button class="btn sm primary" id="gNew">+ Νέα</button></div>`;
+  const ds=gymDates().filter(d=>!gymPlan(S.gym[d])); // οι προτάσεις του coach είναι στη «+ Νέα»
   if(S.gymSub==="prog"){
     const exs=allExercises();
     h+=`<section class="card" style="gap:4px"><div class="row between"><h3>Ασκήσεις</h3><span class="small muted">κορυφαίο σετ τελευταίας φοράς</span></div>`;
@@ -2240,12 +2209,12 @@ function renderGym(){
       <p class="note">↑ ↓ σε σχέση με την προηγούμενη φορά. Για ασκήσεις με κιλά μετράει το καλύτερο σετ (κιλά και επαναλήψεις μαζί), οπότε και 1 επανάληψη παραπάνω στα ίδια κιλά είναι πρόοδος.</p></section>`}
   else{
     h+=`<section class="card">${gymStatsHTML()}</section>`;
-    if(!ds.length)h+=`<section class="card"><p class="note">Δεν υπάρχει προπόνηση ακόμα. Πάτα «+ Νέα» για να γράψεις τη σημερινή, ή «Επικόλληση» για να περάσεις όσα κρατάς στις σημειώσεις του κινητού.</p></section>`;
+    if(!ds.length)h+=`<section class="card"><p class="note">Δεν υπάρχει προπόνηση ακόμα. Πάτα «+ Νέα» για να γράψεις τη σημερινή${Object.values(S.gym).some(gymPlan)?": εκεί είναι και οι προτάσεις του coach":""}.</p></section>`;
     else h+=`<section class="card" style="gap:0;padding-block:4px"><div class="list">${ds.map(d=>{const g=S.gym[d],n=g.ex.reduce((a,e)=>a+mainSets(e),0);
-      return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${gymPlan(g)?" · πρόταση coach":g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`}
+      return `<button class="gli" data-gopen="${d}"><span class="n"><b>${DSH[wd(d)]} ${fmtD(d)}</b>${g.title?" · "+esc(g.title):""}</span><span class="small muted">${g.ex.length} ασκ. · ${n} σετ${g.t0&&!g.t1?" · τώρα":g.t0&&g.t1>g.t0?" · "+durTxt(g.t1-g.t0):""}</span><span class="chev" aria-hidden="true">›</span></button>`}).join("")}</div></section>`}
   main.innerHTML=h;
   byId("gs-list").onclick=()=>{S.gymSub="list";render()};byId("gs-prog").onclick=()=>{S.gymSub="prog";render()};
-  byId("gNew").onclick=()=>openNewGym();byId("gImp").onclick=openImport;
+  byId("gNew").onclick=()=>openNewGym();
   main.querySelectorAll("[data-gopen]").forEach(b=>b.onclick=()=>{S.gymListY=scrollY;S.gymOpen=b.dataset.gopen;gymEnter(S.gymOpen);window.scrollTo(0,0);render();pushIn(1)});
   main.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>openExSheet(b.dataset.ex))}
 function spark(vs){vs=vs.filter(v=>v!=null).slice(-10);if(vs.length<2)return `<span></span>`;
@@ -2274,15 +2243,21 @@ function openExSheet(k){const hs=exHistory(k);if(!hs.length)return;const last=hs
   sheet(h,()=>{byId("exClose").onclick=closeSheet})}
 
 function openNewGym(d0){
-  // σχέδιο του coach (και σε μέρα που πέρασε χωρίς να γίνει): μπαίνει πρώτο για τον τίτλο του και «μετακομίζει» στη νέα μέρα
-  const plans=Object.keys(S.gym).filter(d=>gymPlan(S.gym[d])).sort().reverse();
-  const tpls=[];const seen=new Set();[...plans,...gymDates().filter(d=>!gymPlan(S.gym[d]))].forEach(d=>{const t=exKey(S.gym[d].title)||"#"+d;if(!seen.has(t)){seen.add(t);tpls.push(d)}});
-  // πρώτη η επόμενη στη σειρά (κύκλος Push → Pull → …, ή το σχέδιο του coach)· μετά οι άλλες, πιο πρόσφατη πρώτη
-  const list=d=>{const nx=gymNext(d),nk=nx&&exKey(S.gym[nx].title),rest=tpls.filter(t=>t!==nx&&(!nx||exKey(S.gym[t].title)!==nk)).slice(0,11);
-    const o=(t,nxt)=>`<button class="opt${nxt?" next":""}" data-tpl="${t}"><span>${nxt?"":"Όπως "}<b>${esc(S.gym[t].title||"την προπόνηση")}</b> <span class="muted small">${gymPlan(S.gym[t])?"πρόταση coach · ":""}${DSH[wd(t)]} ${fmtD(t)}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`;
-    return (nx?`<span class="label">Επόμενη στη σειρά</span>`+o(nx,true):"")+(rest.length?`<span class="label"${nx?' style="margin-top:6px"':""}>${nx?"Ή όπως άλλη":"Ξεκίνα από προηγούμενη"}</span>`+rest.map(t=>o(t,false)).join(""):"")};
+  const t0=todayISO();
+  // προτάσεις του coach που δεν έγιναν (ως 10 μέρες πίσω), με τη σειρά των ημερομηνιών· όποια διαλέξεις μπαίνει στη μέρα της φόρμας
+  const plans=Object.keys(S.gym).filter(d=>gymPlan(S.gym[d])&&d>=addDays(t0,-10)).sort();
+  // προηγούμενες προπονήσεις, μία ανά τίτλο (η πιο πρόσφατη)
+  const past=[];const seen=new Set();gymDates().filter(d=>!gymPlan(S.gym[d])).forEach(d=>{const k=exKey(S.gym[d].title)||"#"+d;if(!seen.has(k)){seen.add(k);past.push(d)}});
+  const o=(t,nxt,pl)=>`<button class="opt${nxt?" next":""}" data-tpl="${t}"><span>${pl?"":"Όπως "}<b>${esc(S.gym[t].title||"την προπόνηση")}</b> <span class="muted small">${DSH[wd(t)]} ${fmtD(t)}${pl&&t<t0?" · δεν έγινε":pl&&t===t0?" · σήμερα":""}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`;
+  const lab=(x,first)=>`<span class="label"${first?"":' style="margin-top:6px"'}>${x}</span>`;
+  // με προτάσεις του coach: πρώτα αυτές (τονισμένη η επόμενη), μετά οι προηγούμενες. Χωρίς: η επόμενη στη σειρά (Push → Pull → …) και οι άλλες
+  const list=d=>{const nx=gymNext(d);
+    if(plans.length){const ps=past.slice(0,10);
+      return lab("Προτάσεις του coach",true)+plans.map(t=>o(t,t===nx,true)).join("")+(ps.length?lab("Ή όπως προηγούμενη")+ps.map(t=>o(t,false,false)).join(""):"")}
+    const nk=nx&&exKey(S.gym[nx].title),rest=past.filter(t=>t!==nx&&(!nx||exKey(S.gym[t].title)!==nk)).slice(0,11);
+    return (nx?lab("Επόμενη στη σειρά",true)+o(nx,true,true):"")+(rest.length?lab(nx?"Ή όπως άλλη":"Ξεκίνα από προηγούμενη",!nx)+rest.map(t=>o(t,false,false)).join(""):"")};
   sheet(`<div class="row between"><h2>Νέα προπόνηση</h2><button class="btn ghost" id="x">Κλείσιμο</button></div><label class="field"><span>Ημερομηνία</span><input type="date" id="ngD" value="${d0||todayISO()}"></label>
-    ${tpls.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">Ίδιες ασκήσεις. Όπου την προηγούμενη φορά έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά. Σήμερα το χρονόμετρο ξεκινά μόλις τη διαλέξεις.</p>`:""}
+    ${plans.length||past.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">${plans.length?"Η πρόταση του coach μπαίνει στην ημερομηνία που διάλεξες, με τα κιλά του. ":""}Στις προηγούμενες, όπου έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά. Σήμερα το χρονόμετρο ξεκινά μόλις τη διαλέξεις.</p>`:""}
     <button class="btn" id="ngE" style="align-self:flex-start">Κενή προπόνηση</button>`,()=>{
     byId("x").onclick=closeSheet;
     const go=tpl=>{const d=byId("ngD").value||todayISO();
@@ -2292,23 +2267,6 @@ function openNewGym(d0){
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
     byId("ngE").onclick=()=>go(null)})}
-
-function openImport(){
-  sheet(`<h2>Επικόλληση σημειώσεων</h2><p class="note">Επικόλλησε μία ή περισσότερες προπονήσεις όπως τις γράφεις στο κινητό (π.χ. «🟠ΠΕΜΠΤΗ – LEGS & ABS», «1° σετ 260kg x 12», «Cable Crunch 70kg x 3 x 15», «Plank 3 x 45 δευτερόλεπτα»).</p>
-    <textarea id="imT" rows="8" style="flex:none;min-height:150px;width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit"></textarea>
-    <label class="field"><span>Ημερομηνία (ή εβδομάδα που τελειώνει)</span><input type="date" id="imD" value="${todayISO()}"></label>
-    <div id="imP"></div><div class="row"><button class="btn primary" id="imS" disabled>Αποθήκευση</button><button class="btn" id="imC">Άκυρο</button></div>`,()=>{
-    let res=[];
-    const dateOf=w=>{let d=byId("imD").value||todayISO();if(w.dow!=null)while(wd(d)!==w.dow)d=addDays(d,-1);return d};
-    const upd=()=>{res=parseNotes(byId("imT").value);res.forEach(w=>w.d=dateOf(w));
-      const dup=res.filter((w,i)=>res.findIndex(x=>x.d===w.d)!==i).length;
-      byId("imP").innerHTML=res.map(w=>`<div class="card" style="gap:4px"><div class="row between"><b>${DSH[wd(w.d)]} ${fmtD(w.d)}${w.title?" · "+esc(w.title):""}</b>${gymOn(w.d)?`<span class="small" style="color:var(--warn)">αντικαθιστά την υπάρχουσα</span>`:""}</div>
-        ${w.ex.map(e=>`<div class="small"><b>${esc(e.n)}</b> <span class="muted">${esc(setsTxt(e))}</span></div>`).join("")}</div>`).join("")
-        +(res.length>1?`<p class="note">Κάθε προπόνηση μπαίνει στην πιο πρόσφατη μέρα με αυτό το όνομα, μέχρι την ημερομηνία που διάλεξες.${dup?" Δύο προπονήσεις πέφτουν στην ίδια μέρα: θα κρατηθεί η τελευταία.":""}</p>`:"");
-      byId("imS").disabled=!res.length;byId("imS").textContent=res.length>1?"Αποθήκευση ("+res.length+")":"Αποθήκευση"};
-    byId("imT").oninput=upd;byId("imD").onchange=upd;byId("imC").onclick=closeSheet;
-    byId("imS").onclick=()=>{res.forEach(w=>{S.gym[w.d]={title:w.title,ex:w.ex};saveGym(w.d)});closeSheet();
-      S.gymOpen=res.length===1?res[0].d:null;S.gymSub="list";window.scrollTo(0,0);render();toast(res.length===1?"Η προπόνηση αποθηκεύτηκε":"Αποθηκεύτηκαν "+res.length+" προπονήσεις")}})}
 
 /* ---------- Χρονόμετρα προπόνησης ----------
    Διάρκεια: t0/t1/ta στο έγγραφο της προπόνησης (συγχρονίζεται). Διάλειμμα: μόνο σε αυτή τη συσκευή (tmr:rest, tmr:sec).
