@@ -296,15 +296,24 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .prof{display:flex;align-items:center;gap:10px}
 .prof .grow{display:flex;flex-direction:column;gap:2px}
 
-/* tabs: κάψουλα που επιπλέει πάνω από το περιεχόμενο· γεμάτα εικονίδια, η επιλογή = χρώμα + απαλό γέμισμα (όπως στο iOS 26) */
-nav.tabs{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));z-index:10;
-  max-width:520px;margin:0 auto;border-radius:999px;padding:4px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  box-shadow:0 0 0 .5px var(--hair),0 8px 28px rgba(0,0,0,.14);display:flex;justify-content:center}
+/* tabs: κάψουλα που επιπλέει πάνω από το περιεχόμενο· γεμάτα εικονίδια, η επιλογή = χρώμα + απαλό γέμισμα (όπως στο iOS 26).
+   Όταν κατεβαίνεις μικραίνει (.mini: στενότερη, χαμηλότερη, χωρίς γράμματα)· όταν ανεβαίνεις ή είσαι στην κορυφή ξαναμεγαλώνει (navMini) */
+nav.tabs{--nx:max(12px,env(safe-area-inset-left,0px));--ny:max(12px,env(safe-area-inset-right,0px));--nb:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));
+  position:fixed;left:var(--nx);right:var(--ny);bottom:var(--nb);z-index:10;max-width:520px;margin:0 auto;border-radius:999px;padding:4px;
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 0 0 .5px var(--hair),0 8px 28px rgba(0,0,0,.14);display:flex;justify-content:center;
+  transition:left .4s var(--ease),right .4s var(--ease),bottom .4s var(--ease),max-width .4s var(--ease)}
 nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;gap:0}
-nav.tabs button{white-space:nowrap;border:0;background:transparent;padding:4px 0 5px;border-radius:999px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;transition:color .2s,background-color .25s}
-nav.tabs button svg{width:24px;height:24px;transition:transform .3s var(--ease)}
+nav.tabs button{white-space:nowrap;border:0;background:transparent;padding:4px 0 5px;border-radius:999px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;
+  transition:color .2s,background-color .25s,min-height .4s var(--ease),gap .4s var(--ease)}
+nav.tabs button svg{flex:none;width:26px;height:26px;transition:transform .3s var(--ease),width .4s var(--ease),height .4s var(--ease)}
+nav.tabs button span{display:block;line-height:15px;max-height:15px;overflow:hidden;transition:max-height .4s var(--ease),opacity .25s}
 nav.tabs button:active svg{transform:scale(.88)}
 nav.tabs button.on{color:var(--ink);background:var(--pill)}
+nav.tabs.mini{left:calc(var(--nx) + 6vw);right:calc(var(--ny) + 6vw);bottom:calc(var(--nb) + 4px);max-width:460px}
+nav.tabs.mini button{min-height:44px;gap:0}
+nav.tabs.mini button svg{width:24px;height:24px}
+nav.tabs.mini button span{max-height:0;opacity:0}
 
 /* sheet: λαβή, έρχεται με ελατήριο, κλείνει και με σύρσιμο προς τα κάτω */
 .scrim{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:20;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
@@ -468,11 +477,11 @@ p.gcoach{padding:0 3px}
 <main class="wrap" id="main"></main>
 
 <nav class="tabs" aria-label="Ενότητες"><div class="in">
-  <button id="tab-today" data-tab="today"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h.5A2.5 2.5 0 0 1 21 6.5V8.6H3V6.5A2.5 2.5 0 0 1 5.5 4H6V3a1 1 0 0 1 1-1zM3 10.2h18v8.3a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z"/></svg>Σήμερα</button>
-  <button id="tab-plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3zM7 7.6h10v1.8H7zm0 3.6h10V13H7zm0 3.6h6.5v1.8H7z"/></svg>Διατροφή</button>
-  <button id="tab-foods" data-tab="foods"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7.5c-1.5-1.3-3.2-1.6-4.7-1.1C4.5 7.3 3.4 10.4 4.3 14c.9 3.6 3.2 7 5.4 7 .9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.2 0 4.5-3.4 5.4-7 .9-3.6-.2-6.7-3-7.6-1.5-.5-3.2-.2-4.7 1.1z"/><path d="M12 7.5c0-2 .5-3.5 1.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 4.6c1.2-1.4 3-1.8 4.6-1.5-.3 1.7-1.7 2.9-3.6 3.1z"/></svg>Τρόφιμα</button>
-  <button id="tab-gym" data-tab="gym"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5.5" width="3.4" height="13" rx="1.3"/><rect x="15.6" y="5.5" width="3.4" height="13" rx="1.3"/><rect x="1.8" y="8.8" width="2.6" height="6.4" rx="1.1"/><rect x="19.6" y="8.8" width="2.6" height="6.4" rx="1.1"/><rect x="8" y="10.8" width="8" height="2.4" rx=".4"/></svg>Προπόνηση</button>
-  <button id="tab-body" data-tab="body"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.7" r="2.7"/><path d="M5.6 8.5h12.8a1.2 1.2 0 0 1 0 2.4h-3.8v3.4l2.2 6.2a1.25 1.25 0 0 1-2.3.9L12 15.6l-2.5 5.8a1.25 1.25 0 0 1-2.3-.9l2.2-6.2v-3.4H5.6a1.2 1.2 0 0 1 0-2.4z"/></svg>Σώμα</button>
+  <button id="tab-today" data-tab="today"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h.5A2.5 2.5 0 0 1 21 6.5V8.6H3V6.5A2.5 2.5 0 0 1 5.5 4H6V3a1 1 0 0 1 1-1zM3 10.2h18v8.3a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5z"/></svg><span>Σήμερα</span></button>
+  <button id="tab-plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3zM7 7.6h10v1.8H7zm0 3.6h10V13H7zm0 3.6h6.5v1.8H7z"/></svg><span>Διατροφή</span></button>
+  <button id="tab-foods" data-tab="foods"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7.5c-1.5-1.3-3.2-1.6-4.7-1.1C4.5 7.3 3.4 10.4 4.3 14c.9 3.6 3.2 7 5.4 7 .9 0 1.4-.5 2.3-.5s1.4.5 2.3.5c2.2 0 4.5-3.4 5.4-7 .9-3.6-.2-6.7-3-7.6-1.5-.5-3.2-.2-4.7 1.1z"/><path d="M12 7.5c0-2 .5-3.5 1.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 4.6c1.2-1.4 3-1.8 4.6-1.5-.3 1.7-1.7 2.9-3.6 3.1z"/></svg><span>Τρόφιμα</span></button>
+  <button id="tab-gym" data-tab="gym"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5.5" width="3.4" height="13" rx="1.3"/><rect x="15.6" y="5.5" width="3.4" height="13" rx="1.3"/><rect x="1.8" y="8.8" width="2.6" height="6.4" rx="1.1"/><rect x="19.6" y="8.8" width="2.6" height="6.4" rx="1.1"/><rect x="8" y="10.8" width="8" height="2.4" rx=".4"/></svg><span>Προπόνηση</span></button>
+  <button id="tab-body" data-tab="body"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.7" r="2.7"/><path d="M5.6 8.5h12.8a1.2 1.2 0 0 1 0 2.4h-3.8v3.4l2.2 6.2a1.25 1.25 0 0 1-2.3.9L12 15.6l-2.5 5.8a1.25 1.25 0 0 1-2.3-.9l2.2-6.2v-3.4H5.6a1.2 1.2 0 0 1 0-2.4z"/></svg><span>Σώμα</span></button>
 </div></nav>
 
 <div id="ghosts" aria-hidden="true"></div>
@@ -482,7 +491,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v65",at:""};
+const APP_VER={v:"v66",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1174,6 +1183,12 @@ let HD=0;
 function hdrFit(){const h=document.querySelector("header.top");h.classList.remove("compact");h.style.marginBottom="";HD=0;
   if(S.tab!=="today"||byId("gaugeBox").hidden)return;const a=h.offsetHeight;h.classList.add("compact");HD=a-h.offsetHeight;
   if(scrollY>HD&&HD>0)h.style.marginBottom=(4+HD)+"px";else h.classList.remove("compact")}
+// Κάψουλα (nav.tabs): μικραίνει όταν κατεβαίνεις, ξαναμεγαλώνει όταν ανεβαίνεις ή φτάνεις κοντά στην κορυφή (όπως στο Instagram).
+// Το y κόβεται στο [0, τέλος σελίδας] ώστε το «λάστιχο» του iOS στις άκρες να μη μετράει ως κίνηση.
+let navY=0,navRaf=0;const navMini=on=>{document.querySelector("nav.tabs").classList.toggle("mini",!!on);if(!on)navY=Math.max(0,scrollY)};
+addEventListener("scroll",()=>{if(!navRaf)navRaf=requestAnimationFrame(()=>{navRaf=0;
+  const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight)),d=y-navY;
+  if(y<40)navMini(false);else if(d>8){navMini(true);navY=y}else if(d<-8){navMini(false);navY=y}})},{passive:true});
 let spyRaf=0;addEventListener("scroll",()=>{if((S.tab==="plan"||S.tab==="foods")&&!spyRaf)spyRaf=requestAnimationFrame(()=>{spyRaf=0;planSpy();foodSpy()})},{passive:true});
 addEventListener("scroll",()=>{if(S.tab!=="today"||HD<=0)return;const h=document.querySelector("header.top"),on=scrollY>HD;
   if(on!==h.classList.contains("compact")){h.classList.toggle("compact",on);h.style.marginBottom=on?(4+HD)+"px":""}},{passive:true});
@@ -2456,7 +2471,7 @@ let tt,tt2;function toast(m,act){clearTimeout(tt);clearTimeout(tt2);let el=byId(
   const hide=()=>{el.classList.add("out");tt2=setTimeout(()=>{if(el.classList.contains("out"))el.hidden=true},450)};
   if(act){const b=document.createElement("button");b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);hide();act.fn()};el.appendChild(b)}
   if(el.hidden){el.hidden=false;void el.offsetWidth}el.classList.remove("out");tt=setTimeout(hide,act?5000:1800)}
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="gym"&&S.tab==="gym")S.gymOpen=null;if(b.dataset.tab!==S.tab)S.bodyEd=false;S.tab=b.dataset.tab;closeSheet();window.scrollTo(0,0);render()});
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="gym"&&S.tab==="gym")S.gymOpen=null;if(b.dataset.tab!==S.tab)S.bodyEd=false;S.tab=b.dataset.tab;closeSheet();window.scrollTo(0,0);navMini(false);render()});
 byId("gear").onclick=openSettings;
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!byId("scrim"))return;
   const q=byId("dirtyQ");if(q){q.remove();return} // Esc στην ερώτηση: πίσω στην επεξεργασία
