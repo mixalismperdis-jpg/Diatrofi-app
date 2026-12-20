@@ -87,10 +87,10 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .btn.sm::after{content:"";position:absolute;inset:-6px -3px}
 .btn:disabled{opacity:.45}
 /* πάτημα: αντιδρά αμέσως (στο iPhone χρειάζεται touchstart για το :active) */
-.btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active{transform:scale(.96)}
+.btn:active:not(:disabled),.chip:active,.plus:active,.wdy:active,.gtd:active{transform:scale(.96)}
 .ck:active i{transform:scale(.88)}
 /* το πάτημα μπαίνει σχεδόν αμέσως (80ms)· το άφημα γυρνάει με τον πιο αργό χρόνο της κανονικής κατάστασης */
-.btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transition-duration:.08s}
+.btn:active:not(:disabled),.chip:active,.plus:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transition-duration:.08s}
 input,select{background:var(--field);border:1px solid var(--line);border-radius:11px;padding:8px 11px;min-width:0;width:100%;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(128,128,120,.18)}
 input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
@@ -215,7 +215,7 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .plus::after,.gear::after{content:"";position:absolute;inset:-8px}
 .gear{position:relative}
 .item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;border-radius:8px;padding:4px 0;background:transparent;text-align:left;width:100%;transition:background-color .3s,box-shadow .3s}
-.item:active,.li:active,.gli:active,.gpr:active,.opt:active,.gdone:active,.gfin:active{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2);transition-duration:0s}
+.item:active,.li:active,.gli:active,.gpr:active,.opt:active{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2);transition-duration:0s}
 @media (hover:hover){.item:hover{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}}
 .item .n{min-width:0;font-size:13.5px;line-height:1.3}
 .item .q{font-size:12px;color:var(--muted)}
@@ -226,8 +226,8 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .ck{width:44px;min-height:36px;align-self:stretch;margin-left:-13px;border:0;background:transparent;padding:0;display:grid;place-items:center}
 .ck i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:transparent;transition:transform .3s var(--ease),background-color .25s,border-color .25s}
 .ck.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-/* ολοκλήρωση (τικ, σετ ✓, άσκηση που τελείωσε): σκάει στο ίδιο καρέ με τη δόνηση */
-@media (prefers-reduced-motion:no-preference){.ck.pop i,.gdone.pop .sn,.gfin.pop .okc{animation:popIn .45s var(--ease)}}
+/* ολοκλήρωση (τικ «το έφαγα», σετ που γράφτηκε): σκάει στο ίδιο καρέ με τη δόνηση */
+@media (prefers-reduced-motion:no-preference){.ck.pop i,.gset.pop .sn{animation:popIn .45s var(--ease)}}
 @keyframes popIn{0%{transform:scale(.55)}55%{transform:scale(1.12)}}
 .irow.off .item .n,.irow.off .item .mx span{color:var(--muted)}
 .eaten{font-size:13px;padding:8px 0 6px;border-bottom:1px solid var(--line)}
@@ -418,22 +418,14 @@ p.gcoach{padding:0 3px}
 .gbar.done .gb-p{background:var(--ok)}
 .gbar.flash{animation:gflash 1.4s ease-out}
 @keyframes gflash{0%,40%{background:var(--prot-soft)}100%{background:transparent}}
-/* σετ: κιλά · επαναλήψεις · ✓ (ένα πάτημα γράφει τον στόχο που φαίνεται αχνά). Γραμμένο σετ = μία γραμμή κειμένου */
-.gset{display:grid;grid-template-columns:22px minmax(0,80px) auto minmax(0,64px) auto 1fr 40px;gap:6px;align-items:center}
-.gset.bw{grid-template-columns:22px minmax(0,72px) auto auto 1fr 40px}
-.gset.t{grid-template-columns:22px minmax(0,80px) auto 1fr 40px}
-.gset .sn{font-size:12px;color:var(--muted);font-weight:700;text-align:center;border:0;background:transparent;padding:0;position:relative;min-height:30px}
-.gset button.sn::after{content:"";position:absolute;inset:-6px -2px}
+/* σετ: κιλά × επαναλήψεις, πάντα πεδία· ο στόχος φαίνεται αχνά. Γραμμένο σετ = γεμάτος ο αριθμός του */
+.gset{display:grid;grid-template-columns:22px minmax(0,80px) auto minmax(0,64px) auto 1fr;gap:6px;align-items:center}
+.gset.bw{grid-template-columns:22px minmax(0,72px) auto auto 1fr}
+.gset.t{grid-template-columns:22px minmax(0,80px) auto 1fr}
+.gset .sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--muted);font-weight:700;border:0;background:transparent;padding:0;position:relative;transition:background-color .2s,color .2s}
+.gset button.sn::after{content:"";position:absolute;inset:-11px -4px}
 .gset.dr .sn{font-size:14px}
-.sok{position:relative;justify-self:end;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line-2);background:transparent;color:var(--muted);display:grid;place-items:center;padding:0;transition:transform .25s var(--ease),background-color .25s,border-color .25s,color .25s}
-.sok svg{width:17px;height:17px}
-.sok::after{content:"";position:absolute;inset:-4px}
-.sok.cur{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.gset.ok .sok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.gdone{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;border:0;border-radius:8px;background:transparent;padding:4px 0;min-height:38px;text-align:left;width:100%;color:var(--ink);transition:background-color .3s,box-shadow .3s}
-.gdone .sn{justify-self:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800}
-.gdone .tx{font-size:15px;font-weight:650}
-.gdone .ed{color:var(--muted);font-size:13px;padding-right:10px}
+.gset.ok .sn{background:var(--ink);color:var(--bg)}
 /* σούπερ σετ: ενωμένες κάρτες με γραμμή αριστερά και A1/A2 */
 .ssb{flex:none;font-size:11px;font-weight:800;line-height:1;border-radius:6px;padding:3px 5px;background:var(--ink);color:var(--bg)}
 .card.gex.ssn,.card.gex.ssp{border-left:3px solid var(--ink);padding-left:10px}
@@ -445,13 +437,6 @@ p.gcoach{padding:0 3px}
 .gset input{padding:6px 8px;text-align:center;font-weight:700;font-size:16px}
 .gset input::placeholder{color:var(--muted);opacity:.7;font-weight:500}
 .gset .x{font-size:12px;color:var(--muted)}
-/* ολοκληρωμένη άσκηση: μαζεμένη σε μία γραμμή (πάτα για να ανοίξει) */
-.card.gex.fin{gap:0;padding-block:6px}
-.gfin{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:8px;background:transparent;padding:4px 0;text-align:left;color:inherit;transition:background-color .3s,box-shadow .3s}
-.gfin .okc{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800}
-.gfin .nm{flex:1;min-width:0;font-weight:650;font-size:14.5px}
-.gfin .nm small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px}
-.gfin .chev{color:var(--line-2);font-size:20px}
 /* «Πού είμαι»: οι ασκήσεις της προπόνησης, κολλάνε κάτω από την κεφαλίδα */
 .gov{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px)) 8px;
   background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-direction:column;gap:6px}
@@ -483,7 +468,7 @@ p.gcoach{padding:0 3px}
    και αλλαγές χρώματος, που βοηθούν να καταλάβεις τι άλλαξε. Τα ελατήρια του JS ελέγχουν το RM(). */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow,stroke!important;transition-duration:.15s!important;transition-timing-function:ease!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
-  .btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}
+  .btn:active:not(:disabled),.chip:active,.plus:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}
   .toast.out{transform:translateX(-50%)}
   nav.tabs.lens .ind{transform:translateX(calc(var(--ti,0) * 100%))}
   .card.gex.drag{scale:none}
@@ -518,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v68",at:""};
+const APP_VER={v:"v69",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1379,12 +1364,12 @@ function openSettings(){
   sheet(`<div class="row between"><h2>Ρυθμίσεις</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
     <h3>Γενικά</h3>
     <div class="sets"><div class="srow"><span>Θέμα</span><div class="seg" role="radiogroup" aria-label="Θέμα">${[["auto","Αυτόματο"],["light","Φωτεινό"],["dark","Σκούρο"]].map(([v,n])=>`<button role="radio" data-th="${v}" class="${th===v?"on":""}" aria-checked="${th===v}">${n}</button>`).join("")}</div></div>
-      ${sw("hapOff","Δόνηση","Στο ✓ του σετ και στο τικ «το έφαγα»")}</div>
+      ${sw("hapOff","Δόνηση","Στο τικ «το έφαγα» και στο «max» του σετ")}</div>
     <h3>Σήμερα</h3>
     <div class="sets">${sw("yRemOff","Υπενθύμιση για τα χθεσινά","Όταν χθες έμειναν φαγητά χωρίς τικ")}
       ${sw("homeOff","Επιστροφή στο «Σήμερα»","Όταν ξανανοίγεις την εφαρμογή μετά από 10 λεπτά")}</div>
     <h3>Προπόνηση</h3>
-    <div class="sets"><div class="srow"><span>Διάλειμμα<small>Ανάμεσα στα σετ, ξεκινά με το ✓</small></span><div class="rstep"><button class="btn sm" id="rsM" aria-label="15 δευτερόλεπτα λιγότερο">−</button><b id="rsV">${clk(restSec()*1000)}</b><button class="btn sm" id="rsP" aria-label="15 δευτερόλεπτα περισσότερο">+</button></div></div>
+    <div class="sets"><div class="srow"><span>Διάλειμμα<small>Ανάμεσα στα σετ, ξεκινά μόλις γράψεις ένα σετ</small></span><div class="rstep"><button class="btn sm" id="rsM" aria-label="15 δευτερόλεπτα λιγότερο">−</button><b id="rsV">${clk(restSec()*1000)}</b><button class="btn sm" id="rsP" aria-label="15 δευτερόλεπτα περισσότερο">+</button></div></div>
       ${sw("tmr:mute","Ήχος στο τέλος του διαλείμματος")}
       ${sw("wakeOff","Οθόνη αναμμένη στο διάλειμμα","Για να μη σβήσει και χαθεί ο ήχος")}</div>
     <p class="note">Αυτές οι ρυθμίσεις ισχύουν σε αυτή τη συσκευή.</p>
@@ -2297,12 +2282,13 @@ function openNewGym(d0){
     const o=(t,nxt)=>`<button class="opt${nxt?" next":""}" data-tpl="${t}"><span>${nxt?"":"Όπως "}<b>${esc(S.gym[t].title||"την προπόνηση")}</b> <span class="muted small">${gymPlan(S.gym[t])?"πρόταση coach · ":""}${DSH[wd(t)]} ${fmtD(t)}</span></span><span class="v">${S.gym[t].ex.length} ασκ.</span></button>`;
     return (nx?`<span class="label">Επόμενη στη σειρά</span>`+o(nx,true):"")+(rest.length?`<span class="label"${nx?' style="margin-top:6px"':""}>${nx?"Ή όπως άλλη":"Ξεκίνα από προηγούμενη"}</span>`+rest.map(t=>o(t,false)).join(""):"")};
   sheet(`<div class="row between"><h2>Νέα προπόνηση</h2><button class="btn ghost" id="x">Κλείσιμο</button></div><label class="field"><span>Ημερομηνία</span><input type="date" id="ngD" value="${d0||todayISO()}"></label>
-    ${tpls.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">Ίδιες ασκήσεις. Όπου την προηγούμενη φορά έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά και τις γράφεις με το ✓.</p>`:""}
+    ${tpls.length?`<div class="opts" id="ngT">${list(d0||todayISO())}</div><p class="note">Ίδιες ασκήσεις. Όπου την προηγούμενη φορά έφτασες το πάνω όριο του εύρους σε όλα τα σετ, τα κιλά ανεβαίνουν μόνα τους. Οι επαναλήψεις-στόχος φαίνονται αχνά. Σήμερα το χρονόμετρο ξεκινά μόλις τη διαλέξεις.</p>`:""}
     <button class="btn" id="ngE" style="align-self:flex-start">Κενή προπόνηση</button>`,()=>{
     byId("x").onclick=closeSheet;
     const go=tpl=>{const d=byId("ngD").value||todayISO();
-      if(gymOn(d)){closeSheet();S.gymOpen=d;render();toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
-      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1)};
+      // υπάρχει ήδη (π.χ. το σχέδιο του coach για σήμερα, που φαίνεται πρώτο): ανοίγει και, σήμερα, ξεκινά το χρονόμετρο
+      if(gymOn(d)){if(d===todayISO()&&!S.gym[d].t0)gymStart(d);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1);if(tpl!==d)toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
+      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1)}; // σήμερα το gymNew ξεκινά και το χρονόμετρο
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
     byId("ngE").onclick=()=>go(null)})}
@@ -2395,8 +2381,8 @@ function gymBar(){const el=byId("gymBar");if(!el)return;const d=gymRunning();
   byId("gbRt").textContent=!r?clk(restSec()*1000):done?"+"+clk(-left):clk(left+999);
   byId("gbPr").style.transform=`scaleX(${r&&!done?Math.max(0,Math.min(1,left/(r.dur*1000))).toFixed(4):done?1:0})`}
 
-const GE={d:null,eds:new WeakSet(),exo:new WeakSet(),le:null}; // σετ που ξανάνοιξες για αλλαγή · ολοκληρωμένες ασκήσεις που άνοιξες · άσκηση που δουλεύεις
-/* τρέχον σετ (το ✓ του είναι μαύρο): συνεχίζει στην άσκηση που δουλεύεις (GE.le), μετά στην επόμενη που δεν τελείωσε.
+const GE={d:null,le:null,pop:null}; // άσκηση που δουλεύεις · σετ που μόλις γράφτηκε (σκάει ο αριθμός του)
+/* τρέχον σετ (η άσκησή του είναι μαύρη στη λωρίδα «πού είμαι»): συνεχίζει στην άσκηση που δουλεύεις (GE.le), μετά στην επόμενη που δεν τελείωσε.
    Σε σούπερ σετ εναλλάξ: η άσκηση της ομάδας με τα λιγότερα σετ, από την επόμενη και μετά. */
 function gymCur(g){const n=g.ex.length,free=i=>g.ex[i].sets.findIndex(x=>!isLog(x,g.ex[i].m||"w"));if(!n)return null;
   let a=g.ex.indexOf(GE.le);if(a<0){for(let i=0;i<n;i++){const j=free(i);if(j>=0)return{i,j}}return null}
@@ -2406,8 +2392,6 @@ function gymCur(g){const n=g.ex.length,free=i=>g.ex[i].sets.findIndex(x=>!isLog(
     if(best)return{i:best.i,j:best.j};a=s1}
   else{const j=free(a);if(j>=0)return{i:a,j}}
   for(let k=1;k<=n;k++){const i=(a+k)%n,j=free(i);if(j>=0)return{i,j}}return null}
-const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const setLine=(st,m)=>m==="t"?st.s+"″":st.r==="max"?(m==="w"&&st.w!=null?kg(st.w)+" kg × max":"max"):m==="bw"||st.w==null?st.r+" επαν.":kg(st.w)+" kg × "+st.r;
 // εύρος επαναλήψεων μιας άσκησης (από αυτό βγαίνουν τα κιλά της επόμενης φοράς)
 function openRange(e){const cur=rgOf(e),R=[[4,6],[5,8],[6,8],[6,10],[8,10],[8,12],[10,12],[10,15],[12,15],[15,20]];
   sheet(`<div class="row between"><h2>Εύρος επαναλήψεων</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
@@ -2418,7 +2402,7 @@ function openRange(e){const cur=rgOf(e),R=[[4,6],[5,8],[6,8],[6,10],[8,10],[8,12
 function scrollToEx(i,smooth=true){const c=main.querySelector(`.gex[data-gi="${i}"]`);if(!c)return;const gv=byId("gov"),hh=(document.querySelector("header.top")?.offsetHeight||0)+(gv?gv.offsetHeight:0)+8;
   scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-hh),behavior:smooth&&!RM()?"smooth":"auto"})}
 function renderGymEdit(){
-  const d=S.gymOpen,g=S.gym[d];if(GE.d!==d){GE.d=d;GE.eds=new WeakSet();GE.exo=new WeakSet();GE.le=null}
+  const d=S.gymOpen,g=S.gym[d];if(GE.d!==d){GE.d=d;GE.le=null}
   const known=allExercises();
   const today=d===todayISO(),run=g.t0&&!g.t1;
   const tm=run?"":g.t0&&g.t1>g.t0?`<span class="small muted">Διάρκεια ${durTxt(g.t1-g.t0)}</span>${today?'<button class="btn ghost sm" id="gGo">Συνέχεια</button>':""}`
@@ -2428,17 +2412,16 @@ function renderGymEdit(){
   // σούπερ σετ: ex.ss = ενωμένη με την επόμενη άσκηση. Ομάδες A, B, … και θέση 1, 2, …
   const lk=i=>!!(g.ex[i]&&g.ex[i].ss&&g.ex[i+1]),grp=[];let gl=-1,gp=0;
   g.ex.forEach((e,i)=>{if(lk(i-1))grp[i]=String.fromCharCode(65+gl)+(++gp);else if(lk(i)){gl++;gp=1;grp[i]=String.fromCharCode(65+gl)+"1"}else grp[i]=""});
-  const cur=gymCur(g);
-  // «Πού είμαι»: όλες οι ασκήσεις με ✓, πόσα σετ έγιναν· πατάς για να πας
-  if(g.ex.length>1){const nd=g.ex.filter(exDone).length,ns=g.ex.reduce((a,e)=>a+e.sets.length,0),nl=g.ex.reduce((a,e)=>a+e.sets.filter(x=>isLog(x,e.m||"w")).length,0);
-    h+=`<div class="gov" id="gov"><div class="hd"><span><b>${nd}/${g.ex.length}</b> ασκήσεις</span><span class="pb" aria-hidden="true"><i style="transform:translateX(${ns?r1((nl/ns-1)*1000)/10:-100}%)"></i></span><span>${nl}/${ns} σετ</span></div>
-      <div class="xs" id="govx">${g.ex.map((e,i)=>{const dn=exDone(e),c=!dn&&cur&&cur.i===i;return `<button class="chip${dn?" dn":c?" sel":""}" data-gj="${i}"${c?' aria-current="step"':""} aria-label="${esc(e.n)}${dn?": έγινε":""}">${dn?"✓ ":""}<span>${esc(e.n)}</span></button>`}).join("")}</div></div>`}
+  // «Πού είμαι»: όλες οι ασκήσεις με ✓, πόσα σετ έγιναν· πατάς για να πας. Ενημερώνεται και όσο γράφεις (govSync), χωρίς να ξαναζωγραφιστεί η οθόνη
+  const nSets=()=>g.ex.reduce((a,e)=>a+e.sets.length,0),nLog=()=>g.ex.reduce((a,e)=>a+e.sets.filter(x=>isLog(x,e.m||"w")).length,0);
+  const govHd=()=>{const ns=nSets(),nl=nLog();return `<span><b>${g.ex.filter(exDone).length}/${g.ex.length}</b> ασκήσεις</span><span class="pb" aria-hidden="true"><i style="transform:translateX(${ns?r1((nl/ns-1)*1000)/10:-100}%)"></i></span><span>${nl}/${ns} σετ</span>`};
+  const govChip=(b,e,i,c)=>{const dn=exDone(e),on=!dn&&!!c&&c.i===i;b.className="chip"+(dn?" dn":on?" sel":"");if(on)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");
+    b.setAttribute("aria-label",e.n+(dn?": έγινε":""));b.innerHTML=(dn?"✓ ":"")+`<span>${esc(e.n)}</span>`};
+  if(g.ex.length>1)h+=`<div class="gov" id="gov"><div class="hd">${govHd()}</div><div class="xs" id="govx">${g.ex.map((e,i)=>`<button class="chip" data-gj="${i}"></button>`).join("")}</div></div>`;
   const GRIP=i=>`<span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}`;
   g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e),sg=sugOf(e,d),rg=rgOf(e)||(pv?rgOf(pv.e):null);
     const best=exHistory(exKey(e.n)).filter(o=>o.d<d).reduce((a,o)=>Math.max(a,o.st.cmp),0),pr=st&&best>0&&st.cmp>best+.01;
     const cls=`card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}`;
-    // ολοκληρωμένη άσκηση: μία γραμμή με τα σετ της
-    if(exDone(e)&&!GE.exo.has(e)){h+=`<section class="${cls} fin" data-gi="${i}"><div class="gx-h">${GRIP(i)}<button class="gfin${e.sets.includes(GE.pop)?" pop":""}" data-xo="${i}" aria-expanded="false" aria-label="${esc(e.n)}: έγινε, ${esc(setsTxt(e))}. Πάτα για να ανοίξει"><span class="okc" aria-hidden="true">✓</span><span class="nm">${esc(e.n)}<small>${esc(setsTxt(e))}</small></span>${pr?'<span class="chip on">ρεκόρ</span>':""}<span class="chev" aria-hidden="true">›</span></button></div></section>`;return}
     h+=`<section class="${cls}" data-gi="${i}"><div class="gx-h">${GRIP(i)}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
       ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
       <button class="btn ghost sm" data-xdel="${i}" aria-label="Διαγραφή άσκησης" title="Διαγραφή άσκησης"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
@@ -2448,21 +2431,25 @@ function renderGymEdit(){
     e.sets.forEach((s,j)=>{const p=ps[j]||{},k=i+"."+j,dr=!!s.dr&&j>0;if(!dr)no++;
       // πάτα τον αριθμό του σετ (από το 2ο και μετά) για να γίνει drop του προηγούμενου, και ξανά για να γυρίσει
       const sn=dr?"↓":no;
-      // γραμμένο σετ: μία γραμμή κειμένου, πατάς για αλλαγή
-      if(isLog(s,m)&&!GE.eds.has(s)){h+=`<button class="gdone${dr?" dr":""}${GE.pop===s?" pop":""}" data-sed="${k}" aria-label="Σετ ${sn}: ${esc(setLine(s,m))}. Πάτα για αλλαγή"><span class="sn" aria-hidden="true">${sn}</span><span class="tx">${esc(setLine(s,m))}</span><span class="ed" aria-hidden="true">✎</span></button>`;return}
-      const tr=m==="t"?null:tgtR(e,j,sg),rph=tr!=null?tr:p.r??"",isCur=!!cur&&cur.i===i&&cur.j===j;
-      h+=`<div class="gset${m==="w"?"":" "+m}${dr?" dr":""}${isLog(s,m)?" ok":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
+      const tr=m==="t"?null:tgtR(e,j,sg),rph=tr!=null?tr:p.r??"";
+      h+=`<div class="gset${m==="w"?"":" "+m}${dr?" dr":""}${isLog(s,m)?" ok":""}${GE.pop===s?" pop":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
       if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):""}" aria-label="Κιλά, σετ ${sn}"><span class="x">kg ×</span>`;
       if(m==="t")h+=`<input data-ss="${k}" inputmode="numeric" value="${s.s??""}" placeholder="${p.s??""}" aria-label="Δευτερόλεπτα, σετ ${sn}"><span class="x">δευτ.</span><span></span>`;
       else h+=`<input data-sr="${k}" inputmode="numeric" value="${s.r??""}" placeholder="${rph}" aria-label="Επαναλήψεις, σετ ${sn}"><span class="x">επαν.</span>${m==="bw"?`<button class="btn ghost sm" data-smax="${k}">max</button><span></span>`:dr?'<span class="tag">drop</span>':"<span></span>"}`;
-      h+=`<button class="sok${isCur?" cur":""}" data-sok="${k}" aria-label="Έγινε το σετ ${sn}">${CHK}</button></div>`});
-    h+=`<div class="gx-f"><button class="btn sm" data-sadd="${i}">+ Σετ</button>${e.sets.length?`<button class="btn sm" data-sdel="${i}">− Σετ</button>`:""}${m==="w"&&e.sets.length?`<button class="btn sm" data-sdrop="${i}" title="Συνέχεια του τελευταίου σετ με λιγότερα κιλά">+ Drop</button>`:""}${exDone(e)?`<button class="btn sm ghost" data-xc="${i}">Σύμπτυξη</button>`:""}${i<g.ex.length-1?`<button class="btn sm ssbtn${lk(i)?" on":""}" data-xss="${i}" aria-pressed="${lk(i)}" title="Σούπερ σετ με την επόμενη άσκηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Σούπερ σετ</button>`:""}</div></section>`});
+      h+="</div>"});
+    h+=`<div class="gx-f"><button class="btn sm" data-sadd="${i}">+ Σετ</button>${e.sets.length?`<button class="btn sm" data-sdel="${i}">− Σετ</button>`:""}${m==="w"&&e.sets.length?`<button class="btn sm" data-sdrop="${i}" title="Συνέχεια του τελευταίου σετ με λιγότερα κιλά">+ Drop</button>`:""}${i<g.ex.length-1?`<button class="btn sm ssbtn${lk(i)?" on":""}" data-xss="${i}" aria-pressed="${lk(i)}" title="Σούπερ σετ με την επόμενη άσκηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Σούπερ σετ</button>`:""}</div></section>`});
   h+=`<section class="card"><div class="row"><input id="gxNew" list="gxList" placeholder="Νέα άσκηση" class="grow" autocomplete="off"><button class="btn sm" id="gxAdd">+ Άσκηση</button></div>
     <datalist id="gxList">${[...known].sort(byName).map(x=>`<option value="${esc(x.n)}">`).join("")}</datalist></section>
     <button class="btn danger sm" id="gDel" style="align-self:flex-start">Διαγραφή προπόνησης</button>`;
   main.innerHTML=h;GE.pop=null;
-  const gx=byId("govx"),cc=gx&&gx.querySelector(".chip.sel");if(cc)gx.scrollLeft=Math.max(0,cc.offsetLeft-gx.clientWidth/2+cc.offsetWidth/2);
-  const pb=main.querySelector(".gov .pb i");if(pb){const ns=g.ex.reduce((a,e)=>a+e.sets.length,0),nl=g.ex.reduce((a,e)=>a+e.sets.filter(x=>isLog(x,e.m||"w")).length,0);tween("pb:"+d,pb,"transform",ns?nl/ns:0,v=>`translateX(${(v-1)*100}%)`)}
+  let gsel=-1;
+  const govSync=(first)=>{const gv=byId("gov");if(!gv)return;const gx=byId("govx"),c=gymCur(g);
+    if(!first)gv.querySelector(".hd").innerHTML=govHd();
+    gx.querySelectorAll("[data-gj]").forEach(b=>govChip(b,g.ex[+b.dataset.gj],+b.dataset.gj,c));
+    const cc=gx.querySelector(".chip.sel"),ci=cc?+cc.dataset.gj:-1;
+    if(cc&&ci!==gsel){const l=Math.max(0,cc.offsetLeft-gx.clientWidth/2+cc.offsetWidth/2);if(first||RM())gx.scrollLeft=l;else gx.scrollTo({left:l,behavior:"smooth"})}gsel=ci;
+    const pb=gv.querySelector(".pb i"),ns=nSets();tween("pb:"+d,pb,"transform",ns?nLog()/ns:0,v=>`translateX(${(v-1)*100}%)`)};
+  govSync(true);
   const sv=()=>saveGym(d),ij=a=>a.split(".").map(Number);
   // Καταγραφή σετ σήμερα: ξεκινάει το χρονόμετρο (αν δεν τρέχει ήδη) και το διάλειμμα. Όχι μετά το «Τέλος» ή σε άλλη μέρα.
   const setDone=(v,i,j)=>{if(!today||v==null||v===""||g.t1)return;
@@ -2517,22 +2504,7 @@ function renderGymEdit(){
         spring(d,0,{response:.35,damping:isMe?.86:1,v:isMe?Math.max(-2500,Math.min(2500,vel)):0,onUpdate:x=>{c.style.transform=Math.abs(x)>.3?`translate3d(0,${x}px,0)`:""},onDone:()=>{c.style.transform="";c.classList.remove("land")}})})};
     addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end)});
   main.querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const i=+b.dataset.gj;if(!exDone(g.ex[i])&&GE.le!==g.ex[i]){GE.le=g.ex[i];render()}scrollToEx(i)});
-  main.querySelectorAll("[data-xo]").forEach(b=>b.onclick=()=>{GE.exo.add(g.ex[+b.dataset.xo]);render()});
-  main.querySelectorAll("[data-xc]").forEach(b=>b.onclick=()=>{GE.exo.delete(g.ex[+b.dataset.xc]);render()});
   main.querySelectorAll("[data-xrg]").forEach(b=>b.onclick=()=>openRange(g.ex[+b.dataset.xrg]));
-  // γραμμένο σετ → ξανά πεδία, με το πληκτρολόγιο στις επαναλήψεις (ή στα δευτερόλεπτα)
-  main.querySelectorAll("[data-sed]").forEach(b=>b.onclick=()=>{const k=b.dataset.sed,[i,j]=ij(k);GE.eds.add(g.ex[i].sets[j]);render();
-    const el=main.querySelector(`[data-sr="${k}"],[data-ss="${k}"]`);if(el){el.focus();el.select&&el.select()}});
-  /* ✓: γράφει ό,τι λένε τα πεδία, αλλιώς τον στόχο που φαίνεται αχνά (κιλά και επαναλήψεις), ξεκινά το διάλειμμα και μαζεύει το σετ.
-     Χωρίς στόχο ανοίγει το πληκτρολόγιο. */
-  main.querySelectorAll("[data-sok]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.sok),e=g.ex[i],m=e.m||"w",st=e.sets[j],row=b.closest(".gset"),was=isLog(st,m),fin=exDone(e);
-    const val=sel=>{const el=row.querySelector(sel);return !el?"":el.value.trim()||el.placeholder};
-    if(m==="t"){const n=pnum(val("[data-ss]"));if(n==null){row.querySelector("[data-ss]").focus();return}st.s=Math.round(n)}
-    else{const rv=val("[data-sr]").toLowerCase(),n=rv==="max"?"max":pnum(rv);if(n==null){row.querySelector("[data-sr]").focus();return}st.r=n==="max"?"max":Math.round(n);
-      if(m==="w"&&st.w==null){const w=pnum(val("[data-sw]"));if(w!=null)st.w=w}}
-    GE.eds.delete(st);GE.le=e;sv();if(!was){hap();GE.pop=st;setDone(m==="t"?st.s:st.r,i,j)}render();
-    // η άσκηση τελείωσε: πας στην επόμενη (στη σειρά, όχι στην πρώτη της λίστας)
-    if(!fin&&exDone(e)){const c=gymCur(g);if(c&&c.i!==i)setTimeout(()=>scrollToEx(c.i),60)}});
   main.querySelectorAll("[data-xm]").forEach(el=>el.oninput=()=>{g.ex[+el.dataset.xm].m=el.value;sv();render()});
   // διαγραφή χωρίς ερώτηση, με «Αναίρεση» (στην ίδια θέση, με το σούπερ σετ όπως ήταν)
   main.querySelectorAll("[data-xdel]").forEach(b=>b.onclick=()=>{const ix=+b.dataset.xdel,e=g.ex[ix],pe=g.ex[ix-1],pss=!!(pe&&pe.ss);
@@ -2542,12 +2514,15 @@ function renderGymEdit(){
   main.querySelectorAll("[data-sdr]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.sdr),st=g.ex[i].sets[j];if(st.dr)delete st.dr;else st.dr=true;sv();render()});
   main.querySelectorAll("[data-sdrop]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sdrop],l=e.sets[e.sets.length-1];e.sets.push({w:dropW(l&&l.w),r:null,s:null,dr:true});sv();render()});
   main.querySelectorAll("[data-sw]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sw);g.ex[i].sets[j].w=pnum(el.value);sv()});
-  // επαναλήψεις με το πληκτρολόγιο: γράφονται χωρίς να ξαναζωγραφιστεί η οθόνη (μένει ανοιχτό το πληκτρολόγιο)
-  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);el.closest(".gset").classList.toggle("ok",st.r!=null)});
-  main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value),st=g.ex[i].sets[j];st.s=n==null?null:Math.round(n);sv();setDone(st.s,i,j);el.closest(".gset").classList.toggle("ok",st.s!=null)});
-  main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.eds.delete(g.ex[i].sets[j]);sv();hap();GE.pop=g.ex[i].sets[j];setDone("max",i,j);render()});
+  /* επαναλήψεις (ή δευτερόλεπτα) με το πληκτρολόγιο: το σετ γράφεται και ξεκινά το διάλειμμα, χωρίς να ξαναζωγραφιστεί
+     η οθόνη (μένει ανοιχτό το πληκτρολόγιο). Ο αριθμός του σετ γεμίζει και «σκάει»· η λωρίδα «πού είμαι» ακολουθεί. */
+  const logged=(el,i,on)=>{const row=el.closest(".gset"),was=row.classList.contains("ok");row.classList.toggle("ok",on);
+    if(on&&!was){row.classList.remove("pop");void row.offsetWidth;row.classList.add("pop")}GE.le=g.ex[i];govSync()};
+  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);logged(el,i,st.r!=null)});
+  main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value),st=g.ex[i].sets[j];st.s=n==null?null:Math.round(n);sv();setDone(st.s,i,j);logged(el,i,st.s!=null)});
+  main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.le=g.ex[i];sv();hap();GE.pop=g.ex[i].sets[j];setDone("max",i,j);render()});
   main.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{g.ex[+b.dataset.sdel].sets.pop();sv();render()});
-  main.querySelectorAll("[data-sadd]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sadd],l=[...e.sets].reverse().find(x=>!x.dr);e.sets.push({w:l?l.w:null,r:null,s:null});GE.exo.add(e);sv();render()});
+  main.querySelectorAll("[data-sadd]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sadd],l=[...e.sets].reverse().find(x=>!x.dr);e.sets.push({w:l?l.w:null,r:null,s:null});sv();render()});
   byId("gxAdd").onclick=()=>{const n=byId("gxNew").value.trim();if(!n)return;const pv=prevEx(exKey(n),d);
     g.ex.push(pv?exNext(pv.e,d,false):{n,m:"w",sets:[{w:null,r:null,s:null},{w:null,r:null,s:null},{w:null,r:null,s:null}]});sv();render()};
   byId("gxNew").onkeydown=e=>{if(e.key==="Enter")byId("gxAdd").click()};
