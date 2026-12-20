@@ -15,14 +15,16 @@
 // Το iOS δεν ξαναδιαλέγει πάντα το ζεύγος με media όταν αλλάζει το θέμα (π.χ. αυτόματο σκούρο το βράδυ με την
 // εφαρμογή ανοιχτή) και έμενε άσπρη πάνω από σκούρα εφαρμογή· γι' αυτό κρατάμε ένα μόνο meta και το ξαναγράφουμε
 // στην αλλαγή θέματος και όταν η εφαρμογή ξαναγυρνά στο προσκήνιο. Το manifest δεν έχει χρώματα (θα ήταν ένα για τα δύο).
-// Εικονίδιο: ανοιχτό (icon-light-*) με φωτεινό θέμα συστήματος, σκούρο (icon-dark-*) με σκούρο. Το iPhone δεν αλλάζει μόνο του
+// Εικονίδιο: ανοιχτό (icon-light-*) με φωτεινό θέμα, σκούρο (icon-dark-*) με σκούρο. Το iPhone δεν αλλάζει μόνο του
 // το εικονίδιο μιας εφαρμογής ιστού: κρατάει όποιο δείχνει η σελίδα τη στιγμή που την προσθέτεις στην οθόνη Αφετηρίας.
-(()=>{const mq=matchMedia("(prefers-color-scheme: dark)");
-  const set=()=>{const d=mq.matches,m=document.createElement("meta");m.name="theme-color";m.content=d?"#0E0E0D":"#F2F2EF";
+// Θέμα: Ρυθμίσεις → Αυτόματο (του συστήματος) / Φωτεινό / Σκούρο, σε αυτή τη συσκευή (diatrofi:theme) → data-theme στο <html>.
+(()=>{const mq=matchMedia("(prefers-color-scheme: dark)"),R=document.documentElement;
+  const pref=()=>{try{const t=JSON.parse(localStorage.getItem("diatrofi:theme"));return t==="light"||t==="dark"?t:null}catch(e){return null}};
+  const set=()=>{const t=pref(),d=t?t==="dark":mq.matches,m=document.createElement("meta");if(t)R.dataset.theme=t;else delete R.dataset.theme;m.name="theme-color";m.content=d?"#0E0E0D":"#F2F2EF";
     document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());document.head.appendChild(m);
     for(const [r,n] of [["apple-touch-icon",180],["icon",192]]){const l=document.querySelector(`link[rel="${r}"]`),h=`icon-${d?"dark":"light"}-${n}.png`;
       if(l&&l.getAttribute("href")!==h)l.setAttribute("href",h)}};
-  set();if(mq.addEventListener)mq.addEventListener("change",set);else if(mq.addListener)mq.addListener(set);
+  window.themeSync=set;set();if(mq.addEventListener)mq.addEventListener("change",set);else if(mq.addListener)mq.addListener(set);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)set()});addEventListener("pageshow",set)})();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -177,6 +179,15 @@ header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
 .tsw i::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06);transition:transform .32s var(--ease)}
 .tsw[aria-checked="true"] i{background:var(--accent);box-shadow:none}
 .tsw[aria-checked="true"] i::after{transform:translateX(18px);background:var(--accent-ink)}
+/* Ρυθμίσεις: γραμμές σαν του iOS (κείμενο αριστερά, διακόπτης/επιλογή δεξιά) */
+.sets{display:flex;flex-direction:column;background:var(--bg);border-radius:14px;padding:0 14px}
+.sets .tsw i{flex:none}
+.sets>*{min-height:48px;border-bottom:.5px solid var(--line)}.sets>:last-child{border-bottom:0}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.sets .tsw{width:100%;justify-content:space-between;text-align:left;color:var(--ink);font-size:15px;font-weight:500;padding:6px 0}
+.srow>span,.sets .tsw>span{display:flex;flex-direction:column;gap:1px;font-size:15px;font-weight:500}
+.srow small,.sets .tsw small{font-size:12.5px;font-weight:400;color:var(--muted);line-height:1.35}
+.srow .seg{flex:none}.rstep{display:flex;align-items:center;gap:6px;flex:none}.rstep b{min-width:44px;text-align:center;font-size:15px}
 .tsw:active i::after{width:28px}.tsw[aria-checked="true"]:active i::after{transform:translateX(14px)}
 /* η σημερινή προπόνηση μέσα στο «Σήμερα» */
 .gtd{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:36px;padding:6px 12px;transition:transform .25s var(--ease)}
@@ -433,6 +444,8 @@ p.gcoach{padding:0 3px}
   .card,.sg{box-shadow:0 0 0 1px var(--line)}
   .seg button.on{box-shadow:0 0 0 1px var(--ink)}}
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line:#5C5C57;--line-2:#86867F;--muted:#C4C4BD;--hair:rgba(255,255,255,.35)}}
+@media (prefers-contrast:more){:root[data-theme="dark"]{--line:#5C5C57;--line-2:#86867F;--muted:#C4C4BD;--hair:rgba(255,255,255,.35)}}
+:root[data-theme="light"]{color-scheme:light}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
   .btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}}
 </style>
@@ -464,7 +477,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v60",at:""};
+const APP_VER={v:"v61",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -789,7 +802,7 @@ async function pushDirty(){if(!ST.db)return;for(const k of dirty()){const v=lsGe
 let hiddenAt=0;
 addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now();flushAll();return}
   /* επιστροφή μετά από 10+ λεπτά (το κινητό κρατάει την εφαρμογή ανοιχτή): πάλι στο «Σήμερα» */
-  if(hiddenAt&&Date.now()-hiddenAt>600000&&S.day&&!(S.tab==="gym"&&gymRunning())){closeSheet();S.tab="today";S.gymOpen=null;window.scrollTo(0,0);if(S.date!==todayISO()){S.date=todayISO();loadDay()}else render()}});
+  if(hiddenAt&&Date.now()-hiddenAt>600000&&!lsGet("homeOff")&&S.day&&!(S.tab==="gym"&&gymRunning())){closeSheet();S.tab="today";S.gymOpen=null;window.scrollTo(0,0);if(S.date!==todayISO()){S.date=todayISO();loadDay()}else render()}});
 addEventListener("online",()=>{pushDirty().then(()=>setSync(ST.db?"Συγχρονισμένο":"Στη συσκευή"))});
 // σύντομη ένδειξη δίπλα στο γρανάζι (το πλήρες κείμενο στο title και για αναγνώστες οθόνης)
 function setSync(t){const el=byId("sync");if(!el)return;ST.syncT=t;
@@ -1168,7 +1181,7 @@ function gymToday(){const d=S.date,t=todayISO(),g=S.gym[d],has=!!(g&&!g.deleted&
 function renderToday(){
   const today=todayISO(),t=target(),s=sumItems(countItems(S.date,S.day.items)),Rk=t.k-s.k,Rp=t.p-s.p;
   const ck=S.date<=today,dn=S.day.items.filter(x=>x.done),past=S.date<today&&dn.length>0;
-  const y=addDays(today,-1),yd=S.date===today?S.docs[y]:null,yRest=yd&&yd.edited&&Array.isArray(yd.items)&&!yd.ack&&yd.items.some(x=>x.done)?yd.items.filter(x=>!x.done):[];
+  const y=addDays(today,-1),yd=S.date===today?S.docs[y]:null,yRest=!lsGet("yRemOff")&&yd&&yd.edited&&Array.isArray(yd.items)&&!yd.ack&&yd.items.some(x=>x.done)?yd.items.filter(x=>!x.done):[];
   const nowH=new Date().getHours(), defSlot=S.suggSlot??(nowH<10?0:nowH<12?2:nowH<17?3:nowH<20?4:5);
   const gt=gymToday();
   if(!S.allLoaded&&!ST.allP)ST.allP=loadAllDays().then(()=>{ST.allP=null;if(S.tab==="today")render()}).catch(()=>{ST.allP=null}); // για το σερί
@@ -1223,12 +1236,30 @@ function renderToday(){
 
 /* ---------- Ρυθμίσεις ---------- */
 function openSettings(){
+  const th=lsGet("theme")||"auto",sw=(k,t,sm)=>`<button class="tsw" role="switch" data-off="${k}" aria-checked="${!lsGet(k)}"><span>${t}${sm?`<small>${sm}</small>`:""}</span><i aria-hidden="true"></i></button>`;
   sheet(`<div class="row between"><h2>Ρυθμίσεις</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
+    <h3>Γενικά</h3>
+    <div class="sets"><div class="srow"><span>Θέμα</span><div class="seg" role="radiogroup" aria-label="Θέμα">${[["auto","Αυτόματο"],["light","Φωτεινό"],["dark","Σκούρο"]].map(([v,n])=>`<button role="radio" data-th="${v}" class="${th===v?"on":""}" aria-checked="${th===v}">${n}</button>`).join("")}</div></div>
+      ${sw("hapOff","Δόνηση","Στο ✓ του σετ και στο τικ «το έφαγα»")}</div>
+    <h3>Σήμερα</h3>
+    <div class="sets">${sw("yRemOff","Υπενθύμιση για τα χθεσινά","Όταν χθες έμειναν φαγητά χωρίς τικ")}
+      ${sw("homeOff","Επιστροφή στο «Σήμερα»","Όταν ξανανοίγεις την εφαρμογή μετά από 10 λεπτά")}</div>
+    <h3>Προπόνηση</h3>
+    <div class="sets"><div class="srow"><span>Διάλειμμα<small>Ανάμεσα στα σετ, ξεκινά με το ✓</small></span><div class="rstep"><button class="btn sm" id="rsM" aria-label="15 δευτερόλεπτα λιγότερο">−</button><b id="rsV">${clk(restSec()*1000)}</b><button class="btn sm" id="rsP" aria-label="15 δευτερόλεπτα περισσότερο">+</button></div></div>
+      ${sw("tmr:mute","Ήχος στο τέλος του διαλείμματος")}
+      ${sw("wakeOff","Οθόνη αναμμένη στο διάλειμμα","Για να μη σβήσει και χαθεί ο ήχος")}</div>
+    <p class="note">Αυτές οι ρυθμίσεις ισχύουν σε αυτή τη συσκευή.</p>
     <h3>Λογαριασμός</h3>
     <p class="note">${AUTH.s?"Συνδεδεμένος ως <b>"+esc(AUTH.s.user&&AUTH.s.user.email||"")+"</b>. Τα δεδομένα συγχρονίζονται με τη βάση.":"Χωρίς λογαριασμό: τα δεδομένα είναι μόνο σε αυτή τη συσκευή."}${ST.syncT?` <span class="muted">Κατάσταση: ${esc(ST.syncT)}.</span>`:""}</p>
     <div class="row">${AUTH.s?'<button class="btn sm" id="pwChg">Αλλαγή κωδικού</button><button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}</div>
     <p class="note muted small">Έκδοση ${APP_VER.v}<span id="verAt">${APP_VER.at?" · "+APP_VER.at:""}</span></p>`,()=>{
     byId("x").onclick=closeSheet;loadVerTime();
+    document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const v=b.dataset.th;lsSet("theme",v==="auto"?null:v);themeSync();
+      document.querySelectorAll("[data-th]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});render()});
+    document.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>{const k=b.dataset.off,on=b.getAttribute("aria-checked")!=="true";
+      lsSet(k,on?null:true);b.setAttribute("aria-checked",on);if(k==="wakeOff"&&!on)wakeOff();if(k==="tmr:mute"){TM.shape="";gymBar()}});
+    const rs=ds=>{lsSet("tmr:sec",Math.min(600,Math.max(15,restSec()+ds)));byId("rsV").textContent=clk(restSec()*1000)};
+    byId("rsM").onclick=()=>rs(-15);byId("rsP").onclick=()=>rs(15);
     const lo=byId("logout");if(lo)lo.onclick=()=>{flushAll();authSave(null);ST.db=false;setSync("Μόνο σε αυτή τη συσκευή");closeSheet();render();toast("Αποσυνδέθηκες")};
     const li=byId("login");if(li)li.onclick=openLogin;const pc=byId("pwChg");if(pc)pc.onclick=openPassword})}
 /* Αλλαγή κωδικού (PUT /auth/v1/user με τη σύνδεση που ήδη υπάρχει, χωρίς email). Το email μένει ορατό ως username
@@ -1283,7 +1314,7 @@ function spring(from,to,{response=.35,damping=1,v=0,onUpdate,onDone}){
 const project=v=>v/1000*.998/(1-.998);
 const rubber=(o,dim)=>o*dim*.55/(dim+.55*Math.abs(o)); // αντίσταση όταν τραβάς προς τη λάθος μεριά
 // Δόνηση μόνο σε στιγμές που μετράνε (σετ, «το έφαγα»): στο iPhone με τον διακόπτη του iOS 18, αλλού με vibrate
-const hap=(()=>{let lb=null;return()=>{try{
+const hap=(()=>{let lb=null;return()=>{try{if(lsGet("hapOff"))return; // Ρυθμίσεις → Δόνηση
   if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)){navigator.vibrate&&navigator.vibrate(10);return}
   if(!lb){lb=document.createElement("label");lb.setAttribute("aria-hidden","true");lb.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0";
     const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;lb.appendChild(i);document.body.appendChild(lb)}
@@ -2164,7 +2195,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 addEventListener("pageshow",e=>{if(e.persisted)TM.acOld=true});
 /* Οθόνη αναμμένη όσο τρέχει διάλειμμα (και 15″ μετά), για να μη σβήσει μόνη της και χαθεί ο ήχος.
    Αν πατήσεις εσύ το κουμπί κλειδώματος, ο ήχος δεν μπορεί να ακουστεί. */
-function wakeOn(){if(TM.wl||TM.wlp||!navigator.wakeLock||document.visibilityState!=="visible")return;TM.wlp=true;
+function wakeOn(){if(lsGet("wakeOff")||TM.wl||TM.wlp||!navigator.wakeLock||document.visibilityState!=="visible")return;TM.wlp=true;
   navigator.wakeLock.request("screen").then(l=>{TM.wl=l;l.addEventListener("release",()=>{if(TM.wl===l)TM.wl=null})}).catch(()=>{}).finally(()=>{TM.wlp=false})}
 function wakeOff(){const l=TM.wl;TM.wl=null;try{l&&l.release()}catch(e){}}
 function beep(){try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}
