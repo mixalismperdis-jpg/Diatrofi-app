@@ -465,7 +465,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v58",at:""};
+const APP_VER={v:"v59",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1236,11 +1236,39 @@ function openSettings(){
   sheet(`<div class="row between"><h2>Ρυθμίσεις</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
     <h3>Λογαριασμός & αντίγραφα</h3>
     <p class="note">${AUTH.s?"Συνδεδεμένος ως <b>"+esc(AUTH.s.user&&AUTH.s.user.email||"")+"</b>. Τα δεδομένα συγχρονίζονται με τη βάση.":"Χωρίς λογαριασμό: τα δεδομένα είναι μόνο σε αυτή τη συσκευή."}${ST.syncT?` <span class="muted">Κατάσταση: ${esc(ST.syncT)}.</span>`:""}</p>
-    <div class="row">${AUTH.s?'<button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}<button class="btn sm" id="bkDown">Λήψη αντιγράφου</button><button class="btn sm" id="bkUp">Επαναφορά από αρχείο</button></div>
+    <div class="row">${AUTH.s?'<button class="btn sm" id="pwChg">Αλλαγή κωδικού</button><button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}<button class="btn sm" id="bkDown">Λήψη αντιγράφου</button><button class="btn sm" id="bkUp">Επαναφορά από αρχείο</button></div>
     <p class="note muted small">Έκδοση ${APP_VER.v}<span id="verAt">${APP_VER.at?" · "+APP_VER.at:""}</span></p>`,()=>{
     byId("x").onclick=closeSheet;loadVerTime();
     const lo=byId("logout");if(lo)lo.onclick=()=>{flushAll();authSave(null);ST.db=false;setSync("Μόνο σε αυτή τη συσκευή");closeSheet();render();toast("Αποσυνδέθηκες")};
-    const li=byId("login");if(li)li.onclick=openLogin;byId("bkDown").onclick=backupDownload;byId("bkUp").onclick=backupRestore})}
+    const li=byId("login");if(li)li.onclick=openLogin;const pc=byId("pwChg");if(pc)pc.onclick=openPassword;
+    byId("bkDown").onclick=backupDownload;byId("bkUp").onclick=backupRestore})}
+/* Αλλαγή κωδικού (PUT /auth/v1/user με τη σύνδεση που ήδη υπάρχει, χωρίς email). Το email μένει ορατό ως username
+   ώστε οι Κωδικοί του iPhone να αποθηκεύσουν τον νέο στη σωστή εγγραφή. */
+function openPassword(){
+  const email=AUTH.s&&AUTH.s.user&&AUTH.s.user.email||"";
+  sheet(`<h2>Αλλαγή κωδικού</h2><form id="pwF" style="display:contents" onsubmit="return false">
+    <label class="field"><span>Email</span><input id="pwE" type="email" autocomplete="username" value="${esc(email)}" readonly></label>
+    <label class="field"><span>Νέος κωδικός (τουλάχιστον 6 χαρακτήρες)</span><input id="pw1" type="password" autocomplete="new-password"></label>
+    <label class="field"><span>Ξανά ο νέος κωδικός</span><input id="pw2" type="password" autocomplete="new-password"></label>
+    <p class="note" id="pwMsg" aria-live="polite"></p>
+    <div class="row"><button class="btn primary" id="pwOk" type="submit">Αλλαγή</button><button class="btn" id="pwX" type="button">Άκυρο</button></div></form>`,()=>{
+    const msg=t=>{byId("pwMsg").textContent=t};let busy=false;
+    SG={dirty:()=>!!(byId("pw1").value||byId("pw2").value),save:()=>byId("pwOk").click()};
+    byId("pwX").onclick=leave;
+    byId("pwOk").onclick=async()=>{if(busy)return;const a=byId("pw1").value,b=byId("pw2").value;
+      if(a.length<6){msg("Ο κωδικός θέλει τουλάχιστον 6 χαρακτήρες.");return}
+      if(a!==b){msg("Οι δύο κωδικοί δεν είναι ίδιοι.");return}
+      busy=true;msg("Αλλαγή…");
+      try{const t=await token();
+        const r=await fetch(SB_URL+"/auth/v1/user",{method:"PUT",headers:{apikey:SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({password:a})});
+        const j=await r.json().catch(()=>({}));if(!r.ok)throw{status:r.status,...j};
+        closeSheet();toast("Ο κωδικός άλλαξε")}
+      catch(e){busy=false;const m=(e&&(e.msg||e.error_description||e.message||e.error_code))||"";
+        msg(/same|different/i.test(m)?"Είναι ίδιος με τον τωρινό. Γράψε άλλον."
+          :/weak|short|characters/i.test(m)?"Ο κωδικός είναι πολύ αδύναμος. Γράψε μεγαλύτερο ή με αριθμούς."
+          :/reauth/i.test(m)?"Για ασφάλεια: αποσυνδέσου, συνδέσου ξανά και άλλαξέ τον αμέσως μετά."
+          :e&&e.status===401?"Η σύνδεση έληξε. Συνδέσου ξανά και ξαναδοκίμασε."
+          :m?"Σφάλμα: "+m:"Δεν υπάρχει σύνδεση στο ίντερνετ.")}}})}
 
 /* ---------- Πληκτρολόγιο: μέγεθος ορατής περιοχής ---------- */
 function vvSync(){const v=window.visualViewport;if(!v)return;const r=document.documentElement.style;r.setProperty("--vvh",v.height+"px");r.setProperty("--vvt",v.offsetTop+"px")}
