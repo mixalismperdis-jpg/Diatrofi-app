@@ -459,13 +459,12 @@ p.gcoach{padding:0 3px}
 
 <div id="ghosts" aria-hidden="true"></div>
 <div id="sheetRoot"></div>
-<input type="file" id="restoreIn" accept="application/json,.json" hidden>
 
 <script>
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v59",at:""};
+const APP_VER={v:"v60",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1022,15 +1021,6 @@ function openLogin(){
       try{const j=await sbAuth("signup",c);if(j.access_token){authSave(sessFrom(j));keepStorage();closeSheet();await cloudPhase();toast("Ο λογαριασμός φτιάχτηκε")}
         else msg("Έτοιμο. Σου στείλαμε email επιβεβαίωσης: πάτα τον σύνδεσμο (αν ανοίξει σελίδα που δεν φορτώνει, δεν πειράζει) και μετά γύρνα εδώ και πάτα «Σύνδεση».")}catch(e){msg(errTxt(e))}};
     byId("lgSkip").onclick=()=>{lsSet("localOnly",true);closeSheet()}})}
-async function backupDownload(){
-  await loadAllDays();await loadGym();const out={};
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("diatrofi:")&&!/^diatrofi:(auth|dirty|tab|lastEmail|localOnly|inboxDone|shop:|tmr:)/.test(k))out[k.slice(9)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
-  const blob=new Blob([JSON.stringify({app:"diatrofi",date:todayISO(),data:out},null,1)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="diatrofi-"+todayISO()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function backupRestore(){const inp=byId("restoreIn");inp.value="";inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());if(j.app!=="diatrofi"||!j.data)throw 0;
-    for(const [k,v] of Object.entries(j.data)){if(v&&typeof v==="object")v._t=Date.now();lsSet(k,v);markDirty(k,true)}
-    await pushDirty();toast("Η επαναφορά έγινε");setTimeout(()=>location.reload(),600)}catch(e){toast("Το αρχείο δεν είναι αντίγραφο της εφαρμογής")}};inp.click()}
 
 /* ---------- Προτάσεις συμπλήρωσης ---------- */
 const CAPS={honey:30,walnut:40,oats:80,pb:40,avocado:100,mince:250,chicken:250,beef:250,liver:200,salmon:250,oil:2,ham:3,turkey:5,gouda:3,cottage:250,graviera:40,mozz:60,feta:60,almond:40,egg:5,white:6,basmati:120,brownrice:120,penne:120,potato:300,sweetpot:300,yogurt:300,tuna:200,bread:2,tortilla:2,noodles:90,curry:25,coconut:100,seabream:1,toast:3,squid:1,kefir:300,banana:2,apple:2,pancake:3,gnocchi:250,blueberry:150};
@@ -1234,14 +1224,13 @@ function renderToday(){
 /* ---------- Ρυθμίσεις ---------- */
 function openSettings(){
   sheet(`<div class="row between"><h2>Ρυθμίσεις</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
-    <h3>Λογαριασμός & αντίγραφα</h3>
+    <h3>Λογαριασμός</h3>
     <p class="note">${AUTH.s?"Συνδεδεμένος ως <b>"+esc(AUTH.s.user&&AUTH.s.user.email||"")+"</b>. Τα δεδομένα συγχρονίζονται με τη βάση.":"Χωρίς λογαριασμό: τα δεδομένα είναι μόνο σε αυτή τη συσκευή."}${ST.syncT?` <span class="muted">Κατάσταση: ${esc(ST.syncT)}.</span>`:""}</p>
-    <div class="row">${AUTH.s?'<button class="btn sm" id="pwChg">Αλλαγή κωδικού</button><button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}<button class="btn sm" id="bkDown">Λήψη αντιγράφου</button><button class="btn sm" id="bkUp">Επαναφορά από αρχείο</button></div>
+    <div class="row">${AUTH.s?'<button class="btn sm" id="pwChg">Αλλαγή κωδικού</button><button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}</div>
     <p class="note muted small">Έκδοση ${APP_VER.v}<span id="verAt">${APP_VER.at?" · "+APP_VER.at:""}</span></p>`,()=>{
     byId("x").onclick=closeSheet;loadVerTime();
     const lo=byId("logout");if(lo)lo.onclick=()=>{flushAll();authSave(null);ST.db=false;setSync("Μόνο σε αυτή τη συσκευή");closeSheet();render();toast("Αποσυνδέθηκες")};
-    const li=byId("login");if(li)li.onclick=openLogin;const pc=byId("pwChg");if(pc)pc.onclick=openPassword;
-    byId("bkDown").onclick=backupDownload;byId("bkUp").onclick=backupRestore})}
+    const li=byId("login");if(li)li.onclick=openLogin;const pc=byId("pwChg");if(pc)pc.onclick=openPassword})}
 /* Αλλαγή κωδικού (PUT /auth/v1/user με τη σύνδεση που ήδη υπάρχει, χωρίς email). Το email μένει ορατό ως username
    ώστε οι Κωδικοί του iPhone να αποθηκεύσουν τον νέο στη σωστή εγγραφή. */
 function openPassword(){
