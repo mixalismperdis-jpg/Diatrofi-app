@@ -503,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v69",at:""};
+const APP_VER={v:"v70",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -2246,7 +2246,7 @@ function renderGym(){
   main.innerHTML=h;
   byId("gs-list").onclick=()=>{S.gymSub="list";render()};byId("gs-prog").onclick=()=>{S.gymSub="prog";render()};
   byId("gNew").onclick=()=>openNewGym();byId("gImp").onclick=openImport;
-  main.querySelectorAll("[data-gopen]").forEach(b=>b.onclick=()=>{S.gymListY=scrollY;S.gymOpen=b.dataset.gopen;window.scrollTo(0,0);render();pushIn(1)});
+  main.querySelectorAll("[data-gopen]").forEach(b=>b.onclick=()=>{S.gymListY=scrollY;S.gymOpen=b.dataset.gopen;gymEnter(S.gymOpen);window.scrollTo(0,0);render();pushIn(1)});
   main.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>openExSheet(b.dataset.ex))}
 function spark(vs){vs=vs.filter(v=>v!=null).slice(-10);if(vs.length<2)return `<span></span>`;
   const W=64,H=22,lo=Math.min(...vs),hi=Math.max(...vs),y=v=>hi===lo?H/2:2+(hi-v)/(hi-lo)*(H-4),x=i=>2+i*(W-4)/(vs.length-1);
@@ -2287,7 +2287,7 @@ function openNewGym(d0){
     byId("x").onclick=closeSheet;
     const go=tpl=>{const d=byId("ngD").value||todayISO();
       // υπάρχει ήδη (π.χ. το σχέδιο του coach για σήμερα, που φαίνεται πρώτο): ανοίγει και, σήμερα, ξεκινά το χρονόμετρο
-      if(gymOn(d)){if(d===todayISO()&&!S.gym[d].t0)gymStart(d);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1);if(tpl!==d)toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
+      if(gymOn(d)){gymEnter(d);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1);if(tpl!==d)toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
       gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1)}; // σήμερα το gymNew ξεκινά και το χρονόμετρο
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
@@ -2323,13 +2323,20 @@ const clk=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Ma
 const durTxt=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+"΄":Math.floor(m/60)+" ώρ."+(m%60?" "+m%60+"΄":"")};
 function gymRunning(){let run=null;
   for(const [d,g] of Object.entries(S.gym)){if(!g||g.deleted||!g.t0||g.t1)continue;
-    if(Date.now()-(g.ta||g.t0)>IDLE){g.t1=g.ta||g.t0;saveGym(d);continue} // κλείνει στο τελευταίο σετ
+    if(Date.now()-(g.ta||g.t0)>IDLE){gymClose(d,g.ta||g.t0);continue} // κλείνει στο τελευταίο σετ
     if(!run||d>run)run=d}
   return run}
+/* Κλείσιμο προπόνησης («Τέλος», 2 ώρες χωρίς σετ, ξεκίνησε άλλη). Χωρίς κανένα γραμμένο σετ δεν μετράει ως προπόνηση:
+   γυρνάει σε «δεν ξεκίνησε» (το σχέδιο του coach ξαναγίνεται σχέδιο), ώστε να ξεκινήσει από την αρχή όταν ξαναμπείς. */
+function gymClose(d,at){const g=S.gym[d];if(!g)return;if(gymLogged(g))g.t1=at;else{delete g.t0;delete g.t1;delete g.ta}saveGym(d)}
+/* Μπαίνεις στη σημερινή προπόνηση (από τη λίστα ή τη «+ Νέα» της καρτέλας Προπόνηση): ξεκινά το χρονόμετρο.
+   Όχι αν τρέχει ήδη ή αν έχει ήδη σετ (τελειωμένη → «Συνέχεια», περασμένη από σημειώσεις → «▶ Χρονόμετρο»). */
+function gymEnter(d){const g=S.gym[d];if(d!==todayISO()||!g||g.deleted||(g.t0&&!g.t1)||gymLogged(g))return;
+  delete g.t0;delete g.t1;unlockAudio();gymStart(d)}
 function gymStart(d){const now=Date.now();
-  for(const [k,x] of Object.entries(S.gym))if(k!==d&&x&&!x.deleted&&x.t0&&!x.t1){x.t1=x.ta||now;saveGym(k)}
+  for(const [k,x] of Object.entries(S.gym))if(k!==d&&x&&!x.deleted&&x.t0&&!x.t1)gymClose(k,x.ta||now);
   const g=S.gym[d];if(!g.t0)g.t0=now;delete g.t1;g.ta=now;saveGym(d)}
-function gymEnd(d){const g=S.gym[d];if(!g||!g.t0)return;g.t1=Date.now();saveGym(d);restStop();toast("Διάρκεια "+durTxt(g.t1-g.t0))}
+function gymEnd(d){const g=S.gym[d];if(!g||!g.t0)return;const t0=g.t0;gymClose(d,Date.now());restStop();toast(g.t1?"Διάρκεια "+durTxt(g.t1-t0):"Χωρίς σετ: το χρονόμετρο σταμάτησε")}
 function restStart(){const sec=restSec();TM.rest={end:Date.now()+sec*1000,dur:sec};TM.beeped=false;lsSet("tmr:rest",TM.rest);unlockAudio();wakeOn();gymBar()}
 function restStop(){TM.rest=null;lsSet("tmr:rest",null);gymBar()}
 function restAdj(ds){lsSet("tmr:sec",Math.min(600,Math.max(15,restSec()+ds)));
