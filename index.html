@@ -89,8 +89,11 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 /* πάτημα: αντιδρά αμέσως (στο iPhone χρειάζεται touchstart για το :active) */
 .btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active{transform:scale(.96)}
 .ck:active i{transform:scale(.88)}
+/* το πάτημα μπαίνει σχεδόν αμέσως (80ms)· το άφημα γυρνάει με τον πιο αργό χρόνο της κανονικής κατάστασης */
+.btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transition-duration:.08s}
 input,select{background:var(--field);border:1px solid var(--line);border-radius:11px;padding:8px 11px;min-width:0;width:100%;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(128,128,120,.18)}
+input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
 select{-webkit-appearance:none;appearance:none;padding-right:30px;background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238E8E88' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 input[type=checkbox]{width:auto;accent-color:var(--prot)}
@@ -116,6 +119,9 @@ label.chip:has(>input:disabled){cursor:default}
 .seg button{position:relative;min-height:32px;border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:650;border-radius:9px;color:var(--muted);transition:background-color .3s var(--ease),color .3s,box-shadow .3s}
 .seg button::after{content:"";position:absolute;inset:-6px -1px}
 .seg button.on{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05)}
+/* όταν αλλάζει η επιλογή, το γέμισμα (.th) γλιστράει από το παλιό κουμπί στο νέο· στο μεταξύ τα κουμπιά χωρίς γέμισμα */
+.seg{position:relative}.seg .th{position:absolute;top:2px;bottom:2px;left:0;border-radius:9px;pointer-events:none;will-change:transform}
+.seg.mv button{transition:none}.seg.mv button.on{background:transparent;box-shadow:none}.seg.nt button{transition:none}
 
 /* header: υλικό (ημιδιάφανο με θόλωμα) πάνω από το περιεχόμενο */
 /* κεφαλίδα: τα πρώτα 40px περνούν με διαβάθμιση από το χρώμα της μπάρας κατάστασης (--bg = theme-color) στο ημιδιάφανο --bar */
@@ -153,9 +159,10 @@ header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gline .p,.gline .p b{color:var(--prot)} .gline .c,.gline .c b{color:var(--carb)} .gline .f,.gline .f b{color:var(--fat)}
 .gline .over b{color:var(--warn)} .gline .done b{color:var(--ok)}
 header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
+@media (prefers-reduced-motion:no-preference){header.top.hx .gline{animation:hxIn .28s var(--ease) both} header.top.hx .gauges{animation:hxIn2 .34s var(--ease) both}}
+@keyframes hxIn{from{opacity:0;transform:translateY(5px)}} @keyframes hxIn2{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .macros b{color:var(--ink);font-weight:700}
 .macros .over b{color:var(--warn)}
-@media (prefers-reduced-motion:no-preference){.ring circle.fg{transition:stroke-dashoffset .6s var(--ease),stroke .3s}}
 
 /* today: λωρίδα εβδομάδας (κουκκίδα = διατροφή, παύλα = προπόνηση) */
 .wstrip{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;align-items:center;gap:2px;margin-inline:-8px}
@@ -207,8 +214,8 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .plus{position:relative;border:0;background:var(--surface-2);width:28px;height:28px;border-radius:9px;font-size:17px;line-height:1;padding:0;color:var(--ink);transition:transform .25s var(--ease)}
 .plus::after,.gear::after{content:"";position:absolute;inset:-8px}
 .gear{position:relative}
-.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;border-radius:8px;padding:4px 0;background:transparent;text-align:left;width:100%;transition:background-color .2s,box-shadow .2s}
-.item:active,.li:active,.gli:active,.gpr:active,.opt:active,.gdone:active,.gfin:active{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;border-radius:8px;padding:4px 0;background:transparent;text-align:left;width:100%;transition:background-color .3s,box-shadow .3s}
+.item:active,.li:active,.gli:active,.gpr:active,.opt:active,.gdone:active,.gfin:active{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2);transition-duration:0s}
 @media (hover:hover){.item:hover{background:var(--surface-2);box-shadow:0 0 0 4px var(--surface-2)}}
 .item .n{min-width:0;font-size:13.5px;line-height:1.3}
 .item .q{font-size:12px;color:var(--muted)}
@@ -219,6 +226,9 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .ck{width:44px;min-height:36px;align-self:stretch;margin-left:-13px;border:0;background:transparent;padding:0;display:grid;place-items:center}
 .ck i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:transparent;transition:transform .3s var(--ease),background-color .25s,border-color .25s}
 .ck.on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* ολοκλήρωση (τικ, σετ ✓, άσκηση που τελείωσε): σκάει στο ίδιο καρέ με τη δόνηση */
+@media (prefers-reduced-motion:no-preference){.ck.pop i,.gdone.pop .sn,.gfin.pop .okc{animation:popIn .45s var(--ease)}}
+@keyframes popIn{0%{transform:scale(.55)}55%{transform:scale(1.12)}}
 .irow.off .item .n,.irow.off .item .mx span{color:var(--muted)}
 .eaten{font-size:13px;padding:8px 0 6px;border-bottom:1px solid var(--line)}
 .eaten b{font-weight:700}
@@ -264,7 +274,7 @@ span.gtd{background:transparent;color:var(--muted);font-size:13px;padding-inline
 .tot{font-size:13px;font-weight:600}
 .tot b{color:var(--prot);font-weight:600}
 .list{display:flex;flex-direction:column}
-.li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;color:inherit;transition:background-color .2s,box-shadow .2s}
+.li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;color:inherit;transition:background-color .3s,box-shadow .3s}
 .li .chev,.gli .chev{color:var(--line-2);font-size:20px;line-height:1}
 .li:last-child{border-bottom:0}
 .li .n{min-width:0;font-size:14px;overflow-wrap:anywhere}
@@ -363,10 +373,11 @@ nav.tabs.mini button span{max-height:0;opacity:0}
 .toast button{position:relative;flex:none;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:0}
 .toast button::after{content:"";position:absolute;inset:-13px -10px}
 /* κλείσιμο φύλλου με αλλαγές που δεν αποθηκεύτηκαν */
-.dirty{position:sticky;bottom:calc(-20px - var(--sb));z-index:2;background:var(--sheet);border-top:1px solid var(--line);margin-inline:-4px;padding:10px 4px calc(10px + var(--sb));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dirty{position:sticky;bottom:calc(-20px - var(--sb));z-index:2;background:var(--sheet);border-top:1px solid var(--line);margin-inline:-4px;padding:10px 4px calc(10px + var(--sb));display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:dqIn .36s var(--ease) both}
+@keyframes dqIn{from{opacity:0;transform:translateY(16px)}}
 
 /* gym */
-.gli,.gpr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;transition:background-color .2s,box-shadow .2s}
+.gli,.gpr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;transition:background-color .3s,box-shadow .3s}
 .gpr{grid-template-columns:1fr 64px auto}
 .gli:last-child,.gpr:last-child{border-bottom:0}
 .gli .n,.gpr .n{min-width:0;font-size:14px;line-height:1.3}
@@ -380,7 +391,9 @@ nav.tabs.mini button span{max-height:0;opacity:0}
 .gx-n{flex:1;min-width:0;touch-action:pan-y;overscroll-behavior:auto;font:inherit;font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.3;color:inherit;border:1px solid transparent;border-radius:10px;background:transparent;padding:4px 2px;resize:none;overflow:hidden;display:block}
 .gx-n:focus{outline:0}
 .gx-g{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 2px;margin-left:-4px;color:var(--line-2);touch-action:none;cursor:grab}
-.card.gex.drag{position:relative;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:.97}
+.card.gex{transition:scale .25s var(--ease),box-shadow .25s var(--ease)}
+.card.gex.drag{position:relative;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.18);scale:1.02}
+.card.gex.land{position:relative;z-index:5}
 .gx-n:focus{border-color:var(--line)}
 .gx-h select{width:auto;padding:4px 24px 4px 8px;background-position:right 8px center;font-size:12px;color:var(--muted)}
 .gprev{font-size:12px;color:var(--muted)}
@@ -401,7 +414,7 @@ p.gcoach{padding:0 3px}
 .gbar.rest .gb-r{color:var(--ink)} .gbar.done .gb-r{color:var(--ok)}
 .gbar .btn.sm{padding:6px 8px}
 .gbar .gb-s{padding:4px 5px;display:grid;place-items:center} .gbar .gb-s svg{width:18px;height:18px} .gbar .gb-s.off{color:var(--muted)}
-.gbar .gb-p{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:var(--ink);transition:width .25s linear}
+.gbar .gb-p{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
 .gbar.done .gb-p{background:var(--ok)}
 .gbar.flash{animation:gflash 1.4s ease-out}
 @keyframes gflash{0%,40%{background:var(--prot-soft)}100%{background:transparent}}
@@ -417,7 +430,7 @@ p.gcoach{padding:0 3px}
 .sok::after{content:"";position:absolute;inset:-4px}
 .sok.cur{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .gset.ok .sok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.gdone{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;border:0;border-radius:8px;background:transparent;padding:4px 0;min-height:38px;text-align:left;width:100%;color:var(--ink);transition:background-color .2s,box-shadow .2s}
+.gdone{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;border:0;border-radius:8px;background:transparent;padding:4px 0;min-height:38px;text-align:left;width:100%;color:var(--ink);transition:background-color .3s,box-shadow .3s}
 .gdone .sn{justify-self:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800}
 .gdone .tx{font-size:15px;font-weight:650}
 .gdone .ed{color:var(--muted);font-size:13px;padding-right:10px}
@@ -434,7 +447,7 @@ p.gcoach{padding:0 3px}
 .gset .x{font-size:12px;color:var(--muted)}
 /* ολοκληρωμένη άσκηση: μαζεμένη σε μία γραμμή (πάτα για να ανοίξει) */
 .card.gex.fin{gap:0;padding-block:6px}
-.gfin{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:8px;background:transparent;padding:4px 0;text-align:left;color:inherit;transition:background-color .2s,box-shadow .2s}
+.gfin{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:8px;background:transparent;padding:4px 0;text-align:left;color:inherit;transition:background-color .3s,box-shadow .3s}
 .gfin .okc{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:800}
 .gfin .nm{flex:1;min-width:0;font-weight:650;font-size:14.5px}
 .gfin .nm small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:1px}
@@ -445,7 +458,7 @@ p.gcoach{padding:0 3px}
 .gov .hd{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:650;color:var(--muted)}
 .gov .hd b{color:var(--ink)}
 .gov .pb{flex:1;height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden}
-.gov .pb i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .5s var(--ease)}
+.gov .pb i{display:block;height:100%;background:var(--ink);border-radius:2px} /* γεμίζει με μετατόπιση μέσα στο .pb (overflow:hidden): μένει στρογγυλό το άκρο */
 .gov .xs,.fjump .xs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:4px;margin-block:-4px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));scroll-padding-inline:16px}
 .gov .xs::-webkit-scrollbar,.fjump .xs::-webkit-scrollbar{display:none}
 /* τρόφιμα: μία κάρτα ανά κατηγορία, και από πάνω οι κατηγορίες κολλάνε κάτω από την κεφαλίδα (μαύρο = αυτή που βλέπεις) */
@@ -466,8 +479,16 @@ p.gcoach{padding:0 3px}
 @media (prefers-contrast:more) and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--line:#5C5C57;--line-2:#86867F;--muted:#C4C4BD;--hair:rgba(255,255,255,.35)}}
 @media (prefers-contrast:more){:root[data-theme="dark"]{--line:#5C5C57;--line-2:#86867F;--muted:#C4C4BD;--hair:rgba(255,255,255,.35)}}
 :root[data-theme="light"]{color-scheme:light}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
-  .btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}}
+/* Μειωμένη κίνηση: τίποτα δεν μετακινείται ή αναπηδά (θέση, μέγεθος, κλίμακα), αλλά μένουν σύντομα σβησίματα
+   και αλλαγές χρώματος, που βοηθούν να καταλάβεις τι άλλαξε. Τα ελατήρια του JS ελέγχουν το RM(). */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow,stroke!important;transition-duration:.15s!important;transition-timing-function:ease!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .btn:active:not(:disabled),.chip:active,.plus:active,.sok:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}
+  .toast.out{transform:translateX(-50%)}
+  nav.tabs.lens .ind{transform:translateX(calc(var(--ti,0) * 100%))}
+  .card.gex.drag{scale:none}
+  .dirty{animation:dqFade .15s ease both!important} .gbar.flash{animation:gflash 1.4s ease-out!important}}
+@keyframes dqFade{from{opacity:0}}
 </style>
 
 </head>
@@ -497,7 +518,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v67",at:""};
+const APP_VER={v:"v68",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -979,7 +1000,7 @@ function saveDay(markEdited=true){
 function toggleDone(id){const it=S.day.items.find(x=>x.id===id);if(!it)return;
   if(it.done){delete it.done;const s=it.slot;
     if(Array.isArray(S.day.own)&&!S.day.items.some(x=>x.slot===s&&x.done)&&slotKey(S.day.items,s)===slotKey(planItems(S.date),s))S.day.own=S.day.own.filter(x=>x!==s)}
-  else{it.done=true;hap()}
+  else{it.done=true;hap();ST.pop=id} // ο κύκλος «σκάει» στο ίδιο καρέ με τη δόνηση
   saveDay();render()}
 async function loadDocs(dates){const need=dates.filter(d=>!(d in S.docs)&&d!==S.date);
   await Promise.all(need.map(async d=>{S.docs[d]=await load("day:"+d)}))}
@@ -1180,6 +1201,8 @@ function renderGauges(){
       <div class="gtext"><span class="label">${label}</span><span class="rem ${rc}">${rem}</span><span class="of">από ${r0(tg)}</span></div></div>`};
   byId("gauges").innerHTML=one("k","Θερμίδες",s.k,t.k,"kcal",50,"var(--ink)")+one("p","Πρωτεΐνη",s.p,t.p,"γρ.",4,"var(--prot)",true)
     +one("c","Υδατάνθρ.",s.c,t.c,"γρ.",Math.max(8,t.c*.05),"var(--carb)")+one("f","Λιπαρά",s.f,t.f,"γρ.",Math.max(4,t.f*.05),"var(--fat)");
+  // ο δακτύλιος γεμίζει/αδειάζει από εκεί που ήταν (νέο φαγητό, άλλη ποσότητα, μέρα προπόνησης, άλλη μέρα), όχι με άλμα
+  byId("gauges").querySelectorAll("circle.fg").forEach((c,i)=>tween("ring"+i,c,"strokeDashoffset",+c.getAttribute("stroke-dashoffset"),v=>v+"px"));
   // μία γραμμή για την κεφαλίδα όταν κατεβαίνεις: θερμίδες και πρωτεΐνη «έφαγες/στόχος», υδατάνθρακες και λιπαρά «πόσα λείπουν»
   byId("gline").innerHTML=`<span class="k ${G.k.rc}"><b>${r0(G.k.val)}</b>/${r0(G.k.tg)} kcal</span><span class="p ${G.p.rc}"><i>P</i><b>${r0(G.p.val)}</b>/${r0(G.p.tg)}</span>`
     +`<span class="c ${G.c.rc}"><i>C</i><b>${G.c.sh}</b></span><span class="f ${G.f.rc}"><i>F</i><b>${G.f.sh}</b></span>`;
@@ -1205,8 +1228,9 @@ document.querySelectorAll("nav.tabs button").forEach((b,i)=>{
   b.addEventListener("pointerdown",()=>{clearTimeout(lensT);const n=document.querySelector("nav.tabs");n.style.setProperty("--ti",i);n.classList.add("lens");b.classList.add("pr")});
   ["pointerup","pointercancel","pointerleave"].forEach(t=>b.addEventListener(t,navSettle))});
 let spyRaf=0;addEventListener("scroll",()=>{if((S.tab==="plan"||S.tab==="foods")&&!spyRaf)spyRaf=requestAnimationFrame(()=>{spyRaf=0;planSpy();foodSpy()})},{passive:true});
-addEventListener("scroll",()=>{if(S.tab!=="today"||HD<=0)return;const h=document.querySelector("header.top"),on=scrollY>HD;
-  if(on!==h.classList.contains("compact")){h.classList.toggle("compact",on);h.style.marginBottom=on?(4+HD)+"px":""}},{passive:true});
+let hxT=0;addEventListener("scroll",()=>{if(S.tab!=="today"||HD<=0)return;const h=document.querySelector("header.top"),on=scrollY>HD;
+  if(on!==h.classList.contains("compact")){h.classList.toggle("compact",on);h.style.marginBottom=on?(4+HD)+"px":"";
+    h.classList.add("hx");clearTimeout(hxT);hxT=setTimeout(()=>h.classList.remove("hx"),400)}},{passive:true});
 
 function weekHTML(){
   const ws=weekStart(S.date),dates=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
@@ -1242,22 +1266,40 @@ function stripHTML(){const ws=weekStart(S.date),t=todayISO();
   return `<div class="wstrip"><button class="nv" id="wPrev" aria-label="Προηγούμενη εβδομάδα">‹</button><div class="wdays" id="wdays">${[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i),dd=dayDot(d),gy=gymMark(d);
     const lab=`${DAYS[i]} ${fmtD(d)}${d===t?", σήμερα":""}${{hit:", στον στόχο",over:", πάνω από τον στόχο",miss:", κάτω από τον στόχο",none:", χωρίς καταγραφή"}[dd]||""}${gy==="gy"?", προπόνηση":gy==="pl"?", μέρα προπόνησης":""}`;
     return `<button class="wdy${d===S.date?" sel":""}${d===t?" today":""}" data-go="${d}" aria-label="${lab}"${d===S.date?' aria-current="date"':""}><small>${DSH[i]}</small><b>${+d.slice(8)}</b><span class="dots" aria-hidden="true">${dd?`<i class="dt ${dd}"></i>`:""}${gy?`<i class="dt gy${gy==="pl"?" pl":""}"></i>`:""}</span></button>`}).join("")}</div><button class="nv" id="wNext" aria-label="Επόμενη εβδομάδα">›</button></div>`}
-// σύρσιμο στη λωρίδα: άλλη εβδομάδα (ίδια μέρα της εβδομάδας)· ακολουθεί το δάχτυλο, γυρνάει με ελατήριο αν δεν φτάσει
+/* Σύρσιμο στη λωρίδα: άλλη εβδομάδα (ίδια μέρα της εβδομάδας). Ακολουθεί το δάχτυλο 1:1 (μετά από 8px, χωρίς άλμα)·
+   στο άφημα, με την ταχύτητα του δαχτύλου, η εβδομάδα φεύγει και η νέα μπαίνει από την άλλη μεριά με την ίδια ταχύτητα,
+   αλλιώς γυρνάει με ελατήριο. Ένα ελατήριο για όλη την κίνηση (STP), που συνεχίζει και όταν η λωρίδα ξαναζωγραφιστεί·
+   το δάχτυλο την πιάνει όπου κι αν βρίσκεται (και στη μέση της κίνησης). */
+const STP={sp:null,x:0,W:320};
+function stripX(x){STP.x=x;const el=byId("wdays");if(!el)return;const a=Math.abs(x)>.3;
+  el.style.transform=a?`translate3d(${x}px,0,0)`:"";el.style.opacity=a?Math.max(.12,1-Math.abs(x)/(STP.W*.45)).toFixed(3):""}
+function stripTo(from,to,v,o={}){if(STP.sp)STP.sp.stop();
+  STP.sp=spring(from,to,{response:o.r||.36,damping:RM()?1:o.d||1,v,onUpdate:(x,vel)=>{stripX(x);o.on&&o.on(x,vel)},onDone:()=>{STP.sp=null}})}
 function bindStrip(){const el=byId("wdays");if(!el)return;
-  const wk=dir=>{ST.stripIn={dir,t:performance.now()};S.date=addDays(S.date,7*dir);loadDay()};
+  const wk=(dir,v=0)=>{ST.stripIn={dir,v,t:performance.now()};S.date=addDays(S.date,7*dir);loadDay()};
   byId("wPrev").onclick=()=>wk(-1);byId("wNext").onclick=()=>wk(1);
-  const si=ST.stripIn,age=si?performance.now()-si.t:1e9;
-  if(age<400&&!RM()){const a=el.animate([{transform:`translate3d(${si.dir*40}px,0,0)`,opacity:.15},{transform:"none",opacity:1}],{duration:400,easing:"cubic-bezier(.32,.72,0,1)"});a.currentTime=age}
+  STP.W=el.offsetWidth||STP.W;
+  const si=ST.stripIn;
+  if(si){ST.stripIn=null;
+    if(performance.now()-si.t<500&&!RM()){const v=Math.max(-1600,Math.min(1600,si.v||0)),x0=si.dir*(v?STP.W*.3:48);stripX(x0);stripTo(x0,0,v)}else{if(STP.sp)STP.sp.stop();STP.sp=null;stripX(0)}}
+  else if(STP.sp||STP.x)stripX(STP.x); // ξαναζωγραφίστηκε στη μέση της κίνησης: συνεχίζει από εκεί που ήταν
   let st=null;
-  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){st=null;return}const t=e.touches[0];st={x:t.clientX,y:t.clientY,dec:null,pts:[],dx:0}},{passive:true});
+  el.addEventListener("touchstart",e=>{if(e.touches.length!==1){st=null;return}const t=e.touches[0];
+    const x0=STP.sp?STP.sp.stop().x:STP.x||0;STP.sp=null;
+    st={x:t.clientX,y:t.clientY,x0,dec:null,pts:[],dx:x0}},{passive:true});
   el.addEventListener("touchmove",e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
-    if(st.dec==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;st.dec=Math.abs(dx)>Math.abs(dy)?"h":"v"}
-    if(st.dec!=="h")return;if(e.cancelable)e.preventDefault();st.dx=dx;const now=performance.now();st.pts.push([now,dx]);while(st.pts.length>2&&now-st.pts[0][0]>90)st.pts.shift();
-    el.style.transform=`translate3d(${dx}px,0,0)`},{passive:false});
-  const end=()=>{const s=st;st=null;if(!s||s.dec!=="h")return;const p=s.pts,a=p[0],b=p[p.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,W=el.offsetWidth;
+    if(st.dec==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;st.dec=Math.abs(dx)>Math.abs(dy)?"h":"v";st.x=t.clientX}
+    if(st.dec!=="h")return;if(e.cancelable)e.preventDefault();const x=st.x0+t.clientX-st.x;st.dx=x;
+    const now=performance.now();st.pts.push([now,x]);while(st.pts.length>2&&now-st.pts[0][0]>90)st.pts.shift();stripX(x)},{passive:false});
+  const end=()=>{const s=st;st=null;if(!s)return;
+    if(s.dec!=="h"){if(STP.x&&!STP.sp)stripTo(STP.x,0,0);return} // πάτημα ή κάθετη κύλιση στη μέση της κίνησης: συνεχίζει
+    const p=s.pts,a=p[0],b=p[p.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,W=STP.W;
     const go=Math.abs(s.dx+project(v)*.4)>W*.3?(s.dx+v*.1<0?1:-1):0;
-    if(!go||RM()){if(go)wk(go);else spring(s.dx,0,{response:.35,damping:.85,v,onUpdate:x=>{el.style.transform=Math.abs(x)>.3?`translate3d(${x}px,0,0)`:""}});return}
-    el.animate([{transform:`translate3d(${s.dx}px,0,0)`,opacity:1},{transform:`translate3d(${-go*W*.5}px,0,0)`,opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).onfinish=()=>wk(go)};
+    if(!go)return stripTo(s.dx,0,v,{d:.85});
+    if(RM())return wk(go);
+    // φεύγει προς τη μεριά που πήγε το δάχτυλο (τουλάχιστον 700 px/δευτ.)· στο 38% του πλάτους μπαίνει η νέα με την ταχύτητα που είχε
+    const vOut=-go*Math.max(700,-go*v);let sent=false;
+    stripTo(s.dx,-go*W*.7,vOut,{r:.3,on:(x,vel)=>{if(sent||Math.abs(x)<W*.38)return;sent=true;STP.sp&&STP.sp.stop();STP.sp=null;queueMicrotask(()=>wk(go,vel))}})};
   el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
 // η προπόνηση της μέρας μέσα στο «Σήμερα»: συνέχεια / έγινε / ξεκίνα (σχέδιο coach ή η επόμενη στη σειρά σε μέρα προπόνησης)
 function gymToday(){const d=S.date,t=todayISO(),g=S.gym[d],has=!!(g&&!g.deleted&&Array.isArray(g.ex)&&g.ex.length);
@@ -1296,7 +1338,7 @@ function renderToday(){
       <span class="s">${its.length>1?MXn(ss):its.length?"":"—"}</span><button class="plus" data-add="${i}" aria-label="Προσθήκη στο ${sl.n}">+</button></div>`;
     its.forEach(it=>{const n=itemNutr(it),q=qtyLabel(it),off=past&&!it.done;
       const row=`<button class="item" data-edit="${it.id}"><span class="n">${esc(itemName(it))}${q?` <span class="q">${esc(q)}</span>`:""}${off?' <span class="tag">δεν μετράει</span>':""}</span><span class="v">${MXn(n)}</span></button>`;
-      h+=ck?`<div class="irow${off?" off":""}"><button class="ck${it.done?" on":""}" data-done="${it.id}" aria-pressed="${!!it.done}" aria-label="Το έφαγα: ${esc(itemName(it))}"><i>✓</i></button>${row}</div>`:row});
+      h+=ck?`<div class="irow${off?" off":""}"><button class="ck${it.done?" on":""}${it.done&&ST.pop===it.id?" pop":""}" data-done="${it.id}" aria-pressed="${!!it.done}" aria-label="Το έφαγα: ${esc(itemName(it))}"><i>✓</i></button>${row}</div>`:row});
     h+=`</div>`});
   h+=`</section>`;
   h+=`<section class="card sugg"><h3>Για να κλείσεις τη μέρα</h3>`;
@@ -1310,7 +1352,7 @@ function renderToday(){
       <span class="res">+${MX(r0(o.k),r1(o.p))} · Η μέρα: <b>${r0(s.k+o.k)}</b> kcal · <span class="pr">P <b class="pr">${r1(s.p+o.p)}</b></span></span></div>`});
     S._sugg=sg}
   h+=`</section>`+weekHTML();
-  main.innerHTML=h;
+  main.innerHTML=h;ST.pop=null;
   const go=iso=>{S.date=iso;loadDay()};
   bindStrip();
   const gT=byId("gToday");if(gT)gT.onclick=()=>{const a=gT.dataset.act,d=S.date;
@@ -1351,8 +1393,13 @@ function openSettings(){
     <div class="row">${AUTH.s?'<button class="btn sm" id="pwChg">Αλλαγή κωδικού</button><button class="btn sm" id="logout">Αποσύνδεση</button>':'<button class="btn sm primary" id="login">Σύνδεση</button>'}</div>
     <p class="note muted small">Έκδοση ${APP_VER.v}<span id="verAt">${APP_VER.at?" · "+APP_VER.at:""}</span></p>`,()=>{
     byId("x").onclick=closeSheet;loadVerTime();
-    document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const v=b.dataset.th;lsSet("theme",v==="auto"?null:v);themeSync();
-      document.querySelectorAll("[data-th]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});render();if(themeRL)themeReload(true)});
+    // φωτεινό ↔ σκούρο χωρίς απότομη αλλαγή φωτεινότητας: η οθόνη περνά απαλά από το παλιό θέμα στο νέο (View Transition)
+    document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const v=b.dataset.th;
+      const apply=()=>{lsSet("theme",v==="auto"?null:v);themeSync();
+        document.querySelectorAll("[data-th]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});render()};
+      const after=()=>{if(themeRL)themeReload(true)};
+      if(document.startViewTransition&&!RM()&&!document.hidden){try{document.startViewTransition(apply).updateCallbackDone.then(after,after);return}catch(e){}}
+      apply();after()});
     document.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>{const k=b.dataset.off,on=b.getAttribute("aria-checked")!=="true";
       lsSet(k,on?null:true);b.setAttribute("aria-checked",on);if(k==="wakeOff"&&!on)wakeOff();if(k==="tmr:mute"){TM.shape="";gymBar()}});
     const rs=ds=>{lsSet("tmr:sec",Math.min(600,Math.max(15,restSec()+ds)));byId("rsV").textContent=clk(restSec()*1000)};
@@ -1407,10 +1454,15 @@ function spring(from,to,{response=.35,damping=1,v=0,onUpdate,onDone}){
   const k=(2*Math.PI/response)**2,c=4*Math.PI*damping/response;let x=from,vel=Number.isFinite(v)?v:0,last=performance.now(),raf=0,on=true;
   const step=now=>{if(!on)return;let dt=Math.min(.05,(now-last)/1000);last=now;
     while(dt>1e-6){const h=Math.min(dt,1/240);vel+=(-k*(x-to)-c*vel)*h;x+=vel*h;dt-=h}
-    if(Math.abs(x-to)<.4&&Math.abs(vel)<8){on=false;onUpdate(to);onDone&&onDone();return}
-    onUpdate(x);raf=requestAnimationFrame(step)};
+    if(Math.abs(x-to)<.4&&Math.abs(vel)<8){on=false;onUpdate(to,0);onDone&&onDone();return}
+    onUpdate(x,vel);if(on)raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);
   return{stop(){on=false;cancelAnimationFrame(raf);return{x,v:vel}}}}
+/* Τιμή σε στοιχείο που ξαναφτιάχτηκε (innerHTML), άρα μια CSS transition δεν θα έτρεχε: κινείται από την προηγούμενη
+   τιμή με το ίδιο key στη νέα. Χωρίς κίνηση την πρώτη φορά και με μειωμένη κίνηση. */
+const TW={};
+function tween(key,el,prop,val,fmt){const o=TW[key];TW[key]=val;if(o==null||Math.abs(o-val)<1e-3||RM()||!el.animate)return;
+  el.animate([{[prop]:fmt(o)},{[prop]:fmt(val)}],{duration:650,easing:"cubic-bezier(.32,.72,0,1)"})}
 // πόσο θα πήγαινε ακόμα με αυτή την ταχύτητα (px/δευτ.) αν το άφηνες να γλιστρήσει (όπως η κύλιση του iOS)
 const project=v=>v/1000*.998/(1-.998);
 const rubber=(o,dim)=>o*dim*.55/(dim+.55*Math.abs(o)); // αντίσταση όταν τραβάς προς τη λάθος μεριά
@@ -1473,9 +1525,10 @@ function sheetDrag(sc,sh){let st=null;const top=sc.classList.contains("top");
     shY(sc,sh,y);const now=performance.now();st.pts.push([now,y]);while(st.pts.length>2&&now-st.pts[0][0]>90)st.pts.shift()},{passive:false});
   const end=()=>{const s=st;st=null;if(!s||s.dec!=="drag"||!sc.id)return;
     const p=s.pts,a=p[0],b=p[p.length-1],v=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0,y=sh._y||0,H=sh.clientHeight;
-    if(y>0&&(y+project(v)>H*.5||v>900)){if(SG&&SG.dirty()){shAnim(sc,sh,0,{response:.35,damping:.82,v:-Math.abs(v)*.2});leave()}
+    const dmp=RM()?1:.82; // αναπήδηση μόνο επειδή προηγήθηκε κίνηση του δαχτύλου, και όχι με μειωμένη κίνηση
+    if(y>0&&(y+project(v)>H*.5||v>900)){if(SG&&SG.dirty()){shAnim(sc,sh,0,{response:.35,damping:dmp,v:-Math.abs(v)*.2});leave()}
       else closeSheet(v)}
-    else shAnim(sc,sh,0,{response:.35,damping:.82,v})};
+    else shAnim(sc,sh,0,{response:.35,damping:dmp,v})};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)}
 function leave(){if(!SG||!SG.dirty())return closeSheet();
   const sh=document.querySelector("#sheetRoot .sheet");if(!sh)return closeSheet();
@@ -1817,8 +1870,9 @@ function editFood(id,name0){
    bindCats();bindSvToggle("f");byId("x").onclick=leave;
    if(pc){const touched=new Set();KS.forEach(([i])=>byId(i).addEventListener("input",()=>touched.add(i)));
      byId("f-sg").oninput=()=>{const g=num(byId("f-sg").value);KS.forEach(([i,k])=>{if(!touched.has(i))byId(i).value=per(k,g)})}}
-   byId("ok").onclick=async()=>{const name=byId("fn").value.trim(),k=+byId("fk").value;if(!name||!(k>=0)||byId("fk").value===""){toast("Συμπλήρωσε όνομα και θερμίδες");return}
-     const sv=readSv("f");if(pc&&!(sv.sg>0)){toast("Γράψε πόσα γραμμάρια είναι 1 "+svName(f));return}
+   byId("ok").onclick=async()=>{const name=byId("fn").value.trim(),k=+byId("fk").value;
+     if(!name){bad(byId("fn"),"Γράψε όνομα");return}if(!(k>=0)||byId("fk").value===""){bad(byId("fk"),"Γράψε θερμίδες");return}
+     const sv=readSv("f");if(pc&&!(sv.sg>0)){bad(byId("f-sg"),"Γράψε πόσα γραμμάρια είναι 1 "+svName(f));return}
      byId("ok").disabled=true;
      if(pc&&id)await pcToGrams(id,sv.sg);
      Object.assign(f,{name,u:"g",kcal:k,p:num(byId("fp").value),c:num(byId("fc").value),f:num(byId("ff").value),pn:"",est:false,cat:readCat()});
@@ -1874,7 +1928,7 @@ function editMeal(id,name0){
     document.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{grab();list().splice(+b.dataset.pr,1);draw()});
     document.querySelectorAll("[data-pu]").forEach(b=>b.onclick=()=>{grab();const pt=list()[+b.dataset.pu];PU.set(pt,puOf(pt)==="sv"?"g":"sv");draw()});
     byId("addPart").onchange=e=>{grab();const f=food(e.target.value);if(f){const pt={food:f.id,qty:f.u==="g"?(hasSv(f)?svG(f):100):1};if(hasSv(f))PU.set(pt,"sv");list().push(pt);draw()}};
-    byId("ok").onclick=()=>{grab();autoName();if(!m.name.trim()){toast("Δώσε όνομα στη συνταγή");return}
+    byId("ok").onclick=()=>{grab();autoName();if(!m.name.trim()){bad(byId("mn"),"Δώσε όνομα στη συνταγή");return}
       if(!m.parts.length&&!legacy){toast("Πρόσθεσε τουλάχιστον ένα υλικό");return}
       const fin={id:m.id,name:m.name.trim(),s:m.s,parts:m.parts.length?m.parts:null,ing:fixed()&&m.ing&&m.ing.length?m.ing:null,n:m.n>1?m.n:undefined,kcal:m.kcal,p:m.p,c:m.c,f:m.f};
       if(fin.parts){const n=mealNutr(fin);Object.assign(fin,{kcal:r1(n.k),p:r1(n.p),c:r1(n.c),f:r1(n.f)})}
@@ -1940,7 +1994,7 @@ function openMeas(){const pr=S.body.profile,F=[["weight","Βάρος (κιλά)"
     <p class="note">Ξεκινά από τις τελευταίες τιμές σου (εκ. για τη μεζούρα). Λαιμός: κάτω από το καρύδι. Μέση: στο ύψος του αφαλού, χαλαρή κοιλιά, μετά την εκπνοή. Μέτρα το πρωί πριν το φαγητό.</p>
     <div class="row"><button class="btn primary" id="ok">Καταγραφή</button></div>`,()=>{
     byId("x").onclick=leave;const f0=formSnap();SG={dirty:()=>formSnap()!==f0,save:()=>byId("ok").click()};
-    byId("ok").onclick=()=>{const v={};document.querySelectorAll("#sheetRoot [data-mf]").forEach(i=>v[i.dataset.mf]=i.value.trim());if(!(+v.weight)){toast("Βάλε βάρος");return}
+    byId("ok").onclick=()=>{const v={};document.querySelectorAll("#sheetRoot [data-mf]").forEach(i=>v[i.dataset.mf]=i.value.trim());if(!(+v.weight)){bad(document.querySelector('#sheetRoot [data-mf="weight"]'),"Βάλε βάρος");return}
       Object.assign(pr,v);const c2=bodyCalc(),hist=S.body.history;
       const e={date:todayISO(),weight:+pr.weight||null,waist:+pr.waist||null,neck:+pr.neck||null,chest:+pr.chest||null,arm:+pr.arm||null,thigh:+pr.thigh||null,bf:c2.bf?r1(c2.bf):null};
       const ix=hist.findIndex(x=>x.date===e.date);if(ix>=0)hist[ix]=e;else hist.push(e);hist.sort((a,b)=>a.date<b.date?-1:1);saveBody();closeSheet();render();toast("Η μέτρηση καταγράφηκε")}})}
@@ -1993,7 +2047,8 @@ function renderBody(){
     el.onchange=()=>{S.body.manual[k]=num(el.value);saveBody()}});
   byId("tex").onchange=e=>{S.body.train.extra=num(e.target.value);saveBody();render()};
   main.querySelectorAll("[data-td]").forEach(c=>c.onchange=()=>{S.body.train.days[+c.dataset.td]=c.checked;saveBody();render()});
-  byId("newMeas").onclick=()=>{if(!filled){toast("Συμπλήρωσε πρώτα ηλικία, ύψος και βάρος");byId("b-age").focus();return}openMeas()};
+  byId("newMeas").onclick=()=>{if(!filled){const miss=["age","height","weight"].map(k=>byId("b-"+k)).filter(x=>x&&!(+x.value>0));miss.slice(1).forEach(inval);
+    bad(miss[0]||byId("b-age"),"Συμπλήρωσε πρώτα ηλικία, ύψος και βάρος");return}openMeas()};
   const be=byId("bEdit");if(be)be.onclick=()=>{S.bodyEd=true;render();const f=byId("bForm");if(f)scrollTo({top:Math.max(0,f.getBoundingClientRect().top+scrollY-(document.querySelector("header.top")?.offsetHeight||0)-8),behavior:RM()?"auto":"smooth"})};
   const bd=byId("bDone");if(bd)bd.onclick=()=>{S.bodyEd=false;render()};
   main.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{const ix=+b.dataset.hd,e=hist[ix];hist.splice(ix,1);saveBody();render();
@@ -2206,7 +2261,7 @@ function renderGym(){
   main.innerHTML=h;
   byId("gs-list").onclick=()=>{S.gymSub="list";render()};byId("gs-prog").onclick=()=>{S.gymSub="prog";render()};
   byId("gNew").onclick=()=>openNewGym();byId("gImp").onclick=openImport;
-  main.querySelectorAll("[data-gopen]").forEach(b=>b.onclick=()=>{S.gymOpen=b.dataset.gopen;window.scrollTo(0,0);render()});
+  main.querySelectorAll("[data-gopen]").forEach(b=>b.onclick=()=>{S.gymListY=scrollY;S.gymOpen=b.dataset.gopen;window.scrollTo(0,0);render();pushIn(1)});
   main.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>openExSheet(b.dataset.ex))}
 function spark(vs){vs=vs.filter(v=>v!=null).slice(-10);if(vs.length<2)return `<span></span>`;
   const W=64,H=22,lo=Math.min(...vs),hi=Math.max(...vs),y=v=>hi===lo?H/2:2+(hi-v)/(hi-lo)*(H-4),x=i=>2+i*(W-4)/(vs.length-1);
@@ -2247,7 +2302,7 @@ function openNewGym(d0){
     byId("x").onclick=closeSheet;
     const go=tpl=>{const d=byId("ngD").value||todayISO();
       if(gymOn(d)){closeSheet();S.gymOpen=d;render();toast("Υπάρχει ήδη προπόνηση εκείνη τη μέρα");return}
-      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render()};
+      gymNew(d,tpl);S.tab="gym";S.gymOpen=d;closeSheet();window.scrollTo(0,0);render();pushIn(1)};
     const bind=()=>byId("ngT")&&byId("ngT").querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>go(b.dataset.tpl));bind();
     byId("ngD").onchange=e=>{if(byId("ngT")){byId("ngT").innerHTML=list(e.target.value||todayISO());bind()}};
     byId("ngE").onclick=()=>go(null)})}
@@ -2338,7 +2393,7 @@ function gymBar(){const el=byId("gymBar");if(!el)return;const d=gymRunning();
   byId("gbWt").textContent=clk(now-g.t0);
   byId("gbRl").textContent=!r?"Διάλειμμα":done?"Ώρα για σετ":"Διάλειμμα";
   byId("gbRt").textContent=!r?clk(restSec()*1000):done?"+"+clk(-left):clk(left+999);
-  byId("gbPr").style.width=r&&!done?Math.max(0,Math.min(100,left/(r.dur*10)))+"%":done?"100%":"0"}
+  byId("gbPr").style.transform=`scaleX(${r&&!done?Math.max(0,Math.min(1,left/(r.dur*1000))).toFixed(4):done?1:0})`}
 
 const GE={d:null,eds:new WeakSet(),exo:new WeakSet(),le:null}; // σετ που ξανάνοιξες για αλλαγή · ολοκληρωμένες ασκήσεις που άνοιξες · άσκηση που δουλεύεις
 /* τρέχον σετ (το ✓ του είναι μαύρο): συνεχίζει στην άσκηση που δουλεύεις (GE.le), μετά στην επόμενη που δεν τελείωσε.
@@ -2376,14 +2431,14 @@ function renderGymEdit(){
   const cur=gymCur(g);
   // «Πού είμαι»: όλες οι ασκήσεις με ✓, πόσα σετ έγιναν· πατάς για να πας
   if(g.ex.length>1){const nd=g.ex.filter(exDone).length,ns=g.ex.reduce((a,e)=>a+e.sets.length,0),nl=g.ex.reduce((a,e)=>a+e.sets.filter(x=>isLog(x,e.m||"w")).length,0);
-    h+=`<div class="gov" id="gov"><div class="hd"><span><b>${nd}/${g.ex.length}</b> ασκήσεις</span><span class="pb" aria-hidden="true"><i style="width:${ns?Math.round(nl/ns*100):0}%"></i></span><span>${nl}/${ns} σετ</span></div>
+    h+=`<div class="gov" id="gov"><div class="hd"><span><b>${nd}/${g.ex.length}</b> ασκήσεις</span><span class="pb" aria-hidden="true"><i style="transform:translateX(${ns?r1((nl/ns-1)*1000)/10:-100}%)"></i></span><span>${nl}/${ns} σετ</span></div>
       <div class="xs" id="govx">${g.ex.map((e,i)=>{const dn=exDone(e),c=!dn&&cur&&cur.i===i;return `<button class="chip${dn?" dn":c?" sel":""}" data-gj="${i}"${c?' aria-current="step"':""} aria-label="${esc(e.n)}${dn?": έγινε":""}">${dn?"✓ ":""}<span>${esc(e.n)}</span></button>`}).join("")}</div></div>`}
   const GRIP=i=>`<span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}`;
   g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e),sg=sugOf(e,d),rg=rgOf(e)||(pv?rgOf(pv.e):null);
     const best=exHistory(exKey(e.n)).filter(o=>o.d<d).reduce((a,o)=>Math.max(a,o.st.cmp),0),pr=st&&best>0&&st.cmp>best+.01;
     const cls=`card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}`;
     // ολοκληρωμένη άσκηση: μία γραμμή με τα σετ της
-    if(exDone(e)&&!GE.exo.has(e)){h+=`<section class="${cls} fin" data-gi="${i}"><div class="gx-h">${GRIP(i)}<button class="gfin" data-xo="${i}" aria-expanded="false" aria-label="${esc(e.n)}: έγινε, ${esc(setsTxt(e))}. Πάτα για να ανοίξει"><span class="okc" aria-hidden="true">✓</span><span class="nm">${esc(e.n)}<small>${esc(setsTxt(e))}</small></span>${pr?'<span class="chip on">ρεκόρ</span>':""}<span class="chev" aria-hidden="true">›</span></button></div></section>`;return}
+    if(exDone(e)&&!GE.exo.has(e)){h+=`<section class="${cls} fin" data-gi="${i}"><div class="gx-h">${GRIP(i)}<button class="gfin${e.sets.includes(GE.pop)?" pop":""}" data-xo="${i}" aria-expanded="false" aria-label="${esc(e.n)}: έγινε, ${esc(setsTxt(e))}. Πάτα για να ανοίξει"><span class="okc" aria-hidden="true">✓</span><span class="nm">${esc(e.n)}<small>${esc(setsTxt(e))}</small></span>${pr?'<span class="chip on">ρεκόρ</span>':""}<span class="chev" aria-hidden="true">›</span></button></div></section>`;return}
     h+=`<section class="${cls}" data-gi="${i}"><div class="gx-h">${GRIP(i)}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
       ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
       <button class="btn ghost sm" data-xdel="${i}" aria-label="Διαγραφή άσκησης" title="Διαγραφή άσκησης"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
@@ -2394,7 +2449,7 @@ function renderGymEdit(){
       // πάτα τον αριθμό του σετ (από το 2ο και μετά) για να γίνει drop του προηγούμενου, και ξανά για να γυρίσει
       const sn=dr?"↓":no;
       // γραμμένο σετ: μία γραμμή κειμένου, πατάς για αλλαγή
-      if(isLog(s,m)&&!GE.eds.has(s)){h+=`<button class="gdone${dr?" dr":""}" data-sed="${k}" aria-label="Σετ ${sn}: ${esc(setLine(s,m))}. Πάτα για αλλαγή"><span class="sn" aria-hidden="true">${sn}</span><span class="tx">${esc(setLine(s,m))}</span><span class="ed" aria-hidden="true">✎</span></button>`;return}
+      if(isLog(s,m)&&!GE.eds.has(s)){h+=`<button class="gdone${dr?" dr":""}${GE.pop===s?" pop":""}" data-sed="${k}" aria-label="Σετ ${sn}: ${esc(setLine(s,m))}. Πάτα για αλλαγή"><span class="sn" aria-hidden="true">${sn}</span><span class="tx">${esc(setLine(s,m))}</span><span class="ed" aria-hidden="true">✎</span></button>`;return}
       const tr=m==="t"?null:tgtR(e,j,sg),rph=tr!=null?tr:p.r??"",isCur=!!cur&&cur.i===i&&cur.j===j;
       h+=`<div class="gset${m==="w"?"":" "+m}${dr?" dr":""}${isLog(s,m)?" ok":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
       if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):""}" aria-label="Κιλά, σετ ${sn}"><span class="x">kg ×</span>`;
@@ -2405,8 +2460,9 @@ function renderGymEdit(){
   h+=`<section class="card"><div class="row"><input id="gxNew" list="gxList" placeholder="Νέα άσκηση" class="grow" autocomplete="off"><button class="btn sm" id="gxAdd">+ Άσκηση</button></div>
     <datalist id="gxList">${[...known].sort(byName).map(x=>`<option value="${esc(x.n)}">`).join("")}</datalist></section>
     <button class="btn danger sm" id="gDel" style="align-self:flex-start">Διαγραφή προπόνησης</button>`;
-  main.innerHTML=h;
+  main.innerHTML=h;GE.pop=null;
   const gx=byId("govx"),cc=gx&&gx.querySelector(".chip.sel");if(cc)gx.scrollLeft=Math.max(0,cc.offsetLeft-gx.clientWidth/2+cc.offsetWidth/2);
+  const pb=main.querySelector(".gov .pb i");if(pb){const ns=g.ex.reduce((a,e)=>a+e.sets.length,0),nl=g.ex.reduce((a,e)=>a+e.sets.filter(x=>isLog(x,e.m||"w")).length,0);tween("pb:"+d,pb,"transform",ns?nl/ns:0,v=>`translateX(${(v-1)*100}%)`)}
   const sv=()=>saveGym(d),ij=a=>a.split(".").map(Number);
   // Καταγραφή σετ σήμερα: ξεκινάει το χρονόμετρο (αν δεν τρέχει ήδη) και το διάλειμμα. Όχι μετά το «Τέλος» ή σε άλλη μέρα.
   const setDone=(v,i,j)=>{if(!today||v==null||v===""||g.t1)return;
@@ -2415,7 +2471,8 @@ function renderGymEdit(){
     // ακολουθεί drop set ή η επόμενη άσκηση του σούπερ σετ: συνεχίζεις χωρίς διάλειμμα
     const nx=g.ex[i].sets[j+1];if((nx&&nx.dr)||lk(i)){if(TM.rest)restStop();return}
     restStart()};
-  byId("gBack").onclick=()=>{S.gymOpen=null;render()};
+  const back=()=>{S.gymOpen=null;render();scrollTo(0,S.gymListY||0);S.gymListY=0;pushIn(-1)}; // πίσω στη λίστα, εκεί που ήσουν
+  byId("gBack").onclick=back;
   const gGo=byId("gGo");if(gGo)gGo.onclick=()=>{unlockAudio();gymStart(d);render()};
   byId("gTitle").oninput=e=>{g.title=e.target.value.trim();sv()};
   byId("gDate").onchange=e=>{const nd=e.target.value;if(!nd||nd===d)return;
@@ -2425,23 +2482,39 @@ function renderGymEdit(){
   main.querySelectorAll("[data-xn]").forEach(el=>{fit(el);
     el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}};
     el.oninput=()=>{if(/\n/.test(el.value))el.value=el.value.replace(/\s*\n\s*/g," ");fit(el);const v=el.value.trim();if(v){g.ex[+el.dataset.xn].n=v;sv()}}});
-  // Αλλαγή σειράς: σύρσιμο από τη λαβή (δάχτυλο ή ποντίκι)
+  /* Αλλαγή σειράς: σύρσιμο από τη λαβή (δάχτυλο ή ποντίκι). Η κάρτα «σηκώνεται» και ακολουθεί το δάχτυλο 1:1·
+     όποια κάρτα αλλάζει θέση γλιστράει από εκεί που φαινόταν στη νέα της θέση (ελατήριο, όχι άλμα), και στο άφημα
+     η κάρτα «προσγειώνεται» στη θέση της από εκεί που την άφησες, με την ταχύτητα του δαχτύλου. */
   main.querySelectorAll("[data-xg]").forEach(hd=>hd.onpointerdown=ev=>{
     if(ev.button>0)return;ev.preventDefault();
-    const card=hd.closest(".gex"),y0=ev.clientY,s0=scrollY,top0=card.offsetTop;let y=y0,raf=0;
+    const card=hd.closest(".gex"),y0=ev.clientY,s0=scrollY,top0=card.offsetTop,pts=[];let y=y0,raf=0;
     card.classList.add("drag");try{hd.setPointerCapture(ev.pointerId)}catch(e){}
+    const lay=el=>{const r=el.getBoundingClientRect();return{top:r.top-(el._ty||0),h:r.height}}; // θέση χωρίς τη μετατόπιση της κίνησης
+    const slide=(el,from)=>{if(el._sp)el._sp.stop();el._sp=null;if(RM()||Math.abs(from)<.5){el._ty=0;el.style.transform="";return}
+      el._sp=spring(from,0,{response:.3,damping:1,onUpdate:x=>{el._ty=x;el.style.transform=Math.abs(x)>.3?`translate3d(0,${x}px,0)`:""},onDone:()=>{el._sp=null}})};
+    const swap=(el,move)=>{const v0=el.getBoundingClientRect().top;move();slide(el,v0-lay(el).top)};
     const place=()=>{const p=card.previousElementSibling,n=card.nextElementSibling;
-      if(p&&p.classList.contains("gex")){const r=p.getBoundingClientRect();if(y<r.top+r.height/2)card.after(p)} // μετακινείται η άλλη κάρτα: αν μετακινηθεί η ίδια χάνεται το «πιάσιμο» του δαχτύλου
-      if(n&&n.classList.contains("gex")){const r=n.getBoundingClientRect();if(y>r.top+r.height/2)card.parentNode.insertBefore(n,card)}
+      // μετακινείται η άλλη κάρτα: αν μετακινηθεί η ίδια χάνεται το «πιάσιμο» του δαχτύλου
+      if(p&&p.classList.contains("gex")){const r=lay(p);if(y<r.top+r.h/2)swap(p,()=>card.after(p))}
+      if(n&&n.classList.contains("gex")){const r=lay(n);if(y>r.top+r.h/2)swap(n,()=>card.parentNode.insertBefore(n,card))}
       card.style.transform=`translateY(${y-y0+scrollY-s0-(card.offsetTop-top0)}px)`};
     const hb=(document.querySelector("header.top")?.getBoundingClientRect().bottom||0)+50,nt=(document.querySelector("nav.tabs")?.getBoundingClientRect().top||innerHeight)-50;
     // Αυτόματη κύλιση όταν το δάχτυλο πλησιάζει την κεφαλίδα ή τις καρτέλες κάτω (και πάνω τους)
     const tick=()=>{const sp=y<hb?-Math.min(18,3+(hb-y)/4):y>nt?Math.min(18,3+(y-nt)/4):0;if(sp){scrollBy(0,sp);place()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
-    const mv=e=>{if(e.pointerId===ev.pointerId){y=e.clientY;place()}},
+    const mv=e=>{if(e.pointerId===ev.pointerId){y=e.clientY;const now=performance.now();pts.push([now,y]);while(pts.length>2&&now-pts[0][0]>90)pts.shift();place()}},
       end=e=>{if(e.pointerId!==ev.pointerId)return;cancelAnimationFrame(raf);removeEventListener("pointermove",mv);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);
-      const ord=[...main.querySelectorAll(".gex")].map(c=>+c.dataset.gi);card.classList.remove("drag");card.style.transform="";
+      // πριν ξαναζωγραφιστεί: πού φαίνεται κάθε κάρτα (με την κίνησή της), για να συνεχίσουν όλες από εκεί
+      const cards=[...main.querySelectorAll(".gex")],vis=new Map(cards.map(c=>[g.ex[+c.dataset.gi],c.getBoundingClientRect().top]));
+      cards.forEach(c=>{if(c._sp)c._sp.stop()});
+      const me=g.ex[+card.dataset.gi],lift=getComputedStyle(card).boxShadow,ord=cards.map(c=>+c.dataset.gi);
+      const a=pts[0],b=pts[pts.length-1],vel=a&&b&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
       if(ord.some((v,k)=>v!==k)){const nx=new Map(g.ex.map((x,k)=>[x,g.ex[k+1]]));g.ex=ord.map(k=>g.ex[k]);
-        g.ex.forEach((x,k)=>{if(x.ss&&g.ex[k+1]!==nx.get(x))delete x.ss});sv()}render()};
+        g.ex.forEach((x,k)=>{if(x.ss&&g.ex[k+1]!==nx.get(x))delete x.ss});sv()}render();
+      if(RM())return;
+      main.querySelectorAll(".gex").forEach(c=>{const ex=g.ex[+c.dataset.gi],t0=vis.get(ex);if(t0==null)return;const d=t0-c.getBoundingClientRect().top,isMe=ex===me;
+        if(isMe){c.classList.add("land");if(c.animate)c.animate([{scale:"1.02",boxShadow:lift},{scale:"1",boxShadow:getComputedStyle(c).boxShadow}],{duration:320,easing:"cubic-bezier(.32,.72,0,1)"})}
+        else if(Math.abs(d)<.5)return;
+        spring(d,0,{response:.35,damping:isMe?.86:1,v:isMe?Math.max(-2500,Math.min(2500,vel)):0,onUpdate:x=>{c.style.transform=Math.abs(x)>.3?`translate3d(0,${x}px,0)`:""},onDone:()=>{c.style.transform="";c.classList.remove("land")}})})};
     addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end)});
   main.querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const i=+b.dataset.gj;if(!exDone(g.ex[i])&&GE.le!==g.ex[i]){GE.le=g.ex[i];render()}scrollToEx(i)});
   main.querySelectorAll("[data-xo]").forEach(b=>b.onclick=()=>{GE.exo.add(g.ex[+b.dataset.xo]);render()});
@@ -2457,12 +2530,14 @@ function renderGymEdit(){
     if(m==="t"){const n=pnum(val("[data-ss]"));if(n==null){row.querySelector("[data-ss]").focus();return}st.s=Math.round(n)}
     else{const rv=val("[data-sr]").toLowerCase(),n=rv==="max"?"max":pnum(rv);if(n==null){row.querySelector("[data-sr]").focus();return}st.r=n==="max"?"max":Math.round(n);
       if(m==="w"&&st.w==null){const w=pnum(val("[data-sw]"));if(w!=null)st.w=w}}
-    GE.eds.delete(st);GE.le=e;sv();if(!was){hap();setDone(m==="t"?st.s:st.r,i,j)}render();
+    GE.eds.delete(st);GE.le=e;sv();if(!was){hap();GE.pop=st;setDone(m==="t"?st.s:st.r,i,j)}render();
     // η άσκηση τελείωσε: πας στην επόμενη (στη σειρά, όχι στην πρώτη της λίστας)
     if(!fin&&exDone(e)){const c=gymCur(g);if(c&&c.i!==i)setTimeout(()=>scrollToEx(c.i),60)}});
   main.querySelectorAll("[data-xm]").forEach(el=>el.oninput=()=>{g.ex[+el.dataset.xm].m=el.value;sv();render()});
-  main.querySelectorAll("[data-xdel]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.xdel];if(e.sets.some(s=>s.r!=null||s.s!=null)&&!confirm("Διαγραφή της άσκησης «"+e.n+"»;"))return;
-    const ix=+b.dataset.xdel,pe=g.ex[ix-1];if(pe&&pe.ss&&!e.ss)delete pe.ss;g.ex.splice(ix,1);sv();render()});
+  // διαγραφή χωρίς ερώτηση, με «Αναίρεση» (στην ίδια θέση, με το σούπερ σετ όπως ήταν)
+  main.querySelectorAll("[data-xdel]").forEach(b=>b.onclick=()=>{const ix=+b.dataset.xdel,e=g.ex[ix],pe=g.ex[ix-1],pss=!!(pe&&pe.ss);
+    if(pe&&pe.ss&&!e.ss)delete pe.ss;g.ex.splice(ix,1);sv();render();
+    toast("Διαγράφηκε: "+e.n,{label:"Αναίρεση",fn:()=>{if(S.gym[d]!==g||g.ex.includes(e))return;g.ex.splice(Math.min(ix,g.ex.length),0,e);if(pss&&g.ex.includes(pe))pe.ss=true;sv();if(S.tab==="gym"&&S.gymOpen===d)render()}})});
   main.querySelectorAll("[data-xss]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.xss];if(e.ss)delete e.ss;else e.ss=true;sv();render()});
   main.querySelectorAll("[data-sdr]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.sdr),st=g.ex[i].sets[j];if(st.dr)delete st.dr;else st.dr=true;sv();render()});
   main.querySelectorAll("[data-sdrop]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sdrop],l=e.sets[e.sets.length-1];e.sets.push({w:dropW(l&&l.w),r:null,s:null,dr:true});sv();render()});
@@ -2470,15 +2545,50 @@ function renderGymEdit(){
   // επαναλήψεις με το πληκτρολόγιο: γράφονται χωρίς να ξαναζωγραφιστεί η οθόνη (μένει ανοιχτό το πληκτρολόγιο)
   main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);el.closest(".gset").classList.toggle("ok",st.r!=null)});
   main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value),st=g.ex[i].sets[j];st.s=n==null?null:Math.round(n);sv();setDone(st.s,i,j);el.closest(".gset").classList.toggle("ok",st.s!=null)});
-  main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.eds.delete(g.ex[i].sets[j]);sv();hap();setDone("max",i,j);render()});
+  main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.eds.delete(g.ex[i].sets[j]);sv();hap();GE.pop=g.ex[i].sets[j];setDone("max",i,j);render()});
   main.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{g.ex[+b.dataset.sdel].sets.pop();sv();render()});
   main.querySelectorAll("[data-sadd]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sadd],l=[...e.sets].reverse().find(x=>!x.dr);e.sets.push({w:l?l.w:null,r:null,s:null});GE.exo.add(e);sv();render()});
   byId("gxAdd").onclick=()=>{const n=byId("gxNew").value.trim();if(!n)return;const pv=prevEx(exKey(n),d);
     g.ex.push(pv?exNext(pv.e,d,false):{n,m:"w",sets:[{w:null,r:null,s:null},{w:null,r:null,s:null},{w:null,r:null,s:null}]});sv();render()};
   byId("gxNew").onkeydown=e=>{if(e.key==="Enter")byId("gxAdd").click()};
-  byId("gDel").onclick=()=>{if(!confirm("Διαγραφή της προπόνησης της "+fmtD(d)+";"))return;S.gym[d]={deleted:true};sv();S.gymOpen=null;render();toast("Η προπόνηση διαγράφηκε")}}
+  // διαγραφή χωρίς ερώτηση: πίσω στη λίστα, με «Αναίρεση» που την ξαναφέρνει και την ανοίγει
+  byId("gDel").onclick=()=>{S.gym[d]={deleted:true};sv();back();
+    toast("Η προπόνηση της "+fmtD(d)+" διαγράφηκε",{label:"Αναίρεση",fn:()=>{const x=S.gym[d];if(x&&!x.deleted)return;S.gym[d]=g;saveGym(d);
+      if(S.tab==="gym"&&!S.gymOpen){S.gymListY=scrollY;S.gymOpen=d;scrollTo(0,0);render();pushIn(1)}else render()}})}}
 
 /* ---------- misc ---------- */
+// πεδίο που λείπει ή είναι λάθος: σημειώνεται εκεί που είναι (κόκκινο περίγραμμα, εστίαση) και καθαρίζει μόλις γράψεις
+function inval(el){el.setAttribute("aria-invalid","true");el.addEventListener("input",()=>el.removeAttribute("aria-invalid"),{once:true})}
+function bad(el,msg){if(el){inval(el);el.focus()}if(msg)toast(msg)}
+/* Μετάβαση σε βάθος μέσα στην ίδια καρτέλα (λίστα προπονήσεων → προπόνηση, και πίσω): το νέο περιεχόμενο έρχεται
+   από τη μεριά που πας (dir 1 = μέσα, από δεξιά· -1 = πίσω, από αριστερά), όπως στο iOS, ώστε να φαίνεται πού βρίσκεσαι.
+   Μικρή μετακίνηση με σβήσιμο, δεν κλειδώνει τίποτα· με μειωμένη κίνηση μόνο σβήσιμο. Οι καρτέλες αλλάζουν χωρίς κίνηση. */
+function pushIn(dir){if(!main.animate)return;
+  if(RM()){main.animate([{opacity:.5},{opacity:1}],{duration:160,easing:"ease-out"});return}
+  main.animate([{transform:`translate3d(${dir*32}px,0,0)`,opacity:.3},{transform:"none",opacity:1}],{duration:420,easing:"cubic-bezier(.32,.72,0,1)"})}
+/* seg (όπως το UISegmentedControl): το γέμισμα της επιλογής γλιστράει από το παλιό κουμπί στο νέο. Γράφει πού ήταν πριν
+   από τον χειριστή του κλικ (capture) και, αφού εκείνος ξαναζωγραφίσει (bubble στο document· όχι microtask, γιατί σε
+   πραγματικό πάτημα τα microtasks τρέχουν ανάμεσα στους listeners), βρίσκει το ίδιο seg με τη σειρά του στη σελίδα.
+   Ένα δεύτερο πάτημα στη μέση της κίνησης ξεκινά από εκεί που βρίσκεται το γέμισμα. */
+const SEGM={sp:null,ix:-1,l:0,w:0,sg:null,th:null};
+const segEnd=()=>{const {sg,th}=SEGM;if(SEGM.sp)SEGM.sp.stop();SEGM.sp=SEGM.sg=SEGM.th=null;if(th)th.remove();
+  if(sg){sg.classList.add("nt");sg.classList.remove("mv");void sg.offsetWidth;sg.classList.remove("nt")}}; // χωρίς σβήσιμο του γεμίσματος στο τέλος
+document.addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b||RM())return;
+  const sg=b.parentElement,bs=[...sg.querySelectorAll(":scope>button")],ix=[...document.querySelectorAll(".seg")].indexOf(sg);
+  let l0=null,w0=0;if(SEGM.sp&&SEGM.ix===ix){l0=SEGM.l;w0=SEGM.w}segEnd();
+  const old=bs.find(x=>x.classList.contains("on"));if(!old||old===b)return;
+  const cs=getComputedStyle(old),look=`background:${cs.backgroundColor};box-shadow:${cs.boxShadow};border-radius:${cs.borderRadius};top:${old.offsetTop}px;height:${old.offsetHeight}px;bottom:auto`;
+  if(l0==null){l0=old.offsetLeft;w0=old.offsetWidth}const oi=bs.indexOf(old);
+  document.addEventListener("click",ev=>{if(ev!==e)return;const sg2=document.querySelectorAll(".seg")[ix];if(!sg2)return;const b2=[...sg2.querySelectorAll(":scope>button")],nb=b2.find(x=>x.classList.contains("on"));
+    if(b2.length!==bs.length||!nb||b2.indexOf(nb)===oi)return;
+    const th=document.createElement("i");th.className="th";th.setAttribute("aria-hidden","true");th.style.cssText=look;
+    sg2.prepend(th);sg2.classList.add("mv");Object.assign(SEGM,{sg:sg2,th,ix});const l1=nb.offsetLeft,w1=nb.offsetWidth;
+    const put=x=>{const p=x/100;SEGM.l=l0+(l1-l0)*p;SEGM.w=w0+(w1-w0)*p;th.style.transform=`translate3d(${SEGM.l}px,0,0)`;th.style.width=SEGM.w+"px";
+      // ξαναζωγραφίστηκε στο μεταξύ (π.χ. δεύτερο render μετά από φόρτωμα): το γέμισμα περνά στο νέο seg
+      if(!th.isConnected){const s3=document.querySelectorAll(".seg")[ix];if(s3&&s3.querySelectorAll(":scope>button").length===bs.length){s3.prepend(th);s3.classList.add("mv");SEGM.sg=s3}}};put(0);
+    // σε %, όχι 0–1: το spring ηρεμεί όταν απέχει <0,4 μονάδες
+    SEGM.sp=spring(0,100,{response:.32,damping:1,onUpdate:put,onDone:()=>{SEGM.sp=null;segEnd()}})},{once:true})},true);
+
 // act: {label, fn} για κουμπί μέσα στο μήνυμα (π.χ. «Αναίρεση»), που μένει περισσότερο
 // μπαίνει από κάτω και σβήνει (χωρίς κίνηση αν το ζητάει το σύστημα)
 let tt,tt2;function toast(m,act){clearTimeout(tt);clearTimeout(tt2);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast out";el.setAttribute("role","status");el.hidden=true;document.body.appendChild(el)}
