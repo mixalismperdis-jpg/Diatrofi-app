@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F2F2EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E0E0D" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="icon-light-180.png">
+<link rel="apple-touch-icon" href="icon-light-180.png?v=2">
 <link rel="icon" href="icon-light-192.png">
 <script>
 // Μπάρα κατάστασης του iPhone (ώρα, μπαταρία): ένα theme-color ίδιο με το φόντο (--bg) και το πάνω μέρος της κεφαλίδας
@@ -15,15 +15,18 @@
 // Το iOS δεν ξαναδιαλέγει πάντα το ζεύγος με media όταν αλλάζει το θέμα (π.χ. αυτόματο σκούρο το βράδυ με την
 // εφαρμογή ανοιχτή) και έμενε άσπρη πάνω από σκούρα εφαρμογή· γι' αυτό κρατάμε ένα μόνο meta και το ξαναγράφουμε
 // στην αλλαγή θέματος και όταν η εφαρμογή ξαναγυρνά στο προσκήνιο. Το manifest δεν έχει χρώματα (θα ήταν ένα για τα δύο).
-// Εικονίδιο: ανοιχτό (icon-light-*) με φωτεινό θέμα, σκούρο (icon-dark-*) με σκούρο. Το iPhone δεν αλλάζει μόνο του
-// το εικονίδιο μιας εφαρμογής ιστού: κρατάει όποιο δείχνει η σελίδα τη στιγμή που την προσθέτεις στην οθόνη Αφετηρίας.
+// Εικονίδιο στην Αφετηρία: πάντα το ανοιχτό, σε καθαρό λευκό, ώστε το ίδιο το iOS να το σκουραίνει στη σκούρα εμφάνιση
+// εικονιδίων (μια εφαρμογή ιστού δεν μπορεί να δώσει δεύτερο εικονίδιο)· το favicon του browser ακολουθεί το θέμα.
+// Στο iOS 26 η μπάρα κατάστασης μιας εφαρμογής της Αφετηρίας παίρνει το χρώμα της από τη σελίδα και δεν το ξαναδιαβάζει
+// όταν αλλάζουν τα χρώματα· γι' αυτό, αν αλλάξει το θέμα μετά το φόρτωμα, η εφαρμογή ξαναφορτώνει (themeStale).
 // Θέμα: Ρυθμίσεις → Αυτόματο (του συστήματος) / Φωτεινό / Σκούρο, σε αυτή τη συσκευή (diatrofi:theme) → data-theme στο <html>.
 (()=>{const mq=matchMedia("(prefers-color-scheme: dark)"),R=document.documentElement;
   const pref=()=>{try{const t=JSON.parse(localStorage.getItem("diatrofi:theme"));return t==="light"||t==="dark"?t:null}catch(e){return null}};
+  let d0=null; // το θέμα με το οποίο φόρτωσε η σελίδα
   const set=()=>{const t=pref(),d=t?t==="dark":mq.matches,m=document.createElement("meta");if(t)R.dataset.theme=t;else delete R.dataset.theme;m.name="theme-color";m.content=d?"#0E0E0D":"#F2F2EF";
     document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());document.head.appendChild(m);
-    for(const [r,n] of [["apple-touch-icon",180],["icon",192]]){const l=document.querySelector(`link[rel="${r}"]`),h=`icon-${d?"dark":"light"}-${n}.png`;
-      if(l&&l.getAttribute("href")!==h)l.setAttribute("href",h)}};
+    const l=document.querySelector('link[rel="icon"]'),h=`icon-${d?"dark":"light"}-192.png`;if(l&&l.getAttribute("href")!==h)l.setAttribute("href",h);
+    if(d0===null)d0=d;else if(d!==d0&&window.themeStale)window.themeStale()};
   window.themeSync=set;set();if(mq.addEventListener)mq.addEventListener("change",set);else if(mq.addListener)mq.addListener(set);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)set()});addEventListener("pageshow",set)})();
 </script>
@@ -477,7 +480,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v61",at:""};
+const APP_VER={v:"v62",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -1003,13 +1006,15 @@ async function cloudPhase(){
     await loadGym();await loadDay();setSync("Συγχρονισμένο");ST.ready=true;checkInbox();
   }catch(e){if(ST.db)setSync("Εκτός σύνδεσης · δουλεύεις από τη συσκευή");await loadDay()}}
 async function boot(){
+  let reo=null;try{reo=JSON.parse(sessionStorage.getItem("diatrofi:reopen"));sessionStorage.removeItem("diatrofi:reopen")}catch(e){}
+  if(reo&&["today","plan","foods","gym","body"].includes(reo.tab))S.tab=reo.tab;
   S.plan=normPlan(DEFAULT_PLAN);delete S.plan._changed;
   const lib=lsGet("lib"),plan=lsGet("plan"),body=lsGet("body");
   if(lib)S.lib=migrateLib(lib);if(plan){S.plan=normPlan(plan);delete S.plan._changed}if(body)S.body=mergeBody(body);
   Object.assign(S.gym,localGym());
   const ld=lsGet("day:"+S.date);S.docs[S.date]=ld;
   if(!S.body.since){S.body.since=todayISO();lsSet("body",S.body)}
-  await loadDay();
+  await loadDay();if(reo)openSettings();
   if(AUTH.s){keepStorage();await cloudPhase();return}
   setSync("Μόνο σε αυτή τη συσκευή");
   if(!lsGet("localOnly"))openLogin()}
@@ -1255,7 +1260,7 @@ function openSettings(){
     <p class="note muted small">Έκδοση ${APP_VER.v}<span id="verAt">${APP_VER.at?" · "+APP_VER.at:""}</span></p>`,()=>{
     byId("x").onclick=closeSheet;loadVerTime();
     document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{const v=b.dataset.th;lsSet("theme",v==="auto"?null:v);themeSync();
-      document.querySelectorAll("[data-th]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});render()});
+      document.querySelectorAll("[data-th]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});render();if(themeRL)themeReload(true)});
     document.querySelectorAll("[data-off]").forEach(b=>b.onclick=()=>{const k=b.dataset.off,on=b.getAttribute("aria-checked")!=="true";
       lsSet(k,on?null:true);b.setAttribute("aria-checked",on);if(k==="wakeOff"&&!on)wakeOff();if(k==="tmr:mute"){TM.shape="";gymBar()}});
     const rs=ds=>{lsSet("tmr:sec",Math.min(600,Math.max(15,restSec()+ds)));byId("rsV").textContent=clk(restSec()*1000)};
@@ -1334,8 +1339,19 @@ function ghostOut(sc,v=0){if(!sc)return;sc.removeAttribute("id");sc.onclick=null
 function closeSheet(v){if(!Number.isFinite(v))v=0;SG=null; // και ως onclick: το v είναι τότε το συμβάν, όχι ταχύτητα
   const fx=SX;SX=null;if(fx)try{fx()}catch(e){}
   const sc=byId("scrim");if(sc){if(document.activeElement&&sc.contains(document.activeElement))document.activeElement.blur();ghostOut(sc,v)}
-  byId("sheetRoot").innerHTML="";if(ST.inboxWait){ST.inboxWait=false;inboxSoon()}}
+  byId("sheetRoot").innerHTML="";if(ST.inboxWait){ST.inboxWait=false;inboxSoon()}if(themeRL)setTimeout(()=>themeReload(false),450)}
 const GRAB='<div class="grab" aria-hidden="true"></div>';
+/* Αλλαγή θέματος (σύστημα ή Ρυθμίσεις) μετά το φόρτωμα: στην εφαρμογή της Αφετηρίας ξαναφορτώνουμε, αλλιώς η μπάρα
+   κατάστασης του iPhone μένει στο παλιό χρώμα. Όχι με ανοιχτό φύλλο ή ενώ γράφεις (τότε μόλις κλείσει το φύλλο ή στην επιστροφή)·
+   force = από τις Ρυθμίσεις (ξανανοίγουν μετά). Το όριο των 15″ προστατεύει από επαναλαμβανόμενα φορτώματα. */
+let themeRL=false;
+function themeReload(force){if(!STANDALONE)return;themeRL=true;if(document.hidden)return;
+  const ae=document.activeElement;
+  if(!force){if(byId("sheetRoot").innerHTML||ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+    try{if(Date.now()-(+sessionStorage.getItem("diatrofi:thRL")||0)<15000)return}catch(e){}}
+  try{sessionStorage.setItem("diatrofi:thRL",Date.now());if(force)sessionStorage.setItem("diatrofi:reopen",JSON.stringify({tab:S.tab}))}catch(e){}
+  themeRL=false;flushAll();setTimeout(()=>location.reload(),250)}
+window.themeStale=()=>themeReload(false);
 function sheet(html,bind,top){SG=null;SX=null;top=!!top;
   let sc=byId("scrim"),sh=sc&&sc.querySelector(".sheet");
   const key=html.slice(0,90),body=top?html+GRAB:GRAB+html;
