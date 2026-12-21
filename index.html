@@ -503,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v73",at:""};
+const APP_VER={v:"v74",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -2455,12 +2455,19 @@ function renderGymEdit(){
     const pb=gv.querySelector(".pb i"),ns=nSets();tween("pb:"+d,pb,"transform",ns?nLog()/ns:0,v=>`translateX(${(v-1)*100}%)`)};
   govSync(true);
   const sv=()=>saveGym(d),ij=a=>a.split(".").map(Number);
+  // γύρος ενός σετ = πόσα κανονικά σετ ως εκεί (τα drop sets ανήκουν στο κανονικό πριν από αυτά)
+  const rnd=(e,j)=>e.sets.slice(0,j+1).filter(x=>!x.dr).length;
+  // ο γύρος k μιας άσκησης έγινε: το k-οστό κανονικό σετ και τα drop sets του είναι γραμμένα (ή η άσκηση δεν έχει τόσα σετ)
+  const rndDone=(e,k)=>{let c=0;for(const x of e.sets){if(!x.dr)c++;if(c>k)break;if(c===k&&!isLog(x,e.m||"w"))return false}return true};
   // Καταγραφή σετ σήμερα: ξεκινάει το χρονόμετρο (αν δεν τρέχει ήδη) και το διάλειμμα. Όχι μετά το «Τέλος» ή σε άλλη μέρα.
   const setDone=(v,i,j)=>{if(!today||v==null||v===""||g.t1)return;
     if(!g.t0){gymStart(d);const b=byId("gGo");if(b)b.remove()} // χωρίς render: μένει ανοιχτό το πληκτρολόγιο
     g.ta=Date.now();sv();
-    // ακολουθεί drop set ή η επόμενη άσκηση του σούπερ σετ: συνεχίζεις χωρίς διάλειμμα
-    const nx=g.ex[i].sets[j+1];if((nx&&nx.dr)||lk(i)){if(TM.rest)restStop();return}
+    const nx=g.ex[i].sets[j+1],no=()=>{if(TM.rest)restStop()};
+    if(nx&&nx.dr)return no(); // ακολουθεί drop set: συνεχίζεις χωρίς διάλειμμα
+    // σούπερ σετ: το διάλειμμα ξεκινά μόλις γραφτεί ο ίδιος γύρος σε όλες τις ασκήσεις του, με όποια σειρά· ως τότε συνεχίζεις χωρίς
+    let s0=i,s1=i;while(lk(s0-1))s0--;while(lk(s1))s1++;
+    if(s1>s0){const k=rnd(g.ex[i],j);for(let x=s0;x<=s1;x++)if(!rndDone(g.ex[x],k))return no()}
     restStart()};
   const back=()=>{S.gymOpen=null;render();scrollTo(0,S.gymListY||0);S.gymListY=0;pushIn(-1)}; // πίσω στη λίστα, εκεί που ήσουν
   byId("gBack").onclick=back;
