@@ -26,7 +26,7 @@
   const set=()=>{const t=pref(),d=t?t==="dark":mq.matches,m=document.createElement("meta");if(t)R.dataset.theme=t;else delete R.dataset.theme;m.name="theme-color";m.content=d?"#0E0E0D":"#F2F2EF";
     document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.remove());document.head.appendChild(m);
     const l=document.querySelector('link[rel="icon"]'),h=`icon-${d?"dark":"light"}-192.png`;if(l&&l.getAttribute("href")!==h)l.setAttribute("href",h);
-    if(d0===null)d0=d;else if(d!==d0&&window.themeStale)window.themeStale()};
+    if(d0===null)d0=d;else if(d!==d0){if(window.themeStale)window.themeStale()}else if(window.themeSame)window.themeSame()};
   window.themeSync=set;set();if(mq.addEventListener)mq.addEventListener("change",set);else if(mq.addListener)mq.addListener(set);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)set()});addEventListener("pageshow",set)})();
 </script>
@@ -503,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v72",at:""};
+const APP_VER={v:"v73",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -826,7 +826,17 @@ function flushAll(){for(const k of Object.keys(ST.pending)){clearTimeout(ST.time
 async function pushDirty(){if(!ST.db)return;for(const k of dirty()){const v=lsGet(k);if(v==null){markDirty(k,false);continue}
   try{await cloudSet(k,v);markDirty(k,false)}catch(e){return}}}
 let hiddenAt=0;
-addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now();flushAll();return}
+/* Πού ήσουν (καρτέλα, ανοιχτή προπόνηση, κύλιση): φυλάγεται όταν βγαίνεις. Το iPhone κλείνει μόνο του στο παρασκήνιο μια
+   εφαρμογή της Αφετηρίας όταν θέλει μνήμη, κι αυτή ξεκινούσε τότε από την αρχή, στο «Σήμερα». Τώρα ξανανοίγει εκεί που ήσουν
+   (viewBack στο boot), με τον ίδιο κανόνα με την επιστροφή στο «Σήμερα» μετά από 10΄: στην προπόνηση που τρέχει πάντα. */
+function viewSave(){lsSet("view",{tab:S.tab,sub:S.sub,gymSub:S.gymSub,gym:S.tab==="gym"?S.gymOpen:null,y:Math.round(scrollY),
+  run:S.tab==="gym"&&!!gymRunning(),at:Date.now()})}
+function viewBack(){const v=lsGet("view");if(!v||!["today","plan","foods","gym","body"].includes(v.tab))return 0;
+  const age=Date.now()-(+v.at||0);if(age<0||age>600000&&!lsGet("homeOff")&&!(v.run&&age<IDLE))return 0;
+  S.tab=v.tab;if(v.sub==="plan")S.sub="plan"; // τα ψώνια θέλουν πρώτα τις μέρες τους (bindPlanSeg): ανοίγει το «Πρόγραμμα»
+  if(v.gymSub==="list"||v.gymSub==="prog")S.gymSub=v.gymSub;
+  const g=v.gym&&S.gym[v.gym];if(g&&!g.deleted)S.gymOpen=v.gym;return Math.max(0,+v.y||0)}
+addEventListener("pagehide",()=>{viewSave();flushAll()});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){hiddenAt=Date.now();viewSave();flushAll();return}
   /* επιστροφή μετά από 10+ λεπτά (το κινητό κρατάει την εφαρμογή ανοιχτή): πάλι στο «Σήμερα» */
   if(hiddenAt&&Date.now()-hiddenAt>600000&&!lsGet("homeOff")&&S.day&&!(S.tab==="gym"&&gymRunning())){closeSheet();S.tab="today";S.gymOpen=null;window.scrollTo(0,0);if(S.date!==todayISO()){S.date=todayISO();loadDay()}else render()}});
 addEventListener("online",()=>{pushDirty().then(()=>setSync(ST.db?"Συγχρονισμένο":"Στη συσκευή"))});
@@ -1033,14 +1043,14 @@ const linkIn=(()=>{const h=location.hash;if(!/(access_token|error_code)=/.test(h
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}return location.origin+location.pathname+h})();
 async function boot(){
   let reo=null;try{reo=JSON.parse(sessionStorage.getItem("diatrofi:reopen"));sessionStorage.removeItem("diatrofi:reopen")}catch(e){}
-  if(reo&&["today","plan","foods","gym","body"].includes(reo.tab))S.tab=reo.tab;
   S.plan=normPlan(DEFAULT_PLAN);delete S.plan._changed;
   const lib=lsGet("lib"),plan=lsGet("plan"),body=lsGet("body");
   if(lib)S.lib=migrateLib(lib);if(plan){S.plan=normPlan(plan);delete S.plan._changed}if(body)S.body=mergeBody(body);
   Object.assign(S.gym,localGym());
+  const y=viewBack(); // πίσω εκεί που ήσουν, αν το κινητό την έκλεισε στο παρασκήνιο ή ξαναφόρτωσε για το θέμα
   const ld=lsGet("day:"+S.date);S.docs[S.date]=ld;
   if(!S.body.since){S.body.since=todayISO();lsSet("body",S.body)}
-  await loadDay();if(reo)openSettings();
+  await loadDay();if(y)scrollTo(0,y);if(reo)openSettings();
   if(linkIn)try{recoverIn(await authFromLink(linkIn));return}catch(e){if(!AUTH.s){setSync("Μόνο σε αυτή τη συσκευή");openForgot("",linkErr(e),true);return}toast(linkErr(e))}
   if(AUTH.s){keepStorage();await cloudPhase();return}
   setSync("Μόνο σε αυτή τη συσκευή");
@@ -1482,9 +1492,11 @@ function themeReload(force){if(!STANDALONE)return;themeRL=true;if(document.hidde
   const ae=document.activeElement;
   if(!force){if(byId("sheetRoot").innerHTML||ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
     try{if(Date.now()-(+sessionStorage.getItem("diatrofi:thRL")||0)<15000)return}catch(e){}}
-  try{sessionStorage.setItem("diatrofi:thRL",Date.now());if(force)sessionStorage.setItem("diatrofi:reopen",JSON.stringify({tab:S.tab}))}catch(e){}
-  themeRL=false;flushAll();setTimeout(()=>location.reload(),250)}
+  try{sessionStorage.setItem("diatrofi:thRL",Date.now());if(force)sessionStorage.setItem("diatrofi:reopen","1")}catch(e){}
+  themeRL=false;viewSave();flushAll();setTimeout(()=>location.reload(),250)} // ξανανοίγει στην ίδια οθόνη (viewBack)
 window.themeStale=()=>themeReload(false);
+// το θέμα ξαναγύρισε σε αυτό με το οποίο φόρτωσε η σελίδα πριν προλάβει να ξαναφορτώσει (π.χ. όσο ήταν στο παρασκήνιο): δεν χρειάζεται
+window.themeSame=()=>{themeRL=false};
 function sheet(html,bind,top){SG=null;SX=null;top=!!top;
   let sc=byId("scrim"),sh=sc&&sc.querySelector(".sheet");
   const key=html.slice(0,90),body=top?html+GRAB:GRAB+html;
