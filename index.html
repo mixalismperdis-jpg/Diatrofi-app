@@ -503,7 +503,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v74",at:""};
+const APP_VER={v:"v75",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -877,8 +877,17 @@ function inMeal(x,mapF){if(!x||typeof x!=="object")return null;const name=String
   const n=Math.max(1,Math.round(numOf(x.n)||1)),s=[...new Set(arrOf(x.s).map(slotOf).filter(v=>v!=null))].sort((a,b)=>a-b);
   const o={id:String(x.id||"")||uid(),name,s,parts,ing:null,n:n>1?n:undefined},t=mealNutr(o);
   return Object.assign(o,{kcal:r1(t.k),p:r1(t.p),c:r1(t.c),f:r1(t.f)})}
+/* adj/rep σε γεύμα του γράμματος: αλλαγές υλικών μόνο για αυτό το γεύμα, όπως στο φύλλο του (v75). adj = {id τροφίμου: ποσότητα για 1 μερίδα},
+   rep = {id υλικού: id τροφίμου στη θέση του} (ποσότητα στο adj, αλλιώς όση δίνει το swapQty). Μένουν μόνο όσα θα μετρούσε το adjOn. */
+function inAdj(x,m,mapF){const id=v=>mapF[v]||String(v??""),b=ingBase(m),A={},R={},o={};
+  if(x.adj&&typeof x.adj==="object")for(const [k,v] of Object.entries(x.adj)){const q=+v;if(Number.isFinite(q)&&q>=0&&q<1e4)A[id(k)]=Math.round(q*1e4)/1e4}
+  if(x.rep&&typeof x.rep==="object")for(const [k,t] of Object.entries(x.rep))R[id(k)]=id(t);
+  const rep=repOn({rep:R},m,b);
+  for(const [f,to] of Object.entries(rep)){const q=to in A?A[to]:swapQty(food(f),food(to),b[f]);if(q>0)o[to]=q;else delete rep[f]}
+  for(const [f,q] of Object.entries(A))if(f in b&&!(f in rep)&&food(f)&&Math.abs(q-b[f])>1e-6)o[f]=q;
+  const r={};if(Object.keys(o).length)r.adj=o;if(Object.keys(rep).length)r.rep=rep;return r}
 function inItem(x,mapF,mapM,inPlan){if(!x||typeof x!=="object")return null;const slot=slotOf(x.slot);if(slot==null)return null;let it;
-  if(x.type==="meal"){const ref=mapM[x.ref]||String(x.ref||"");if(!meal(ref))return null;it={type:"meal",ref,qty:numOf(x.qty)||1}}
+  if(x.type==="meal"){const ref=mapM[x.ref]||String(x.ref||""),m=meal(ref);if(!m)return null;it={type:"meal",ref,qty:numOf(x.qty)||1,...inAdj(x,m,mapF)}}
   else{const ref=mapF[x.ref]||String(x.ref||""),f=food(ref);if(!f)return null;it={type:"food",ref,qty:numOf(x.qty)||(f.u==="g"?100:1)}}
   it={id:uid(),slot,...it};if(x.done===true&&!inPlan)it.done=true;return it}
 const hitsIt=(m,it)=>!!m&&typeof m==="object"&&(m.id!=null?it.id===String(m.id):slotOf(m.slot)===it.slot&&(m.ref==null||it.ref===String(m.ref)));

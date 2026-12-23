@@ -1,5 +1,6 @@
 -- Γράφει ΕΝΑ γράμμα στο ταχυδρομείο της εφαρμογής (κλειδί inbox:…). Τίποτα άλλο δεν αλλάζει από εδώ.
--- Κλειδί μόνο του: σβήσιμο συνταγής (meals με remove) → inbox51:…, swap → inbox50:…, αλλιώς inbox:… (inboxNN = το περνάει μόνο η έκδοση vNN
+-- Κλειδί μόνο του: adj/rep σε γεύμα (plan/days → add) → inbox75:…, σβήσιμο συνταγής (meals με remove) → inbox51:…, swap → inbox50:…,
+-- αλλιώς inbox:… (inboxNN = το περνάει μόνο η έκδοση vNN
 -- και μετά· η παλιότερη το αφήνει για μετά την ενημέρωση).
 -- Η εφαρμογή το περνάει μόνη της μόλις ο Μιχάλης την ανοίξει ή ξαναγυρίσει σε αυτήν, του δείχνει «Αναίρεση» και το σβήνει.
 -- Άλλαξε ΜΟΝΟ το JSON ανάμεσα στα $inbox$ … $inbox$ (μορφή στο SKILL.md, «Εγγραφή»). Ό,τι λείπει ή είναι άκυρο, η εφαρμογή το αγνοεί.
@@ -17,7 +18,10 @@ letter as (select $inbox$
 $inbox$::jsonb as v)
 insert into public.kv (user_id, key, value, updated_at)
 select me.user_id,
-       case when exists (select 1 from jsonb_array_elements(coalesce(letter.v->'meals', '[]')) m where m->>'remove' = 'true') then 'inbox51:'
+       case when exists (select 1 from jsonb_array_elements(coalesce(letter.v->'plan', '[]') || coalesce(letter.v->'days', '[]')) op,
+                           jsonb_array_elements(case when jsonb_typeof(op->'add') = 'array' then op->'add' else '[]'::jsonb end) a
+                         where a ? 'adj' or a ? 'rep') then 'inbox75:'
+            when exists (select 1 from jsonb_array_elements(coalesce(letter.v->'meals', '[]')) m where m->>'remove' = 'true') then 'inbox51:'
             when jsonb_array_length(coalesce(letter.v->'swap', '[]')) > 0 then 'inbox50:' else 'inbox:' end || to_char(clock_timestamp() at time zone 'Europe/Athens', 'YYYYMMDD-HH24MISS') || '-' || substr(md5(random()::text), 1, 6),
        letter.v || jsonb_build_object('_t', floor(extract(epoch from clock_timestamp()) * 1000)::bigint, 'from', 'coach'),
        now()
