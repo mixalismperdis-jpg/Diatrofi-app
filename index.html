@@ -437,6 +437,9 @@ p.gcoach{padding:0 3px}
 .gset input{padding:6px 8px;text-align:center;font-weight:700;font-size:16px}
 .gset input::placeholder{color:var(--muted);opacity:.7;font-weight:500}
 .gset .x{font-size:12px;color:var(--muted)}
+/* επαναλήψεις που γράφτηκαν: πράσινο μέσα στο εύρος, κόκκινο έξω (πιο κάτω ή πιο πάνω) */
+.gset input.rin{background:var(--prot-soft);border-color:var(--ok);color:var(--ok)}
+.gset input.rout{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
 /* «Πού είμαι»: οι ασκήσεις της προπόνησης, κολλάνε κάτω από την κεφαλίδα */
 .gov{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px)) 8px;
   background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-direction:column;gap:6px}
@@ -503,7 +506,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v75",at:""};
+const APP_VER={v:"v76",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -2153,6 +2156,10 @@ const rgIn=x=>Array.isArray(x)&&x.length===2&&Number.isInteger(+x[0])&&Number.is
 function rgOf(e){if(!e)return null;const r=rgIn(e.rg);if(r)return r;const t=String(e.nt||"");
   const m=t.match(/[×x]\s*(\d{1,2})(?!\d)\s*[–—\-−]\s*(\d{1,2})(?!\d)(?!\s*(?:[΄'′"″]|λεπτ|δευτ|min|sec))/i)||t.match(/(\d{1,2})(?!\d)\s*[–—\-−]\s*(\d{1,2})(?!\d)\s*(?:επαν|reps?)/i);
   return m?rgIn([+m[1],+m[2]]):null}
+// μέσα στο εύρος; true/false, ή null όταν δεν κρίνεται (χωρίς εύρος, «max», drop set, κενό).
+// typing: όσο γράφεις, το «1» δεν κρίνεται αν μπορεί να γίνει νούμερο μέσα στο εύρος (π.χ. 10 στο 8–12)
+function rgHit(st,rg,typing){const r=st.r;if(!rg||st.dr||typeof r!=="number")return null;if(r>=rg[0]&&r<=rg[1])return true;
+  return typing&&r>0&&r<rg[0]&&r*10<=rg[1]&&r*10+9>=rg[0]?null:false}
 const rgTxt=r=>r?r[0]+"–"+r[1]:"";
 const isLog=(st,m)=>m==="t"?st.s!=null:st.r!=null;
 const exDone=e=>e.sets.length>0&&e.sets.every(st=>isLog(st,e.m||"w"));
@@ -2432,7 +2439,8 @@ function renderGymEdit(){
     b.setAttribute("aria-label",e.n+(dn?": έγινε":""));b.innerHTML=(dn?"✓ ":"")+`<span>${esc(e.n)}</span>`};
   if(g.ex.length>1)h+=`<div class="gov" id="gov"><div class="hd">${govHd()}</div><div class="xs" id="govx">${g.ex.map((e,i)=>`<button class="chip" data-gj="${i}"></button>`).join("")}</div></div>`;
   const GRIP=i=>`<span class="gx-g" data-xg="${i}" aria-label="Σύρε για αλλαγή σειράς" title="Σύρε για αλλαγή σειράς"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>${grp[i]?`<span class="ssb" title="Σούπερ σετ">${grp[i]}</span>`:""}`;
-  g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e),sg=sugOf(e,d),rg=rgOf(e)||(pv?rgOf(pv.e):null);
+  const rgs=[];
+  g.ex.forEach((e,i)=>{const m=e.m||"w",pv=prevEx(exKey(e.n),d),ps=pv?pv.e.sets:[],st=exStat(e),sg=sugOf(e,d),rg=rgs[i]=rgOf(e)||(pv?rgOf(pv.e):null);
     const best=exHistory(exKey(e.n)).filter(o=>o.d<d).reduce((a,o)=>Math.max(a,o.st.cmp),0),pr=st&&best>0&&st.cmp>best+.01;
     const cls=`card gex${lk(i)?" ssn":""}${lk(i-1)?" ssp":""}`;
     h+=`<section class="${cls}" data-gi="${i}"><div class="gx-h">${GRIP(i)}<textarea class="gx-n" data-xn="${i}" rows="1" aria-label="Όνομα άσκησης">${esc(e.n)}</textarea>
@@ -2455,6 +2463,11 @@ function renderGymEdit(){
     <datalist id="gxList">${[...known].sort(byName).map(x=>`<option value="${esc(x.n)}">`).join("")}</datalist></section>
     <button class="btn danger sm" id="gDel" style="align-self:flex-start">Διαγραφή προπόνησης</button>`;
   main.innerHTML=h;GE.pop=null;
+  // χρώμα στο κουτάκι των επαναλήψεων (το εύρος είναι αυτό που γράφει η κάρτα)
+  const rgPaint=(el,typing)=>{const [i,j]=el.dataset.sr.split(".").map(Number),st=g.ex[i]&&g.ex[i].sets[j];if(!st)return;const hit=rgHit(st,rgs[i],typing);
+    el.classList.toggle("rin",hit===true);el.classList.toggle("rout",hit===false);
+    if(hit==null)el.removeAttribute("aria-description");else el.setAttribute("aria-description",(hit?"μέσα στο εύρος ":st.r<rgs[i][0]?"κάτω από το εύρος ":"πάνω από το εύρος ")+rgTxt(rgs[i]))};
+  main.querySelectorAll("[data-sr]").forEach(el=>{rgPaint(el);el.onblur=()=>rgPaint(el)});
   let gsel=-1;
   const govSync=(first)=>{const gv=byId("gov");if(!gv)return;const gx=byId("govx"),c=gymCur(g);
     if(!first)gv.querySelector(".hd").innerHTML=govHd();
@@ -2538,7 +2551,7 @@ function renderGymEdit(){
      η οθόνη (μένει ανοιχτό το πληκτρολόγιο). Ο αριθμός του σετ γεμίζει και «σκάει»· η λωρίδα «πού είμαι» ακολουθεί. */
   const logged=(el,i,on)=>{const row=el.closest(".gset"),was=row.classList.contains("ok");row.classList.toggle("ok",on);
     if(on&&!was){row.classList.remove("pop");void row.offsetWidth;row.classList.add("pop")}GE.le=g.ex[i];govSync()};
-  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);logged(el,i,st.r!=null)});
+  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);logged(el,i,st.r!=null);rgPaint(el,true)});
   main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value),st=g.ex[i].sets[j];st.s=n==null?null:Math.round(n);sv();setDone(st.s,i,j);logged(el,i,st.s!=null)});
   main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.le=g.ex[i];sv();hap();GE.pop=g.ex[i].sets[j];setDone("max",i,j);render()});
   main.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{g.ex[+b.dataset.sdel].sets.pop();sv();render()});
