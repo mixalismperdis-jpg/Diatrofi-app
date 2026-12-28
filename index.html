@@ -197,7 +197,7 @@ header.top.compact .gauges{display:none} header.top.compact .gline{display:flex}
 .sets .tsw{width:100%;justify-content:space-between;text-align:left;color:var(--ink);font-size:15px;font-weight:500;padding:6px 0}
 .srow>span,.sets .tsw>span{display:flex;flex-direction:column;gap:1px;font-size:15px;font-weight:500}
 .srow small,.sets .tsw small{font-size:12.5px;font-weight:400;color:var(--muted);line-height:1.35}
-.srow .seg{flex:none}.rstep{display:flex;align-items:center;gap:6px;flex:none}.rstep b{min-width:44px;text-align:center;font-size:15px}
+.srow .seg{flex:none}.rstep{display:flex;align-items:center;gap:6px;flex:none}.rstep b{min-width:44px;text-align:center;font-size:15px}.rstep .btn{min-width:40px;min-height:36px}
 .tsw:active i::after{width:28px}.tsw[aria-checked="true"]:active i::after{transform:translateX(14px)}
 /* η σημερινή προπόνηση μέσα στο «Σήμερα» */
 .gtd{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:36px;padding:6px 12px;transition:transform .25s var(--ease)}
@@ -370,6 +370,10 @@ nav.tabs.mini button span{max-height:0;opacity:0}
   transition:transform .45s var(--ease),opacity .3s var(--ease)}
 .toast.out{opacity:0;transform:translate(-50%,16px) scale(.96)}
 .toast>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* μήνυμα πάνω, κάτω από την κεφαλίδα (όσο γράφεις σετ το κάτω μέρος το κρύβει το πληκτρολόγιο) */
+.toast.top{bottom:auto;top:var(--tt,120px);border-radius:20px;width:max-content}
+.toast.top>span{white-space:normal;line-height:1.3}
+.toast.top.out{transform:translate(-50%,-16px) scale(.96)}
 .toast button{position:relative;flex:none;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:0}
 .toast button::after{content:"";position:absolute;inset:-13px -10px}
 /* κλείσιμο φύλλου με αλλαγές που δεν αποθηκεύτηκαν */
@@ -440,6 +444,10 @@ p.gcoach{padding:0 3px}
 /* επαναλήψεις που γράφτηκαν: πράσινο μέσα στο εύρος, κόκκινο έξω (πιο κάτω ή πιο πάνω) */
 .gset input.rin{background:var(--prot-soft);border-color:var(--ok);color:var(--ok)}
 .gset input.rout{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+/* πρόταση για τα επόμενα σετ, στην ίδια γραμμή (δεν μετακινεί τίποτα): πατάς και μπαίνουν τα κιλά */
+.gadv{position:relative;justify-self:end;border:0;border-radius:99px;padding:5px 9px;font-size:12.5px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--prot-soft);color:var(--ok)}
+.gadv.dn{background:var(--warn-soft);color:var(--warn)}
+.gadv::after{content:"";position:absolute;inset:-8px -4px}
 /* «Πού είμαι»: οι ασκήσεις της προπόνησης, κολλάνε κάτω από την κεφαλίδα */
 .gov{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,52px));z-index:4;margin:-4px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:6px max(16px,env(safe-area-inset-left,0px)) 8px;
   background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);display:flex;flex-direction:column;gap:6px}
@@ -472,7 +480,7 @@ p.gcoach{padding:0 3px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow,stroke!important;transition-duration:.15s!important;transition-timing-function:ease!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
   .btn:active:not(:disabled),.chip:active,.plus:active,.wdy:active,.gtd:active,.ck:active i,nav.tabs button:active svg{transform:none}
-  .toast.out{transform:translateX(-50%)}
+  .toast.out,.toast.top.out{transform:translateX(-50%)}
   nav.tabs.lens .ind{transform:translateX(calc(var(--ti,0) * 100%))}
   .card.gex.drag{scale:none}
   .dirty{animation:dqFade .15s ease both!important} .gbar.flash{animation:gflash 1.4s ease-out!important}}
@@ -506,7 +514,7 @@ p.gcoach{padding:0 3px}
 /* ---------- Αρχικά δεδομένα (από το αρχείο Numbers) ---------- */
 // Έκδοση: ίδιο νούμερο με το C στο sw.js. Η ώρα δεν γράφεται με το χέρι: είναι η ώρα που ανέβηκε το index.html
 // στο GitHub Pages (κεφαλίδα Last-Modified της απάντησης που φυλάει το service worker), σε ώρα της συσκευής.
-const APP_VER={v:"v76",at:""};
+const APP_VER={v:"v77",at:""};
 // Χωρίς ζουμ (pinch / double-tap), και στο iOS που αγνοεί το user-scalable=no
 (()=>{const no=e=>e.preventDefault();
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
@@ -909,7 +917,7 @@ const txtOf=(x,n)=>String(x??"").replace(/\s+/g," ").trim().slice(0,n);
 function inSets(arr,m){return arrOf(arr).filter(x=>x&&typeof x==="object").slice(0,12).map((x,k)=>{const o={w:m==="w"?wOf(x.w):null,r:null,s:null};if(m==="w"&&k&&x.dr===true)o.dr=true;return o})}
 function inEx(x){if(!x||typeof x!=="object")return null;const n=txtOf(x.n,80);if(!n)return null;
   const m=MODES.includes(x.m)?x.m:"w",sets=inSets(x.sets,m);if(!sets.length)return null;
-  const o={n,m,sets},nt=txtOf(x.nt,140),rg=rgIn(x.rg);if(x.ss===true)o.ss=true;if(nt)o.nt=nt;if(rg&&m!=="t")o.rg=rg;return o}
+  const o={n,m,sets},nt=txtOf(x.nt,140),rg=rgIn(x.rg),rs=rsIn(x.rs);if(rs!=null)o.rs=rs;if(x.ss===true)o.ss=true;if(nt)o.nt=nt;if(rg&&m!=="t")o.rg=rg;return o}
 // νέα κιλά στα κανονικά σετ· τα drop ακολουθούν με την ίδια αναλογία
 function exW(e,fn){let po=null,pn=null;e.sets.forEach(st=>{if(st.w==null)return;
   if(st.dr){if(po>0&&pn!==po)st.w=wRnd(st.w*pn/po);return}po=st.w;st.w=fn(st.w);pn=st.w})}
@@ -934,7 +942,8 @@ function inGym(op,d,free){let title=txtOf(op.title,60),ex,base=null;
     if(Array.isArray(c.sets)){const ns=inSets(c.sets,e.m||"w");if(ns.length)e.sets=ns}
     else if(c.w!=null&&(e.m||"w")==="w"){const w=wOf(c.w);if(w!=null)exW(e,()=>w)}
     if(c.nt!=null){const nt=txtOf(c.nt,140);if(nt)e.nt=nt;else delete e.nt}
-    if(c.rg!==undefined){const rg=rgIn(c.rg);if(rg&&(e.m||"w")!=="t")e.rg=rg;else delete e.rg}}
+    if(c.rg!==undefined){const rg=rgIn(c.rg);if(rg&&(e.m||"w")!=="t")e.rg=rg;else delete e.rg}
+    if(c.rs!==undefined){const rs=rsIn(c.rs);if(rs!=null)e.rs=rs;else delete e.rs}}
   ex=ex.filter(e=>e&&Array.isArray(e.sets)&&e.sets.length).slice(0,20);if(!ex.length)return null;
   const last=ex[ex.length-1];if(last.ss)delete last.ss;
   const nt=op.note!=null?txtOf(op.note,140):base&&base===free?free.nt||"":"";
@@ -1391,7 +1400,7 @@ function openSettings(){
     <div class="sets">${sw("yRemOff","Υπενθύμιση για τα χθεσινά","Όταν χθες έμειναν φαγητά χωρίς τικ")}
       ${sw("homeOff","Επιστροφή στο «Σήμερα»","Όταν ξανανοίγεις την εφαρμογή μετά από 10 λεπτά")}</div>
     <h3>Προπόνηση</h3>
-    <div class="sets"><div class="srow"><span>Διάλειμμα<small>Ανάμεσα στα σετ, ξεκινά μόλις γράψεις ένα σετ</small></span><div class="rstep"><button class="btn sm" id="rsM" aria-label="15 δευτερόλεπτα λιγότερο">−</button><b id="rsV">${clk(restSec()*1000)}</b><button class="btn sm" id="rsP" aria-label="15 δευτερόλεπτα περισσότερο">+</button></div></div>
+    <div class="sets"><div class="srow"><span>Γενικό διάλειμμα<small>Για ασκήσεις που δεν έχουν δικό τους χρόνο</small></span><div class="rstep"><button class="btn sm" id="rsM" aria-label="15 δευτερόλεπτα λιγότερο">−</button><b id="rsV">${clk(restSec()*1000)}</b><button class="btn sm" id="rsP" aria-label="15 δευτερόλεπτα περισσότερο">+</button></div></div>
       ${sw("tmr:mute","Ήχος στο τέλος του διαλείμματος")}
       ${sw("wakeOff","Οθόνη αναμμένη στο διάλειμμα","Για να μη σβήσει και χαθεί ο ήχος")}</div>
     <p class="note">Αυτές οι ρυθμίσεις ισχύουν σε αυτή τη συσκευή.</p>
@@ -2112,8 +2121,9 @@ function weightChart(hist){
   </svg></div>`}
 
 /* ---------- Προπόνηση ---------- */
-/* έγγραφο gym:YYYY-MM-DD = {title, ex:[{n, m:"w"|"bw"|"t", sets:[{w,r,s,dr?}], ss?, nt?, rg?}], t0?, t1?, ta?, pl?, nt?} · r αριθμός ή "max" · διαγραφή = {deleted:true}
+/* έγγραφο gym:YYYY-MM-DD = {title, ex:[{n, m:"w"|"bw"|"t", sets:[{w,r,s,dr?}], ss?, nt?, rg?, rs?}], t0?, t1?, ta?, pl?, nt?} · r αριθμός ή "max" · διαγραφή = {deleted:true}
    rg = [από, έως] εύρος επαναλήψεων της άσκησης (π.χ. [8,10]), από το οποίο βγαίνει η πρόταση κιλών για την επόμενη φορά
+   rs = διάλειμμα της άσκησης σε δευτερόλεπτα (0 = το γενικό των Ρυθμίσεων· λείπει = όπως την τελευταία φορά, βλ. restOwn)
    t0/t1 = έναρξη/τέλος (ms), ta = τελευταία καταγραφή σετ · pl = σχέδιο του coach (από το ταχυδρομείο), nt = σημείωση του coach
    Σχέδιο που δεν έγινε (pl, χωρίς σετ, χωρίς χρονόμετρο) σε μέρα που πέρασε: δεν μετράει πουθενά, μένει μόνο ως «Όπως …» στη «+ Νέα». */
 const GDAYS=["ΔΕΥΤΕΡΑ","ΤΡΙΤΗ","ΤΕΤΑΡΤΗ","ΠΕΜΠΤΗ","ΠΑΡΑΣΚΕΥΗ","ΣΑΒΒΑΤΟ","ΚΥΡΙΑΚΗ"];
@@ -2138,7 +2148,7 @@ const setsTxt=e=>e.sets.map((s,k)=>(k?(s.dr?" ↓":" · "):"")+setTxt(s,e.m||"w"
 const mainSets=e=>e.sets.filter(s=>!s.dr).length; // τα drop δεν μετράνε ως ξεχωριστά σετ
 const dropW=w=>w==null?null:Math.max(0,Math.round(w*.8/2.5)*2.5); // drop: ~20% λιγότερα κιλά, στρογγυλά στα 2,5
 // αντίγραφο άσκησης για νέα προπόνηση: ίδια κιλά, κενές επαναλήψεις, κρατάει drop, σούπερ σετ και εύρος (και αυτό της σημείωσης του coach)
-const exCopy=(e,link)=>{const rg=rgOf(e);return{n:e.n,m:e.m||"w",...(rg?{rg}:{}),...(link&&e.ss?{ss:true}:{}),sets:e.sets.map(x=>({w:x.w,r:null,s:null,...(x.dr?{dr:true}:{})}))}};
+const exCopy=(e,link)=>{const rg=rgOf(e),rs=rsOf(e);return{n:e.n,m:e.m||"w",...(rg?{rg}:{}),...(rs!=null?{rs}:{}),...(link&&e.ss?{ss:true}:{}),sets:e.sets.map(x=>({w:x.w,r:null,s:null,...(x.dr?{dr:true}:{})}))}};
 function exStat(e){const m=e.m||"w",ok=e.sets.filter(s=>m==="t"?s.s!=null:s.r!=null);if(!ok.length)return null;
   if(m==="t"){const v=Math.max(...ok.map(s=>s.s));return{m,v,cmp:v,txt:v+"″",unit:"δευτ."}}
   const ws=ok.filter(s=>s.w!=null);
@@ -2160,11 +2170,39 @@ function rgOf(e){if(!e)return null;const r=rgIn(e.rg);if(r)return r;const t=Stri
 // typing: όσο γράφεις, το «1» δεν κρίνεται αν μπορεί να γίνει νούμερο μέσα στο εύρος (π.χ. 10 στο 8–12)
 function rgHit(st,rg,typing){const r=st.r;if(!rg||st.dr||typeof r!=="number")return null;if(r>=rg[0]&&r<=rg[1])return true;
   return typing&&r>0&&r<rg[0]&&r*10<=rg[1]&&r*10+9>=rg[0]?null:false}
+/* Διάλειμμα ανά άσκηση: e.rs (δευτ.), αλλιώς από τη σημείωση του coach («2΄», «2–3΄» → 2:30, «90″»· μόνο σκέτο κομμάτι ανάμεσα σε «·»,
+   όχι «παύση 1΄΄ πάνω»), αλλιώς ό,τι ίσχυε την τελευταία φορά στην ίδια άσκηση, αλλιώς το γενικό των Ρυθμίσεων. */
+const rsIn=x=>{if(x===0)return 0;const n=Math.round(+x);return x!=null&&x!==""&&n>=15&&n<=600?n:null};
+function rsOf(e){if(!e)return null;const v=rsIn(e.rs);if(v!=null)return v;
+  for(const t of String(e.nt||"").split("·")){const m=t.trim().match(/^(?:διάλειμμα\s*)?(\d+(?:[.,]\d+)?)(?:\s*[–—\-−]\s*(\d+(?:[.,]\d+)?))?\s*(΄΄|''|″|"|δευτ\.?|΄|'|′|λεπτ[άό]|λ\.)(?:\s*διάλειμμα)?$/i);if(!m)continue;
+    const n=x=>+x.replace(",","."),a=(n(m[1])+n(m[2]||m[1]))/2,r=rsIn(Math.round(a*(/^(΄|'|′|λ.*)$/.test(m[3])?60:1)/15)*15);if(r)return r}
+  return null}
+function restOwn(e,d){let v=rsOf(e);if(v!=null)return v;const k=exKey(e.n);
+  for(const x of gymDates()){if(x>=d)continue;for(const o of S.gym[x].ex)if(exKey(o.n)===k&&(v=rsOf(o))!=null)return v}
+  return 0}
+// σούπερ σετ: ένα διάλειμμα για όλη την ομάδα (το μεγαλύτερο, αν διαφέρουν)
+function ssGroup(g,i){let a=i,b=i;while(a>0&&g.ex[a-1].ss)a--;while(g.ex[b].ss&&g.ex[b+1])b++;return g.ex.slice(a,b+1)}
+const restFor=(g,i,d)=>Math.max(...ssGroup(g,i).map(e=>restOwn(e,d)))||restSec();
+/* Τι να κάνεις με τα κιλά στα επόμενα σετ, από το τελευταίο κανονικό σετ που έγραψες (εύρος rg): κάτω → λιγότερα, πάνω → περισσότερα.
+   {j, up, w: νέα κιλά ή null, to: σετ που τα παίρνουν, last: δεν έμεινε σετ, all: όλα στο πάνω όριο (τα βάζει μόνη της την άλλη φορά)}.
+   to = όσα δεν έγιναν και έχουν τα ίδια κιλά· αν το επόμενο έχει ήδη άλλα κιλά (πυραμίδα ή τα άλλαξες), δεν λέει τίποτα. */
+function kgAdv(e,rg){if(!rg||(e.m||"w")==="t")return null;const ss=e.sets;let j=-1;ss.forEach((x,k)=>{if(!x.dr&&x.r!=null)j=k});
+  if(j<0||typeof ss[j].r!=="number")return null;const st=ss[j],nm=ss.filter(x=>!x.dr),left=ss.map((x,k)=>k).filter(k=>k>j&&!ss[k].dr),last=!left.length;
+  const all=nm.every(x=>typeof x.r==="number"&&x.r>=rg[1]),hit=rgHit(st,rg),k=exKey(e.n);
+  if(hit&&!(last&&all))return null;const up=st.r>=rg[1];
+  if((e.m||"w")!=="w"||st.w==null)return{j,up,w:null,to:[],last,all:last&&all};
+  if(last&&all){const top=Math.max(...nm.map(x=>x.w||0));return{j,up,w:nextW(k,top),to:[],last,all:true}}
+  const to=left.filter(x=>ss[x].w==null||Math.abs(ss[x].w-st.w)<.01);if(!last&&!to.includes(left[0]))return null;
+  const w=up?nextW(k,st.w):prevW(k,st.w);if(!(w>0))return{j,up,w:null,to:[],last,all:false};
+  return{j,up,w,to,last,all:false}}
 const rgTxt=r=>r?r[0]+"–"+r[1]:"";
 const isLog=(st,m)=>m==="t"?st.s!=null:st.r!=null;
 const exDone=e=>e.sets.length>0&&e.sets.every(st=>isLog(st,e.m||"w"));
 function nextW(k,top){let b=null;exHistory(k).forEach(o=>o.e.sets.forEach(x=>{if(x.w!=null&&!x.dr&&x.w>top+.01&&x.w<=top*1.15+.01&&(b==null||x.w<b))b=x.w}));
   return b!=null?b:Math.round((top+(top<10?1:2.5))*100)/100}
+// τα αμέσως λιγότερα κιλά: τα μεγαλύτερα που έχει ήδη σηκώσει κάτω από τα τωρινά (ως −15%), αλλιώς −2,5 (ως 10 κιλά −1)
+function prevW(k,top){let b=null;exHistory(k).forEach(o=>o.e.sets.forEach(x=>{if(x.w!=null&&!x.dr&&x.w<top-.01&&x.w>=top*.85-.01&&(b==null||x.w>b))b=x.w}));
+  return b!=null?b:Math.max(0,Math.round((top-(top<=10?1:2.5))*100)/100)}
 // πρόταση από την τελευταία φορά πριν από τη μέρα d: {rg, pv, top: κορυφαία κιλά τότε, w: κιλά τώρα, up, r: επαναλήψεις-στόχος}
 function sugOf(e,d){const m=e.m||"w";if(m==="t")return null;const pv=prevEx(exKey(e.n),d);if(!pv||(pv.e.m||"w")!==m)return null;
   const rg=rgOf(e)||rgOf(pv.e),ps=pv.e.sets.filter(x=>!x.dr),dn=ps.filter(x=>typeof x.r==="number");if(!dn.length)return null;
@@ -2186,13 +2224,13 @@ function tgtR(e,j,sg){if(!sg)return null;const st=e.sets[j],p=sg.pv.e.sets[j],rg
 // αντίγραφο για νέα προπόνηση με την πρόοδο: τα σετ με τα κορυφαία κιλά της προηγούμενης φοράς παίρνουν τα νέα κιλά (τα drop ακολουθούν)
 function exNext(e,d,link=true){const c=exCopy(e,link),sg=(c.m||"w")==="w"?sugOf(c,d):null;
   if(sg&&sg.up)exW(c,w=>Math.abs(w-sg.top)<.01?sg.w:w);return c}
-// «Σήμερα: 75 kg × 8–10 (+2,5)» ή «Σήμερα: 72,5 kg × 9 · εύρος 8–10»
+// «Σήμερα: 75 kg × 8–10 (+2,5)» ή «Σήμερα: 72,5 kg × 9» (το εύρος το γράφει το κουμπί δίπλα)
 function sugLine(e,sg,now){if(!sg)return "";const rg=sg.rg,lb=now?"Σήμερα":"Στόχος";
   if(sg.m==="bw")return `${lb}: <b>${sg.r} επαν.</b>`;
   const ms=e.sets.map((x,j)=>({x,j})).filter(o=>!o.x.dr&&o.x.w!=null);if(!ms.length)return "";
   const top=Math.max(...ms.map(o=>o.x.w)),j=ms.find(o=>o.x.w===top).j,dw=Math.round((top-sg.top)*100)/100,tr=tgtR(e,j,sg);
   const reps=rg&&dw>0?rgTxt(rg):tr!=null?String(tr):rgTxt(rg);
-  return `${lb}: <b>${kg(top)} kg × ${reps}</b>${dw>0?` <span class="up">(+${kg(dw)})</span>`:dw<0?` <span class="muted">(${kg(dw)})</span>`:""}${rg&&!(dw>0)?` <span class="muted">· εύρος ${rgTxt(rg)}</span>`:""}`}
+  return `${lb}: <b>${kg(top)} kg × ${reps}</b>${dw>0?` <span class="up">(+${kg(dw)})</span>`:dw<0?` <span class="muted">(${kg(dw)})</span>`:""}`}
 /* Επόμενη στη σειρά (όχι κατά μέρα της εβδομάδας): σχέδιο coach για αυτή τη μέρα → σχέδιο που δεν έγινε (ως 10 μέρες πίσω)
    → το επόμενο σχέδιο (ως 7 μέρες μπροστά) → ό,τι ακολούθησε την προηγούμενη φορά την τελευταία σου προπόνηση (Push → Pull …).
    Επιστρέφει τη μέρα της προπόνησης που γίνεται πρότυπο, ή null. */
@@ -2302,7 +2340,7 @@ function openNewGym(d0){
     byId("ngE").onclick=()=>go(null)})}
 
 /* ---------- Χρονόμετρα προπόνησης ----------
-   Διάρκεια: t0/t1/ta στο έγγραφο της προπόνησης (συγχρονίζεται). Διάλειμμα: μόνο σε αυτή τη συσκευή (tmr:rest, tmr:sec).
+   Διάρκεια: t0/t1/ta στο έγγραφο της προπόνησης (συγχρονίζεται). Διάλειμμα: ανά άσκηση στο έγγραφο (rs)· το γενικό και αυτό που τρέχει μόνο στη συσκευή (tmr:sec, tmr:rest).
    Μετράμε από χρονοσφραγίδες, όχι με μετρητή: με κλειδωμένη οθόνη η σελίδα σταματάει, αλλά ο χρόνος βγαίνει σωστός όταν ξανανοίξει. */
 const TM={rest:lsGet("tmr:rest"),beeped:false,iv:0,shape:"",ac:null,acOld:false,wl:null,wlp:false};
 if(TM.rest&&Date.now()>=TM.rest.end)TM.beeped=true;
@@ -2350,9 +2388,17 @@ function gymEnd(d){const g=S.gym[d];if(!g||!g.t0)return false;const t0=g.t0,sn=g
   if(!m){toast("Διάρκεια "+durTxt(S.gym[d].t1-t0));return false}
   const gone=op&&S.gym[d].deleted;if(gone)S.gymOpen=null;
   toast(m,gymUndo(sn,()=>{if(gone&&S.tab==="gym"&&!S.gymOpen){S.gymListY=scrollY;S.gymOpen=d;scrollTo(0,0);render();pushIn(1)}else render()}));return gone}
-function restStart(){const sec=restSec();TM.rest={end:Date.now()+sec*1000,dur:sec};TM.beeped=false;lsSet("tmr:rest",TM.rest);unlockAudio();wakeOn();gymBar()}
+/* Σε ποια άσκηση ανήκει το διάλειμμα: αυτή που έγραψες (TM.rest.k), αλλιώς η τρέχουσα. {g,d,i} ή null. */
+function restCtx(){const d=gymRunning(),g=d&&S.gym[d];if(!g||!g.ex.length)return null;
+  const k=TM.rest&&TM.rest.k;let i=k?g.ex.findIndex(e=>exKey(e.n)===k):-1;if(i<0){const c=gymCur(g);i=c?c.i:-1}return i<0?null:{g,d,i}}
+const restNow=()=>{const c=restCtx();return c?restFor(c.g,c.i,c.d):restSec()};
+function restSet(g,i,d,sec){const xs=ssGroup(g,i);xs.forEach(e=>{e.rs=sec});saveGym(d)}
+function restStart(e){if(!e){const c=restCtx();e=c&&c.g.ex[c.i]}const d=gymRunning(),i=e&&d?S.gym[d].ex.indexOf(e):-1,sec=i>=0?restFor(S.gym[d],i,d):restSec();
+  TM.rest={end:Date.now()+sec*1000,dur:sec,...(i>=0?{k:exKey(e.n)}:{})};TM.beeped=false;lsSet("tmr:rest",TM.rest);unlockAudio();wakeOn();gymBar()}
 function restStop(){TM.rest=null;lsSet("tmr:rest",null);gymBar()}
-function restAdj(ds){lsSet("tmr:sec",Math.min(600,Math.max(15,restSec()+ds)));
+// −15/+15: αλλάζει το διάλειμμα που τρέχει και μένει στην άσκηση (και για τις επόμενες φορές)· χωρίς άσκηση, το γενικό
+function restAdj(ds){const c=restCtx(),cl=x=>Math.min(600,Math.max(15,x+ds));
+  if(c){restSet(c.g,c.i,c.d,cl(restFor(c.g,c.i,c.d)));if(S.tab==="gym"&&S.gymOpen===c.d)restLbls()}else lsSet("tmr:sec",cl(restSec()));
   const r=TM.rest;if(r){r.end+=ds*1000;r.dur=Math.max(15,r.dur+ds);if(r.end>Date.now())TM.beeped=false;lsSet("tmr:rest",r)}gymBar()}
 /* Ήχος: το iPhone ανοίγει τον ήχο μόνο μετά από άγγιγμα, οπότε «ξεκλειδώνει» σε κάθε άγγιγμα όσο τρέχει προπόνηση.
    Μετά από κλείδωμα της οθόνης ο παλιός ήχος του iPhone μένει συχνά «νεκρός» (λέει ότι παίζει αλλά δεν ακούγεται),
@@ -2398,10 +2444,10 @@ function gymBar(){const el=byId("gymBar");if(!el)return;const d=gymRunning();
   el.classList.toggle("rest",!!r&&!done);el.classList.toggle("done",!!done);
   byId("gbWt").textContent=clk(now-g.t0);
   byId("gbRl").textContent=!r?"Διάλειμμα":done?"Ώρα για σετ":"Διάλειμμα";
-  byId("gbRt").textContent=!r?clk(restSec()*1000):done?"+"+clk(-left):clk(left+999);
+  byId("gbRt").textContent=!r?clk(restNow()*1000):done?"+"+clk(-left):clk(left+999);
   byId("gbPr").style.transform=`scaleX(${r&&!done?Math.max(0,Math.min(1,left/(r.dur*1000))).toFixed(4):done?1:0})`}
 
-const GE={d:null,le:null,pop:null}; // άσκηση που δουλεύεις · σετ που μόλις γράφτηκε (σκάει ο αριθμός του)
+const GE={d:null,le:null,pop:null,adv:"",at:0}; // άσκηση που δουλεύεις · σετ που μόλις γράφτηκε (σκάει ο αριθμός του)
 /* τρέχον σετ (η άσκησή του είναι μαύρη στη λωρίδα «πού είμαι»): συνεχίζει στην άσκηση που δουλεύεις (GE.le), μετά στην επόμενη που δεν τελείωσε.
    Σε σούπερ σετ εναλλάξ: η άσκηση της ομάδας με τα λιγότερα σετ, από την επόμενη και μετά. */
 function gymCur(g){const n=g.ex.length,free=i=>g.ex[i].sets.findIndex(x=>!isLog(x,g.ex[i].m||"w"));if(!n)return null;
@@ -2412,13 +2458,28 @@ function gymCur(g){const n=g.ex.length,free=i=>g.ex[i].sets.findIndex(x=>!isLog(
     if(best)return{i:best.i,j:best.j};a=s1}
   else{const j=free(a);if(j>=0)return{i:a,j}}
   for(let k=1;k<=n;k++){const i=(a+k)%n,j=free(i);if(j>=0)return{i,j}}return null}
-// εύρος επαναλήψεων μιας άσκησης (από αυτό βγαίνουν τα κιλά της επόμενης φοράς)
-function openRange(e){const cur=rgOf(e),R=[[4,6],[5,8],[6,8],[6,10],[8,10],[8,12],[10,12],[10,15],[12,15],[15,20]];
-  sheet(`<div class="row between"><h2>Εύρος επαναλήψεων</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
-    <p class="note"><b>${esc(e.n)}</b>. Όταν φτάσεις το πάνω όριο σε όλα τα σετ, την επόμενη φορά η εφαρμογή βάζει περισσότερα κιλά και ξεκινάς από το κάτω όριο. Μέχρι τότε: ίδια κιλά, μία επανάληψη παραπάνω.</p>
-    <div class="cats">${R.map(r=>`<button class="chip${cur&&cur[0]===r[0]&&cur[1]===r[1]?" sel":""}" data-rgv="${r[0]}-${r[1]}" aria-pressed="${!!cur&&cur[0]===r[0]&&cur[1]===r[1]}">${r[0]}–${r[1]}</button>`).join("")}${e.rg?'<button class="chip" data-rgv="">Χωρίς εύρος</button>':""}</div>`,()=>{
-    byId("x").onclick=closeSheet;
-    document.querySelectorAll("#sheetRoot [data-rgv]").forEach(b=>b.onclick=()=>{const v=b.dataset.rgv;if(v)e.rg=v.split("-").map(Number);else delete e.rg;saveGym(S.gymOpen);closeSheet();render()})})}
+// ο χρόνος διαλείμματος στα κουμπάκια των ασκήσεων, χωρίς να ξαναζωγραφιστεί η οθόνη
+function restLbls(){const g=S.gym[S.gymOpen];if(g&&g.ex)main.querySelectorAll("[data-xrs]").forEach(el=>{if(g.ex[+el.dataset.xrs])el.textContent=clk(restFor(g,+el.dataset.xrs,S.gymOpen)*1000)})}
+/* Ρυθμίσεις μιας άσκησης: εύρος επαναλήψεων (κιλά της επόμενης φοράς, χρώμα, ειδοποίηση) και διάλειμμα.
+   Γράφονται αμέσως στην άσκηση και τα παίρνει κάθε επόμενη προπόνηση. */
+function openExSet(g,i,d){const e=g.ex[i],R=[[4,6],[6,8],[6,10],[8,10],[8,12],[10,12],[10,15],[12,15],[12,20],[15,20]],T=[60,90,120,150,180];
+  const t=(e.m||"w")==="t",pv=prevEx(exKey(e.n),d),bg=rgOf({nt:e.nt})||(pv?rgOf(pv.e):null),cur=rgOf(e)||bg,grp=ssGroup(g,i),own=Math.max(...grp.map(x=>restOwn(x,d))),sec=own||restSec();
+  const step=(id,v,l)=>`<div class="rstep"><button class="btn sm" id="${id}M" aria-label="${l}: λιγότερο">−</button><b>${v}</b><button class="btn sm" id="${id}P" aria-label="${l}: περισσότερο">+</button></div>`;
+  const chip=(at,v,on,l)=>`<button class="chip${on?" sel":""}" ${at}="${v}" aria-pressed="${on}">${l}</button>`;
+  const redo=()=>{saveGym(d);render();openExSet(g,i,d)};
+  sheet(`<div class="row between"><h2>Ρυθμίσεις άσκησης</h2><button class="btn ghost" id="x">Κλείσιμο</button></div>
+    <p class="note"><b>${esc(e.n)}</b>. Μένουν και για τις επόμενες προπονήσεις.</p>
+    ${t?"":`<h3>Επαναλήψεις</h3><div class="cats">${R.map(r=>chip("data-rgv",r.join("-"),!!cur&&cur[0]===r[0]&&cur[1]===r[1],rgTxt(r))).join("")}${e.rg&&!bg?chip("data-rgv","",false,"Χωρίς εύρος"):""}</div>
+    <div class="sets"><div class="srow"><span>Από</span>${step("ra",cur?cur[0]:"—","Από")}</div><div class="srow"><span>Έως</span>${step("rb",cur?cur[1]:"—","Έως")}</div></div>
+    <p class="note">Έξω από το εύρος σε ειδοποιεί να ανεβάσεις ή να κατεβάσεις κιλά. Όταν όλα τα σετ φτάσουν στο πάνω όριο, την επόμενη φορά μπαίνουν μόνα τους περισσότερα.</p>`}
+    <h3>Διάλειμμα</h3><div class="cats">${T.map(x=>chip("data-rsv",x,own===x,clk(x*1000))).join("")}${chip("data-rsv",0,!own,"Γενικό ("+clk(restSec()*1000)+")")}</div>
+    <div class="sets"><div class="srow"><span>Χρόνος<small>${grp.length>1?"Για όλο το σούπερ σετ, ξεκινά όταν γραφτεί ο γύρος":"Ξεκινά μόνο του μόλις γράψεις το σετ"}</small></span>${step("rs",clk(sec*1000),"Διάλειμμα")}</div></div>`,()=>{
+    byId("x").onclick=closeSheet;const q=x=>document.querySelectorAll("#sheetRoot "+x);
+    q("[data-rgv]").forEach(b=>b.onclick=()=>{const v=b.dataset.rgv;if(v)e.rg=v.split("-").map(Number);else delete e.rg;redo()});
+    const rg=(a,b)=>{const c=cur?[cur[0]+a,cur[1]+b]:[8,12];if(c[0]<1||c[1]>50)return;if(c[1]<=c[0]){if(a)c[1]=c[0]+1;else c[0]=c[1]-1}if(rgIn(c)){e.rg=c;redo()}};
+    if(!t){byId("raM").onclick=()=>rg(-1,0);byId("raP").onclick=()=>rg(1,0);byId("rbM").onclick=()=>rg(0,-1);byId("rbP").onclick=()=>rg(0,1)}
+    const rs=v=>{restSet(g,i,d,v);redo()},cl=x=>Math.min(600,Math.max(15,x));
+    q("[data-rsv]").forEach(b=>b.onclick=()=>rs(+b.dataset.rsv));byId("rsM").onclick=()=>rs(cl(sec-15));byId("rsP").onclick=()=>rs(cl(sec+15))})}
 function scrollToEx(i,smooth=true){const c=main.querySelector(`.gex[data-gi="${i}"]`);if(!c)return;const gv=byId("gov"),hh=(document.querySelector("header.top")?.offsetHeight||0)+(gv?gv.offsetHeight:0)+8;
   scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-hh),behavior:smooth&&!RM()?"smooth":"auto"})}
 function renderGymEdit(){
@@ -2447,7 +2508,7 @@ function renderGymEdit(){
       ${pr?`<span class="chip on">ρεκόρ</span>`:""}<select data-xm="${i}" aria-label="Τύπος">${[["w","kg"],["bw","χωρίς βάρος"],["t","χρόνος"]].map(([v,l])=>`<option value="${v}" ${m===v?"selected":""}>${l}</option>`).join("")}</select>
       <button class="btn ghost sm" data-xdel="${i}" aria-label="Διαγραφή άσκησης" title="Διαγραφή άσκησης"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
       ${pv?`<div class="gprev">Προηγ. ${fmtD(pv.d)}: ${esc(setsTxt(pv.e))}</div>`:""}${e.nt?`<div class="gprev gcoach">Coach: ${esc(e.nt)}</div>`:""}
-      ${m!=="t"?`<div class="gsugr"><span class="gsug">${sugLine(e,sg,today)}</span><button class="btn ghost sm rgb" data-xrg="${i}" aria-label="Εύρος επαναλήψεων${rg?" "+rgTxt(rg):""}">${rg?rgTxt(rg)+" επαν. ▾":"Εύρος ▾"}</button></div>`:""}`;
+      <div class="gsugr"><span class="gsug">${m!=="t"?sugLine(e,sg,today):""}</span><button class="btn ghost sm rgb" data-xrg="${i}" aria-label="Ρυθμίσεις άσκησης: επαναλήψεις και διάλειμμα">${m==="t"?"":rg?rgTxt(rg)+" επαν. · ":"Εύρος · "}<span data-xrs="${i}">${clk(restFor(g,i,d)*1000)}</span> ▾</button></div>`;
     let no=0;
     e.sets.forEach((s,j)=>{const p=ps[j]||{},k=i+"."+j,dr=!!s.dr&&j>0;if(!dr)no++;
       // πάτα τον αριθμό του σετ (από το 2ο και μετά) για να γίνει drop του προηγούμενου, και ξανά για να γυρίσει
@@ -2456,7 +2517,7 @@ function renderGymEdit(){
       h+=`<div class="gset${m==="w"?"":" "+m}${dr?" dr":""}${isLog(s,m)?" ok":""}${GE.pop===s?" pop":""}">${m==="w"&&j>0?`<button class="sn" data-sdr="${k}" aria-label="${dr?"Drop set: πάτα για κανονικό σετ":"Σετ "+sn+": πάτα για drop set"}">${sn}</button>`:`<span class="sn">${sn}</span>`}`;
       if(m==="w")h+=`<input data-sw="${k}" inputmode="decimal" value="${s.w!=null?kg(s.w):""}" placeholder="${p.w!=null?kg(p.w):""}" aria-label="Κιλά, σετ ${sn}"><span class="x">kg ×</span>`;
       if(m==="t")h+=`<input data-ss="${k}" inputmode="numeric" value="${s.s??""}" placeholder="${p.s??""}" aria-label="Δευτερόλεπτα, σετ ${sn}"><span class="x">δευτ.</span><span></span>`;
-      else h+=`<input data-sr="${k}" inputmode="numeric" value="${s.r??""}" placeholder="${rph}" aria-label="Επαναλήψεις, σετ ${sn}"><span class="x">επαν.</span>${m==="bw"?`<button class="btn ghost sm" data-smax="${k}">max</button><span></span>`:dr?'<span class="tag">drop</span>':"<span></span>"}`;
+      else h+=`<input data-sr="${k}" inputmode="numeric" value="${s.r??""}" placeholder="${rph}" aria-label="Επαναλήψεις, σετ ${sn}"><span class="x">επαν.</span>${m==="bw"?`<button class="btn ghost sm" data-smax="${k}">max</button><span class="gav"></span>`:dr?'<span class="tag">drop</span>':'<span class="gav"></span>'}`;
       h+="</div>"});
     h+=`<div class="gx-f"><button class="btn sm" data-sadd="${i}">+ Σετ</button>${e.sets.length?`<button class="btn sm" data-sdel="${i}">− Σετ</button>`:""}${m==="w"&&e.sets.length?`<button class="btn sm" data-sdrop="${i}" title="Συνέχεια του τελευταίου σετ με λιγότερα κιλά">+ Drop</button>`:""}${i<g.ex.length-1?`<button class="btn sm ssbtn${lk(i)?" on":""}" data-xss="${i}" aria-pressed="${lk(i)}" title="Σούπερ σετ με την επόμενη άσκηση"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Σούπερ σετ</button>`:""}</div></section>`});
   h+=`<section class="card"><div class="row"><input id="gxNew" list="gxList" placeholder="Νέα άσκηση" class="grow" autocomplete="off"><button class="btn sm" id="gxAdd">+ Άσκηση</button></div>
@@ -2468,6 +2529,31 @@ function renderGymEdit(){
     el.classList.toggle("rin",hit===true);el.classList.toggle("rout",hit===false);
     if(hit==null)el.removeAttribute("aria-description");else el.setAttribute("aria-description",(hit?"μέσα στο εύρος ":st.r<rgs[i][0]?"κάτω από το εύρος ":"πάνω από το εύρος ")+rgTxt(rgs[i]))};
   main.querySelectorAll("[data-sr]").forEach(el=>{rgPaint(el);el.onblur=()=>rgPaint(el)});
+  /* Ειδοποίηση για τα κιλά (kgAdv): κουμπάκι «↓ 67,5 kg» στη γραμμή του σετ και, μόλις το γράψεις, μήνυμα πάνω στην οθόνη με «Βάλ’ τα».
+     Περιμένει λίγο μετά το τελευταίο ψηφίο (το «1» μπορεί να γίνει 12). Μόνο σήμερα και πριν από το «Τέλος». */
+  const advPut=(i,a)=>{const e=g.ex[i];if(!e||S.gym[d]!==g||!a.to.every(j=>e.sets[j]&&!isLog(e.sets[j],"w")))return;const old=a.to.map(j=>e.sets[j].w);
+    a.to.forEach((j,x)=>{e.sets[j].w=a.w; // τα drop του σετ ακολουθούν με την ίδια αναλογία
+      for(let k=j+1,q=e.sets[k];q&&q.dr;q=e.sets[++k])if(q.w!=null&&q.r==null&&old[x]>0)q.w=wRnd(q.w*a.w/old[x])});
+    saveGym(d);if(S.tab!=="gym"||S.gymOpen!==d)return;const sg=sugOf(e,d); // χωρίς render: μένει ανοιχτό το πληκτρολόγιο
+    e.sets.forEach((x,j)=>{const w=main.querySelector(`[data-sw="${i}.${j}"]`),p=main.querySelector(`[data-sr="${i}.${j}"]`);if(!w||j<=a.j)return;
+      const v=x.w!=null?kg(x.w):"";if(w.value!==v){w.value=v;if(w.animate)w.animate([{background:"var(--prot-soft)"},{}],{duration:900,easing:"ease-out"})}
+      const tr=tgtR(e,j,sg);if(p&&tr!=null)p.placeholder=tr});
+    const gs=main.querySelector(`.gex[data-gi="${i}"] .gsug`);if(gs)gs.innerHTML=sugLine(e,sg,today);advPaint(i)};
+  const advPaint=(i,say)=>{const e=g.ex[i],card=main.querySelector(`.gex[data-gi="${i}"]`);if(!e||!card)return;
+    const a=today&&!g.t1?kgAdv(e,rgs[i]):null;card.querySelectorAll(".gadv").forEach(x=>x.remove());
+    if(a&&a.w!=null&&a.to.length){const c=card.querySelectorAll(".gset")[a.j]?.querySelector(".gav");
+      if(c){const b=document.createElement("button");b.className="gadv"+(a.up?"":" dn");b.textContent=(a.up?"↑ ":"↓ ")+kg(a.w)+" kg";b.setAttribute("aria-label",(a.up?"Ανέβασε":"Κατέβασε")+" στα "+kg(a.w)+" κιλά στα επόμενα σετ");
+        b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{advPut(i,a);toastHide()};c.appendChild(b)}}
+    if(!say)return;const sig=a?[d,exKey(e.n),a.j,e.sets[a.j].r,e.sets[a.j].w].join("|"):"";if(sig===GE.adv)return;const had=GE.adv;GE.adv=sig;if(!a){if(had)toastHide(true);return}
+    const n=e.sets[a.j].r,k=a.w!=null?kg(a.w)+" kg":"",few=n+(n===1?" επανάληψη":" επαναλήψεις")+(a.up?", πάνω":", κάτω")+" από το "+rgTxt(rgs[i])+". ";
+    const m=a.all?"Όλα τα σετ στο πάνω όριο! Την επόμενη φορά "+(k?k:"δυσκόλεψέ το ή πρόσθεσε βάρος")
+      :!k?few+(a.up?((e.m||"w")==="w"?"Ανέβασε κιλά":"Δυσκόλεψέ το ή πρόσθεσε βάρος"):(e.m||"w")==="w"?"Κατέβασε κιλά":"Κάν’ το πιο εύκολο")
+      :a.last?few+(a.up?"Μόλις φτάσουν όλα τα σετ στο "+rgs[i][1]+", ανεβαίνεις στα ":"Αν ξαναγίνει, κατέβασε στα ")+k
+      :few+(a.up?"Ανέβασε στα ":"Κατέβασε στα ")+k;
+    const gv=byId("gov"),y=Math.max(document.querySelector("header.top").getBoundingClientRect().bottom,gv?gv.getBoundingClientRect().bottom:0);
+    toast(m,a.to.length?{label:"Βάλ’ τα",fn:()=>advPut(i,a)}:null,Math.min(y,innerHeight/2)+8)};
+  g.ex.forEach((e,i)=>advPaint(i));
+  const advSoon=i=>{clearTimeout(GE.at);const e=g.ex[i];GE.at=setTimeout(()=>{if(S.tab==="gym"&&S.gymOpen===d&&S.gym[d]===g&&g.ex[i]===e)advPaint(i,true)},900)};
   let gsel=-1;
   const govSync=(first)=>{const gv=byId("gov");if(!gv)return;const gx=byId("govx"),c=gymCur(g);
     if(!first)gv.querySelector(".hd").innerHTML=govHd();
@@ -2490,7 +2576,7 @@ function renderGymEdit(){
     // σούπερ σετ: το διάλειμμα ξεκινά μόλις γραφτεί ο ίδιος γύρος σε όλες τις ασκήσεις του, με όποια σειρά· ως τότε συνεχίζεις χωρίς
     let s0=i,s1=i;while(lk(s0-1))s0--;while(lk(s1))s1++;
     if(s1>s0){const k=rnd(g.ex[i],j);for(let x=s0;x<=s1;x++)if(!rndDone(g.ex[x],k))return no()}
-    restStart()};
+    restStart(g.ex[i])};
   const back=()=>{S.gymOpen=null;render();scrollTo(0,S.gymListY||0);S.gymListY=0;pushIn(-1)}; // πίσω στη λίστα, εκεί που ήσουν
   byId("gBack").onclick=back;
   const gGo=byId("gGo");if(gGo)gGo.onclick=()=>{unlockAudio();gymStart(d);render()};
@@ -2537,7 +2623,7 @@ function renderGymEdit(){
         spring(d,0,{response:.35,damping:isMe?.86:1,v:isMe?Math.max(-2500,Math.min(2500,vel)):0,onUpdate:x=>{c.style.transform=Math.abs(x)>.3?`translate3d(0,${x}px,0)`:""},onDone:()=>{c.style.transform="";c.classList.remove("land")}})})};
     addEventListener("pointermove",mv);addEventListener("pointerup",end);addEventListener("pointercancel",end)});
   main.querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const i=+b.dataset.gj;if(!exDone(g.ex[i])&&GE.le!==g.ex[i]){GE.le=g.ex[i];render()}scrollToEx(i)});
-  main.querySelectorAll("[data-xrg]").forEach(b=>b.onclick=()=>openRange(g.ex[+b.dataset.xrg]));
+  main.querySelectorAll("[data-xrg]").forEach(b=>b.onclick=()=>{toastHide(true);openExSet(g,+b.dataset.xrg,d)});
   main.querySelectorAll("[data-xm]").forEach(el=>el.oninput=()=>{g.ex[+el.dataset.xm].m=el.value;sv();render()});
   // διαγραφή χωρίς ερώτηση, με «Αναίρεση» (στην ίδια θέση, με το σούπερ σετ όπως ήταν)
   main.querySelectorAll("[data-xdel]").forEach(b=>b.onclick=()=>{const ix=+b.dataset.xdel,e=g.ex[ix],pe=g.ex[ix-1],pss=!!(pe&&pe.ss);
@@ -2546,12 +2632,12 @@ function renderGymEdit(){
   main.querySelectorAll("[data-xss]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.xss];if(e.ss)delete e.ss;else e.ss=true;sv();render()});
   main.querySelectorAll("[data-sdr]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.sdr),st=g.ex[i].sets[j];if(st.dr)delete st.dr;else st.dr=true;sv();render()});
   main.querySelectorAll("[data-sdrop]").forEach(b=>b.onclick=()=>{const e=g.ex[+b.dataset.sdrop],l=e.sets[e.sets.length-1];e.sets.push({w:dropW(l&&l.w),r:null,s:null,dr:true});sv();render()});
-  main.querySelectorAll("[data-sw]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sw);g.ex[i].sets[j].w=pnum(el.value);sv()});
+  main.querySelectorAll("[data-sw]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sw);g.ex[i].sets[j].w=pnum(el.value);sv();advSoon(i)});
   /* επαναλήψεις (ή δευτερόλεπτα) με το πληκτρολόγιο: το σετ γράφεται και ξεκινά το διάλειμμα, χωρίς να ξαναζωγραφιστεί
      η οθόνη (μένει ανοιχτό το πληκτρολόγιο). Ο αριθμός του σετ γεμίζει και «σκάει»· η λωρίδα «πού είμαι» ακολουθεί. */
   const logged=(el,i,on)=>{const row=el.closest(".gset"),was=row.classList.contains("ok");row.classList.toggle("ok",on);
     if(on&&!was){row.classList.remove("pop");void row.offsetWidth;row.classList.add("pop")}GE.le=g.ex[i];govSync()};
-  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);logged(el,i,st.r!=null);rgPaint(el,true)});
+  main.querySelectorAll("[data-sr]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.sr),v=el.value.trim().toLowerCase(),n=pnum(v),st=g.ex[i].sets[j];st.r=v==="max"?"max":n==null?null:Math.round(n);sv();setDone(st.r,i,j);logged(el,i,st.r!=null);rgPaint(el,true);advSoon(i)});
   main.querySelectorAll("[data-ss]").forEach(el=>el.oninput=()=>{const [i,j]=ij(el.dataset.ss),n=pnum(el.value),st=g.ex[i].sets[j];st.s=n==null?null:Math.round(n);sv();setDone(st.s,i,j);logged(el,i,st.s!=null)});
   main.querySelectorAll("[data-smax]").forEach(b=>b.onclick=()=>{const [i,j]=ij(b.dataset.smax);g.ex[i].sets[j].r="max";GE.le=g.ex[i];sv();hap();GE.pop=g.ex[i].sets[j];setDone("max",i,j);render()});
   main.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{g.ex[+b.dataset.sdel].sets.pop();sv();render()});
@@ -2600,11 +2686,13 @@ document.addEventListener("click",e=>{const b=e.target.closest(".seg button");if
 
 // act: {label, fn} για κουμπί μέσα στο μήνυμα (π.χ. «Αναίρεση»), που μένει περισσότερο
 // μπαίνει από κάτω και σβήνει (χωρίς κίνηση αν το ζητάει το σύστημα)
-let tt,tt2;function toast(m,act){clearTimeout(tt);clearTimeout(tt2);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast out";el.setAttribute("role","status");el.hidden=true;document.body.appendChild(el)}
+let tt,tt2;const toastHide=top=>{const el=byId("toast");if(!el||el.hidden||top&&!el.classList.contains("top"))return;clearTimeout(tt);el.classList.add("out");clearTimeout(tt2);tt2=setTimeout(()=>{if(el.classList.contains("out"))el.hidden=true},450)};
+function toast(m,act,top){clearTimeout(tt);clearTimeout(tt2);let el=byId("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast out";el.setAttribute("role","status");el.hidden=true;document.body.appendChild(el)}
+  if(el.classList.contains("top")!==!!top){el.className="toast out"+(top?" top":"");el.hidden=true}if(top)el.style.setProperty("--tt",Math.round(top)+"px");
   el.textContent="";const sp=document.createElement("span");sp.textContent=m;el.appendChild(sp);
   const hide=()=>{el.classList.add("out");tt2=setTimeout(()=>{if(el.classList.contains("out"))el.hidden=true},450)};
-  if(act){const b=document.createElement("button");b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);hide();act.fn()};el.appendChild(b)}
-  if(el.hidden){el.hidden=false;void el.offsetWidth}el.classList.remove("out");tt=setTimeout(hide,act?5000:1800)}
+  if(act){const b=document.createElement("button");b.textContent=act.label;b.onmousedown=e=>e.preventDefault();b.onclick=()=>{clearTimeout(tt);hide();act.fn()};el.appendChild(b)}
+  if(el.hidden){el.hidden=false;void el.offsetWidth}el.classList.remove("out");tt=setTimeout(hide,top?7000:act?5000:1800)}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="gym"&&S.tab==="gym")S.gymOpen=null;if(b.dataset.tab!==S.tab)S.bodyEd=false;S.tab=b.dataset.tab;closeSheet();window.scrollTo(0,0);navMini(false);navPop();render()});
 byId("gear").onclick=openSettings;
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!byId("scrim"))return;
