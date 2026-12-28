@@ -5,6 +5,7 @@
 --        όταν δεν δώσεις from. Το name είναι ακριβώς όπως το γράφει: αυτό βάζεις στο ch[].n.
 -- sets: κιλά×επαναλήψεις (στα σχέδια μόνο κιλά), ↓ = drop set. ss = σούπερ σετ με την επόμενη άσκηση. nt = σημείωση coach.
 -- rg: εύρος επαναλήψεων [από, έως] (το rg της άσκησης, αλλιώς από τη σημείωση, π.χ. «3×6–10»).
+-- rs: διάλειμμα της άσκησης σε δευτερόλεπτα (0 = το γενικό του, κενό = δεν έχει γραφτεί· τότε από τη σημείωση ή από παλιότερη φορά).
 -- πρόταση (μόνο στη βάση): ό,τι θα έβαζε η ίδια η εφαρμογή στη «+ Νέα» και στο σχέδιο χωρίς w/sets (ίδια λογική με sugOf/nextW
 --        στο index.html): όλα τα κανονικά σετ στο πάνω όριο → τα επόμενα κιλά (τα μικρότερα που έχει ήδη σηκώσει σε αυτή την
 --        άσκηση πάνω από τα τωρινά, ως +15%, αλλιώς +2,5 · κάτω από 10 κιλά +1) και στόχος το κάτω όριο· αλλιώς ίδια κιλά, +1 επανάληψη.
@@ -64,7 +65,8 @@ select p.kind, p.d::text date, (array['Δευ','Τρι','Τετ','Πεμ','Πα�
               case when sg.up then sg.lo || '–' || sg.hi || ' (+' || trim_scale(sg.w_next - sg.top)::text || ')'
                    else least(coalesce(sg.hi, 999), greatest(coalesce(sg.lo, 0), sg.rtop + 1)) ||
                         coalesce(' · εύρος ' || sg.lo || '–' || sg.hi, '') end end πρόταση,
-       case when sg.m = 'w' and sg.top is not null then trim_scale(sg.w_next) end w_next
+       case when sg.m = 'w' and sg.top is not null then trim_scale(sg.w_next) end w_next,
+       e.x->>'rs' rs
 from pick p cross join lateral jsonb_array_elements(p.v->'ex') with ordinality e(x, ord)
 left join gx on gx.d = p.d and gx.ord = e.ord
 left join lateral (
